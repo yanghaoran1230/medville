@@ -2669,6 +2669,32 @@
       if (state.activeRoute === 'library') renderLibrary();
       if (state.activeRoute === 'progress') renderProgress();
     });
+    const themes = ['clinic', 'night', 'library', 'autumn'];
+    const themeNames = { clinic: '明亮诊所', night: '夜班护站', library: '医学图书馆', autumn: '秋日校园' };
+    const fonts = ['normal', 'large', 'xlarge'];
+    const fontNames = { normal: '标准', large: '大字', xlarge: '特大字' };
+    const applyPrefs = () => {
+      document.documentElement.dataset.theme = state.theme || 'clinic';
+      document.documentElement.dataset.font = state.fontSize || 'normal';
+      const fb = document.getElementById('btnFontToggle');
+      if (fb) fb.textContent = state.fontSize === 'xlarge' ? 'A++' : state.fontSize === 'large' ? 'A+' : 'A';
+    };
+    applyPrefs();
+    document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
+      const idx = (themes.indexOf(state.theme || 'clinic') + 1) % themes.length;
+      state.theme = themes[idx];
+      applyPrefs();
+      saveState();
+      toast(`🎨 主题：${themeNames[state.theme]}`);
+    });
+    document.getElementById('btnFontToggle')?.addEventListener('click', () => {
+      const idx = (fonts.indexOf(state.fontSize || 'normal') + 1) % fonts.length;
+      state.fontSize = fonts[idx];
+      applyPrefs();
+      saveState();
+      toast(`🔤 字号：${fontNames[state.fontSize]}`);
+    });
+
     document.getElementById('btnGlobalAccent').addEventListener('click', () => {
       state.accent = state.accent === 'US' ? 'UK' : 'US';
       applyI18n();

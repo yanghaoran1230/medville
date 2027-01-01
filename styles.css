@@ -22,6 +22,48 @@
   --nav-h: 58px;
 }
 
+/* Phase 2 P1 Item 3: 4 Atmosphere Themes + 3 Global Font Sizes */
+[data-theme="night"] {
+  --navy: #D9F2F4;
+  --navy-dark: #0A1820;
+  --teal: #49B9C2;
+  --teal-dark: #35959D;
+  --ice: #18303B;
+  --gray-bg: #0E1C24;
+  --surface: #13252F;
+  --border: #25404E;
+  --text: #E6F2F4;
+  --muted: #98B3BF;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+[data-theme="library"] {
+  --navy: #3B2E22;
+  --navy-dark: #261C14;
+  --teal: #8C633B;
+  --teal-dark: #704E2E;
+  --ice: #EFE6D8;
+  --gray-bg: #F5EFE6;
+  --surface: #FFFBF4;
+  --border: #E0D3BE;
+  --text: #2F251C;
+  --muted: #7A6958;
+}
+[data-theme="autumn"] {
+  --navy: #3F2A1D;
+  --navy-dark: #2C1C12;
+  --teal: #C46F3B;
+  --teal-dark: #A0572B;
+  --ice: #F7E8DB;
+  --gray-bg: #F8F2EC;
+  --surface: #FFFFFF;
+  --border: #E7D5C6;
+  --text: #2E221A;
+  --muted: #7C6556;
+}
+html[data-font="normal"] { font-size: 14px; }
+html[data-font="large"] { font-size: 16px; }
+html[data-font="xlarge"] { font-size: 18px; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
