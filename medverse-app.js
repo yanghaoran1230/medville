@@ -419,8 +419,11 @@
 
     const key = normalizeAudioKey(text);
     const manifest = (typeof MEDVILLE_AUDIO !== 'undefined') ? MEDVILLE_AUDIO : {};
-    const resolved = (allowManifestOverride && manifest[key])
-      ? { src: manifest[key], voice: forceAccent || 'en-GB', type: 'neural' }
+    // When global accent is US (default) or override is requested, ALWAYS prefer local Microsoft Neural MP3
+    // even if an NPC profile is tagged en-GB, so zero dialogues fall back to robotic/Chinese OS TTS!
+    const preferLocalNeural = allowManifestOverride || (state.accent !== 'UK');
+    const resolved = (preferLocalNeural && manifest[key])
+      ? { src: manifest[key], voice: forceAccent || 'en-US', type: 'neural' }
       : resolveAudioSource(text, forceAccent);
     if (resolved.src) {
       const audio = new Audio(resolved.src);
@@ -1380,8 +1383,8 @@
           </div>
           <div class="grid-2">
             <div class="skill-box"><h4>Vocabulary</h4><div class="chip-wrap">${selected.vocab.map((w) => `<button class="chip" data-tok="${esc(w.toLowerCase())}">🔍 ${esc(w)}</button>`).join('')}</div></div>
-            <div class="skill-box"><h4>Listening</h4><p>${tokenizeSentence(selected.listening)}</p><button class="mv-btn-primary sm" style="margin-top:6px" data-say="${esc(selected.listening)}">🔊 ${t('listen')}</button></div>
-            <div class="skill-box"><h4>Speaking (Shadowing)</h4><p>${tokenizeSentence(selected.speaking)}</p><button class="mv-btn-secondary sm" style="margin-top:6px" data-say="${esc(selected.speaking)}">🔊 Model</button></div>
+            <div class="skill-box"><h4>${state.uiLang === 'zh' ? '听力训练 (Listening)' : 'Listening'}</h4><p>${tokenizeSentence(selected.listening)}</p><button class="mv-btn-primary sm" style="margin-top:6px" data-say="${esc(selected.listening)}">🔊 ${t('listen')}</button></div>
+            <div class="skill-box"><h4>${state.uiLang === 'zh' ? '口语跟读 (Speaking)' : 'Speaking (Shadowing)'}</h4><p>${tokenizeSentence(selected.speaking)}</p><button class="mv-btn-secondary sm" style="margin-top:6px" data-say="${esc(selected.speaking)}">🔊 ${state.uiLang === 'zh' ? '听示范' : 'Model'}</button></div>
             <div class="skill-box"><h4>Reading</h4><p class="sm">${tokenizeSentence(selected.reading)}</p></div>
             <div class="skill-box">
               <h4>Writing (Saved Locally)</h4>
@@ -1706,7 +1709,7 @@
             <textarea id="rp-in-${sc.id}" rows="2" placeholder="Type your English clinical reply here..." style="width:100%;margin-top:5px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;font-family:inherit;resize:vertical"></textarea>
             <div class="vc-actions" style="margin-top:5px">
               <button class="mv-btn-primary sm" data-rp-check="${sc.id}">Check Key Concepts</button>
-              <button class="mv-btn-ghost sm" data-csay="${esc(rp.modelReply)}" data-cacc="${esc(npc ? npc.accent : '')}">🔊 Model Answer</button>
+              <button class="mv-btn-ghost sm" data-csay="${esc(rp.modelReply)}" data-cacc="${esc(npc ? npc.accent : '')}">🔊 ${state.uiLang === 'zh' ? '听参考回答' : 'Model Answer'}</button>
             </div>
             <div id="rp-fb-${sc.id}" class="sm" style="margin-top:6px"></div>
           </div>
