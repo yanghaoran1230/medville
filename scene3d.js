@@ -378,9 +378,9 @@
     ctx.strokeStyle = 'rgba(72,180,140,0.16)'; ctx.lineWidth = 1;
     for (let x = 0; x < 256; x += 16) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 160); ctx.stroke(); }
     for (let y = 0; y < 160; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke(); }
-    ctx.fillStyle = '#6cf0aa'; ctx.font = 'bold 18px monospace'; ctx.fillText('HR 104', 12, 24);
+    ctx.fillStyle = '#6cf0aa'; ctx.font = 'bold 18px monospace'; ctx.fillText('HR 98', 12, 24);
     ctx.fillStyle = '#58c7f3'; ctx.fillText('SpO2 94%', 110, 24);
-    ctx.fillStyle = '#ffd166'; ctx.font = '14px monospace'; ctx.fillText('BP 152/94', 12, 146);
+    ctx.fillStyle = '#ffd166'; ctx.font = '14px monospace'; ctx.fillText('BP 148/92', 12, 146);
     ctx.strokeStyle = '#5ef29e'; ctx.lineWidth = 2.6;
     ctx.beginPath();
     for (let x = 0; x < 256; x += 2) {
@@ -1708,7 +1708,7 @@
     return cameraMode;
   }
 
-  let perfFrameCount = 0, perfLastSample = 0, perfFps = 0, portalCooldown = 0;
+  let perfFrameCount = 0, perfLastSample = 0, perfFps = 0, portalCooldown = 0, firstRendered = false;
 
   function animate() {
     requestAnimationFrame(animate);
@@ -1855,6 +1855,14 @@
     camera.lookAt(camTarget);
 
     renderer.render(scene, camera);
+    if (!firstRendered) {
+      firstRendered = true;
+      const ld = document.getElementById('worldLoading');
+      if (ld && !ld.classList.contains('fade-out')) {
+        ld.classList.add('fade-out');
+        setTimeout(() => { if (ld.parentNode) ld.style.display = 'none'; }, 380);
+      }
+    }
     projectLabels();
   }
 
@@ -1862,13 +1870,27 @@
     if (!containerEl) return;
     const w = containerEl.clientWidth, h = containerEl.clientHeight;
     const v = new THREE.Vector3();
+    const placed = [];
     interactables.forEach((entry) => {
       if (!entry.labelEl) return;
       v.copy(entry.mesh.position); v.y += entry.yOffset || 2.0; v.project(camera);
       if (v.z > 1) { entry.labelEl.style.display = 'none'; return; }
+      let px = (v.x * 0.5 + 0.5) * w;
+      let py = (-v.y * 0.5 + 0.5) * h;
+      // Lightweight vertical collision avoidance so pills never stack directly over each other
+      const minDx = 108, minDy = 24;
+      for (let i = 0; i < placed.length; i++) {
+        const o = placed[i];
+        if (Math.abs(px - o.x) < minDx && Math.abs(py - o.y) < minDy) {
+          py = o.y - minDy;
+        }
+      }
+      py = Math.max(54, Math.min(h - 54, py));
+      px = Math.max(60, Math.min(w - 60, px));
+      placed.push({ x: px, y: py });
       entry.labelEl.style.display = 'flex';
-      entry.labelEl.style.left = `${(v.x * 0.5 + 0.5) * w}px`;
-      entry.labelEl.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
+      entry.labelEl.style.left = `${px}px`;
+      entry.labelEl.style.top = `${py}px`;
     });
   }
 

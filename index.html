@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MedVille World 2.1 — 沉浸式医学英语世界 | MEDVERSE</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20270101n" />
 </head>
 <body>
   <!-- Streamlined 5-Tab Global Navigation -->
@@ -33,7 +33,7 @@
           <option value="immersion">全英沉浸 (Immersion)</option>
           <option value="bilingual">中英双语 (Bilingual)</option>
         </select>
-        <button class="mv-chip" id="btnGlobalAccent" title="US 使用 1,245 条微软神经 MP3；UK 使用浏览器英音">US</button>
+        <button class="mv-chip" id="btnGlobalAccent" title="US 使用本地微软神经 MP3；UK 使用浏览器英音">US</button>
         <div class="mv-xp-pill" title="Earned XP"><span id="globalXp">0</span> XP</div>
         <button class="mv-menu-toggle" id="btnMobileNav" aria-label="Menu">☰</button>
       </div>
@@ -68,6 +68,12 @@
         <div class="vh-center">
           <div id="world3d"></div>
           <div id="labelLayer"></div>
+          <div class="world-loading" id="worldLoading">
+            <div style="font-size:32px">🏥</div>
+            <strong style="font-size:15px">正在加载 MedVille 3D 医学小镇...</strong>
+            <div class="wl-bar"><span></span></div>
+            <small class="muted">首次加载需下载本地 3D 模型与神经语音资源</small>
+          </div>
           <div class="vh-fallback hidden" id="vhFallback"></div>
 
           <!-- Top overlay inside 3D stage -->
@@ -208,7 +214,7 @@
   <script src="world-zones.js?v=20270101m"></script>
   <script src="audioManifest.js?v=20270101m"></script>
   <script src="data.js?v=20270101m"></script>
-  <script src="scene3d.js?v=20270101m"></script>
+  <script src="scene3d.js?v=20270101n"></script>
 
   <!-- MEDVERSE / MedVille World 2.0 Modules -->
   <script src="medverse-data.js?v=20270101m"></script>
@@ -233,6 +239,6 @@
   <script src="medville-world-data.js?v=20270101e"></script>
   <script src="medville-world-content.js?v=20270101i"></script>
   <script src="anatomy3d.js"></script>
-  <script src="medverse-app.js?v=20270101l"></script>
+  <script src="medverse-app.js?v=20270101n"></script>
 </body>
 </html>

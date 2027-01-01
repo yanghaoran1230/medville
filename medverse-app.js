@@ -268,12 +268,13 @@
     if (timeBtn) timeBtn.textContent = '☀️ ' + t('day');
     const camBtn = document.getElementById('vhBtnCam');
     if (camBtn) camBtn.textContent = '🎥 ' + t('orbit');
+    const getAudioCountStr = () => (typeof MEDVILLE_AUDIO !== 'undefined' ? Object.keys(MEDVILLE_AUDIO).length : 0).toLocaleString();
     const accBtn = document.getElementById('btnGlobalAccent');
     if (accBtn) {
       accBtn.textContent = state.accent || 'US';
       accBtn.title = state.accent === 'UK'
-        ? (isZh ? '当前英音（浏览器语音，切回 US 可用 1,245 条微软神经 MP3）' : 'UK accent (browser TTS; switch to US for 1,245 neural MP3s)')
-        : (isZh ? '当前美音（1,245 条微软神经 MP3）' : 'US accent (1,245 local neural MP3s)');
+        ? (isZh ? `当前英音（浏览器语音，切回 US 可用 ${getAudioCountStr()} 条微软神经 MP3）` : `UK accent (browser TTS; switch to US for ${getAudioCountStr()} neural MP3s)`)
+        : (isZh ? `当前美音（${getAudioCountStr()} 条微软神经 MP3）` : `US accent (${getAudioCountStr()} local neural MP3s)`);
     }
     const lblBtn = document.getElementById('vhBtnLabels');
     if (lblBtn) {
@@ -295,14 +296,15 @@
 
   // Idle-aware active learning timer (pauses after 60s inactivity or background tab!)
   let lastActivityAt = Date.now();
-  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((ev) => {
+  let liveSessionSeconds = 0; // Tab-lifetime session counter (never drifts to hundreds of minutes across reloads)
+  ['pointerdown', 'keydown', 'touchstart', 'scroll', 'pointermove'].forEach((ev) => {
     window.addEventListener(ev, () => { lastActivityAt = Date.now(); }, { passive: true });
   });
   setInterval(() => {
     const isVisible = document.visibilityState === 'visible';
     const isIdle = (Date.now() - lastActivityAt) > 60000;
     const isActive = isVisible && !isIdle;
-    if (isVisible) state.sessionSeconds = (state.sessionSeconds || 0) + 1;
+    if (isVisible) liveSessionSeconds += 1;
     if (isActive) {
       state.activeSeconds += 1;
       if (state.activeSeconds % 15 === 0) saveState();
@@ -310,7 +312,7 @@
     const timerEl = document.getElementById('liveStudyTime');
     if (timerEl) timerEl.textContent = `${Math.floor(state.activeSeconds / 60)}m ${state.activeSeconds % 60}s`;
     const sessEl = document.getElementById('liveSessionTime');
-    if (sessEl) sessEl.textContent = `Session: ${Math.floor((state.sessionSeconds || 0) / 60)}m ${(state.sessionSeconds || 0) % 60}s`;
+    if (sessEl) sessEl.textContent = `Session: ${Math.floor(liveSessionSeconds / 60)}m ${liveSessionSeconds % 60}s`;
     const statusEl = document.getElementById('liveTimerStatus');
     if (statusEl) statusEl.textContent = isActive ? 'Active learning' : 'Paused (idle)';
   }, 1000);
@@ -905,26 +907,39 @@
     const fb = document.getElementById('vhFallback');
     if (!fb) return;
     fb.classList.toggle('hidden', !state.vhNon3D);
+    // Hide 3D-only camera controls while in 2D list mode
+    ['vhBtnTime', 'vhBtnCam'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.style.display = state.vhNon3D ? 'none' : '';
+    });
     if (!state.vhNon3D) return;
-    const room = LEGACY.rooms && LEGACY.rooms[state.vhRoom];
+    const allRooms = (typeof MEDVILLE_DATA !== 'undefined' && MEDVILLE_DATA.rooms) ? MEDVILLE_DATA.rooms : ((LEGACY && LEGACY.rooms) || {});
+    const room = allRooms[state.vhRoom];
     const items = room && room.items ? room.items : [];
     fb.innerHTML = `
-      <div class="mv-kicker">ACCESSIBLE 2D MODE</div>
-      <h2 style="color:var(--navy);margin:4px 0">${room ? esc(room.name || room.id) : 'Medical Campus Plaza'}</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div>
+          <div class="mv-kicker">ACCESSIBLE 2D MODE · 无障碍列表</div>
+          <h2 style="color:var(--navy);margin:4px 0">${room ? esc((room.en ? room.en + ' · ' : '') + (room.name || room.id)) : 'Medical Campus Plaza · 医学园区广场'}</h2>
+        </div>
+        ${room ? `<button class="mv-btn-secondary sm" id="fbBackPlaza">← ${state.uiLang === 'zh' ? '返回广场' : 'Back to Plaza'}</button>` : ''}
+      </div>
       <div class="vh-fallback-grid">
         ${room ? items.map((it) => `
           <button class="card vocab-mini" data-fb-item="${esc(it.id)}">
-            <strong>${esc(it.en || it.label || it.id)}</strong>
+            <strong>${esc(it.icon ? it.icon + ' ' : '')}${esc(it.en || it.label || it.id)}</strong>
             ${state.langMode !== 'immersion' ? `<span>${esc(it.label || it.zh || '')}</span>` : ''}
           </button>
         `).join('') : DATA.campusLocations.filter((l) => l.type === '3d' && l.id !== 'town').map((l) => `
           <button class="card vocab-mini" data-fb-room="${l.id}">
-            <strong>${l.icon} ${esc(l.name)}</strong>
-            <span>${esc(l.desc)}</span>
+            <strong>${l.icon} ${esc(l.zh || l.name)}</strong>
+            <span>${esc(l.name)} · ${esc(l.desc)}</span>
           </button>
         `).join('')}
       </div>
     `;
+    const backBtn = document.getElementById('fbBackPlaza');
+    if (backBtn) backBtn.addEventListener('click', () => enterWorld('town'));
     fb.querySelectorAll('[data-fb-room]').forEach((b) => b.addEventListener('click', () => enterWorld(b.dataset.fbRoom)));
     fb.querySelectorAll('[data-fb-item]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -2068,8 +2083,8 @@
     const el = document.getElementById('view-progress');
     const mins = Math.floor(state.activeSeconds / 60);
     const secs = state.activeSeconds % 60;
-    const sMins = Math.floor((state.sessionSeconds || 0) / 60);
-    const sSecs = (state.sessionSeconds || 0) % 60;
+    const sMins = Math.floor(liveSessionSeconds / 60);
+    const sSecs = liveSessionSeconds % 60;
     const pct = Math.min(100, Math.round((mins / 20) * 100));
     const dueWords = state.savedVocab.filter((w) => !state.srsData[w] || (state.srsData[w].nextDue || 0) <= Date.now());
     const dueCount = dueWords.length;
@@ -2413,9 +2428,10 @@
     document.getElementById('btnGlobalAccent').addEventListener('click', () => {
       state.accent = state.accent === 'US' ? 'UK' : 'US';
       applyI18n();
+      const cnt = (typeof MEDVILLE_AUDIO !== 'undefined' ? Object.keys(MEDVILLE_AUDIO).length : 0).toLocaleString();
       toast(
         state.accent === 'US'
-          ? (state.uiLang === 'zh' ? '已切换美音 US（使用 1,245 条本地微软神经 MP3，发音最自然）' : 'Accent: US (1,245 local neural MP3s)')
+          ? (state.uiLang === 'zh' ? `已切换美音 US（使用 ${cnt} 条本地微软神经 MP3，发音最自然）` : `Accent: US (${cnt} local neural MP3s)`)
           : (state.uiLang === 'zh' ? '已切换英音 UK（浏览器英音朗读；如觉机械可切回 US）' : 'Accent: UK (browser en-GB TTS)')
       );
     });
