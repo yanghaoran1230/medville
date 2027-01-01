@@ -2152,7 +2152,7 @@
       <div class="mv-page">
         <div class="mv-page-head">
           <div>
-            <div class="mv-kicker">SYSTEMATIC LEARNING</div>
+            <div class="mv-kicker">${state.uiLang === 'zh' ? '系统医学英语课程' : 'SYSTEMATIC LEARNING'}</div>
             <h1>${state.uiLang === 'zh' ? '临床轮转、课程与 3D 解剖' : 'Rotations, Academy & Anatomy Lab'}</h1>
             <p>${state.uiLang === 'zh' ? '6 条临床轮转学习路径、12 个系统课程单元与交互式分层人体解剖实验室。' : '6 guided clinical rotation paths, 12 systematic units, and an interactive layered 3D body atlas.'}</p>
           </div>
@@ -2386,7 +2386,7 @@
       <div class="mv-page">
         <div class="mv-page-head">
           <div>
-            <div class="mv-kicker">HONEST CLINICAL PRACTICE</div>
+            <div class="mv-kicker">${state.uiLang === 'zh' ? '临床模拟练习' : 'HONEST CLINICAL PRACTICE'}</div>
             <h1>${state.uiLang === 'zh' ? '病例对话与口语练习' : 'Clinical & Speech Practice'}</h1>
             <p class="sm muted">${t('practiceNote')}</p>
           </div>
@@ -2814,7 +2814,7 @@
       `;
     }
 
-    el.innerHTML = `<div class="mv-page"><div class="mv-page-head"><div><div class="mv-kicker">UNIFIED REFERENCE</div><h1>${state.uiLang === 'zh' ? '医学词库与文献' : 'Medical Library'}</h1></div></div><div class="tabs">${tabs.map(([id, lbl]) => `<button class="tab-btn ${state.libraryTab === id ? 'active' : ''}" data-ltab="${id}">${lbl}</button>`).join('')}</div>${body}</div>`;
+    el.innerHTML = `<div class="mv-page"><div class="mv-page-head"><div><div class="mv-kicker">${state.uiLang === 'zh' ? '统一医学知识库' : 'UNIFIED REFERENCE'}</div><h1>${state.uiLang === 'zh' ? '医学词库与文献' : 'Medical Library'}</h1></div></div><div class="tabs">${tabs.map(([id, lbl]) => `<button class="tab-btn ${state.libraryTab === id ? 'active' : ''}" data-ltab="${id}">${lbl}</button>`).join('')}</div>${body}</div>`;
 
     el.querySelectorAll('[data-ltab]').forEach((b) => b.addEventListener('click', () => { state.libraryTab = b.dataset.ltab; renderLibrary(); }));
     el.querySelectorAll('[data-af]').forEach((b) => b.addEventListener('click', () => { state.abbrFilter = b.dataset.af; renderLibrary(); }));
@@ -2960,7 +2960,7 @@
       <div class="mv-page">
         <div class="mv-page-head">
           <div>
-            <div class="mv-kicker">REAL LEARNING DATA</div>
+            <div class="mv-kicker">${state.uiLang === 'zh' ? '真实学习数据' : 'REAL LEARNING DATA'}</div>
             <h1>${state.uiLang === 'zh' ? '学习进度与复习' : 'My Progress & Review'}</h1>
             <p class="sm muted">${state.uiLang === 'zh' ? '所有数据来自你的真实操作，无预设演示记录。' : 'All stats reflect your actual session—zero pre-seeded demo data.'}</p>
           </div>
@@ -2974,8 +2974,8 @@
 
         <div class="grid-3" style="margin-bottom:16px">
           <div class="card"><div class="mv-kicker">${t('realStudyTime')}</div><h2 id="liveStudyTime" style="color:var(--navy);margin:6px 0">${mins}m ${secs}s</h2><p class="sm muted"><span id="liveTimerStatus">Active learning</span> · <span id="liveSessionTime">Session: ${sMins}m ${sSecs}s</span></p><div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${pct}%"></div></div></div>
-          <div class="card"><div class="mv-kicker">STREAK & EVENTS</div><h2 style="color:var(--navy);margin:6px 0">${streak}d · ${(state.learningEvents || []).length}</h2><p class="sm muted">Units: ${state.completedUnits.length}/${DATA.courses.length} · Anatomy Quiz Best: ${state.anatomyQuizBest || 0}/${DATA.anatomyQuiz.length}</p></div>
-          <div class="card"><div class="mv-kicker">VOCABULARY MASTERY</div><p class="sm" style="margin-top:8px;color:var(--navy)"><strong>${mastery.New}</strong> New · <strong>${mastery.Learning}</strong> Learning<br><strong>${mastery.Reviewing}</strong> Reviewing · <strong>${mastery.Mastered}</strong> Mastered</p></div>
+          <div class="card"><div class="mv-kicker">${state.uiLang === 'zh' ? '连续学习与事件' : 'STREAK & EVENTS'}</div><h2 style="color:var(--navy);margin:6px 0">${streak}d · ${(state.learningEvents || []).length}</h2><p class="sm muted">Units: ${state.completedUnits.length}/${DATA.courses.length} · Anatomy Quiz Best: ${state.anatomyQuizBest || 0}/${DATA.anatomyQuiz.length}</p></div>
+          <div class="card"><div class="mv-kicker">${state.uiLang === 'zh' ? '词汇掌握分布' : 'VOCABULARY MASTERY'}</div><p class="sm" style="margin-top:8px;color:var(--navy)"><strong>${mastery.New}</strong> New · <strong>${mastery.Learning}</strong> Learning<br><strong>${mastery.Reviewing}</strong> Reviewing · <strong>${mastery.Mastered}</strong> Mastered</p></div>
         </div>
 
         ${(() => {
@@ -3012,7 +3012,7 @@
 
         <div class="grid-2" style="margin-bottom:16px">
           <div class="card">
-            <h3 style="color:var(--navy);margin-bottom:10px">Daily Learning Plan (Adaptive)</h3>
+            <h3 style="color:var(--navy);margin-bottom:10px">${state.uiLang === 'zh' ? '今日推荐学习计划（自适应）' : 'Daily Learning Plan (Adaptive)'}</h3>
             ${(() => {
               const items = [];
               if (dueCount > 0) items.push(`<button class="mission-item" data-plan-go="progress" style="width:100%"><span>🔁</span><div><strong>Review due vocabulary</strong><span>${dueCount} due now · ${state.srsReviewedToday || 0} reviewed today</span></div></button>`);
@@ -3026,7 +3026,7 @@
           </div>
 
           <div class="card">
-            <h3 style="color:var(--navy);margin-bottom:10px">7-Day Learning Activity (Real Events)</h3>
+            <h3 style="color:var(--navy);margin-bottom:10px">${state.uiLang === 'zh' ? '近 7 天真实学习记录' : '7-Day Learning Activity (Real Events)'}</h3>
             <div class="act-chart">
               ${activityDays.map((d) => `
                 <div class="act-col">
