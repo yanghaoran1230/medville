@@ -867,23 +867,27 @@
     // 精致救护车
     const amb = new THREE.Group();
     amb.position.set(-5.8, 0, -6.2);
-    addBox(amb, 1.75, 1.32, 2.4, 0, 0.92, -0.45, 0xffffff);
-    addBox(amb, 1.7, 1.0, 0.95, 0, 0.78, 1.15, 0xf2f4f5);
-    addBox(amb, 1.78, 0.22, 3.3, 0, 0.72, 0, 0xc2483b, false);
-    addBox(amb, 1.46, 0.56, 0.1, 0, 1.18, 1.56, 0x7ab7cc, false);
-    addBox(amb, 0.34, 0.16, 0.08, -0.58, 0.58, 1.64, 0xfff3b0, false);
-    addBox(amb, 0.34, 0.16, 0.08, 0.58, 0.58, 1.64, 0xfff3b0, false);
-    addBox(amb, 0.08, 0.54, 0.18, 0.89, 1.08, -0.45, 0xc2483b, false);
-    addBox(amb, 0.08, 0.18, 0.54, 0.89, 1.08, -0.45, 0xc2483b, false);
+    amb.userData.visualGroup = new THREE.Group();
+    amb.add(amb.userData.visualGroup);
+    const av = amb.userData.visualGroup;
+    addBox(av, 1.75, 1.32, 2.4, 0, 0.92, -0.45, 0xffffff);
+    addBox(av, 1.7, 1.0, 0.95, 0, 0.78, 1.15, 0xf2f4f5);
+    addBox(av, 1.78, 0.22, 3.3, 0, 0.72, 0, 0xc2483b, false);
+    addBox(av, 1.46, 0.56, 0.1, 0, 1.18, 1.56, 0x7ab7cc, false);
+    addBox(av, 0.34, 0.16, 0.08, -0.58, 0.58, 1.64, 0xfff3b0, false);
+    addBox(av, 0.34, 0.16, 0.08, 0.58, 0.58, 1.64, 0xfff3b0, false);
+    addBox(av, 0.08, 0.54, 0.18, 0.89, 1.08, -0.45, 0xc2483b, false);
+    addBox(av, 0.08, 0.18, 0.54, 0.89, 1.08, -0.45, 0xc2483b, false);
     const beaconR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.22), new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff3b30, emissiveIntensity: 1.2 }));
-    beaconR.position.set(-0.24, 1.68, 0.55); amb.add(beaconR);
+    beaconR.position.set(-0.24, 1.68, 0.55); av.add(beaconR);
     const beaconB = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.22), new THREE.MeshStandardMaterial({ color: 0x0a84ff, emissive: 0x0a84ff, emissiveIntensity: 1.2 }));
-    beaconB.position.set(0.24, 1.68, 0.55); amb.add(beaconB);
+    beaconB.position.set(0.24, 1.68, 0.55); av.add(beaconB);
     [-0.8, 0.8].forEach((wx) => [-1.05, 1.0].forEach((wz) => {
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 14), mat(0x282d2b));
-      wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.3, wz); amb.add(wheel);
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.3, wz); av.add(wheel);
     }));
     activeGroup.add(amb);
+    tryLoadGlb('ambulance.glb', amb, { scale: 1.0 });
     animatedItems.push({ obj: beaconR, type: 'blink', offset: 0 });
     animatedItems.push({ obj: beaconB, type: 'blink', offset: 3.14 });
 
@@ -1114,25 +1118,33 @@
       const id = item.id;
 
       if (id === 'er-patient' || id === 'wd-pillows') {
-        addBox(g, 2.35, 0.48, 3.45, 0, 0.44, 0, 0xe8edf0);
+        const bedVis = new THREE.Group();
+        g.userData.visualGroup = bedVis;
+        g.add(bedVis);
+        addBox(bedVis, 2.35, 0.48, 3.45, 0, 0.44, 0, 0xe8edf0);
         // 4 个万向轮
         [[-0.95, -1.4], [0.95, -1.4], [-0.95, 1.4], [0.95, 1.4]].forEach(([wx, wz]) => {
           const w = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 10), mat(0x3a403e));
-          w.rotation.z = Math.PI / 2; w.position.set(wx, 0.12, wz); g.add(w);
+          w.rotation.z = Math.PI / 2; w.position.set(wx, 0.12, wz); bedVis.add(w);
         });
-        addBox(g, 2.15, 0.28, 3.25, 0, 0.74, 0, 0xffffff);
-        addBox(g, 2.38, 1.18, 0.14, 0, 0.78, -1.7, 0xbfd0d6);
-        addBox(g, 0.08, 0.48, 2.45, -1.1, 0.88, 0, 0xbac7cd);
-        addBox(g, 0.08, 0.48, 2.45, 1.1, 0.88, 0, 0xbac7cd);
+        addBox(bedVis, 2.15, 0.28, 3.25, 0, 0.74, 0, 0xffffff);
+        addBox(bedVis, 2.38, 1.18, 0.14, 0, 0.78, -1.7, 0xbfd0d6);
+        addBox(bedVis, 0.08, 0.48, 2.45, -1.1, 0.88, 0, 0xbac7cd);
+        addBox(bedVis, 0.08, 0.48, 2.45, 1.1, 0.88, 0, 0xbac7cd);
         const pCount = id === 'wd-pillows' ? 3 : 1;
-        for (let i = 0; i < pCount; i++) addBox(g, 1.24, 0.22, 0.68, 0, 0.94 + i * 0.16, -1.1 + i * 0.12, 0xfaf7f0);
+        for (let i = 0; i < pCount; i++) {
+          const pl = addBox(g, 1.24, 0.22, 0.68, 0, 0.94 + i * 0.16, -1.1 + i * 0.12, 0xfaf7f0);
+          pl.userData.keepOnGlbReplace = true;
+        }
         if (id === 'er-patient') {
-          addBox(g, 2.04, 0.28, 1.85, 0, 0.96, 0.55, 0x5c8fa1);
+          const blanket = addBox(g, 2.04, 0.28, 1.85, 0, 0.96, 0.55, 0x5c8fa1);
+          blanket.userData.keepOnGlbReplace = true;
           const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), mat(0xf0c7a5));
-          head.position.set(0, 1.16, -0.92); head.castShadow = true; g.add(head);
+          head.position.set(0, 1.16, -0.92); head.castShadow = true; head.userData.keepOnGlbReplace = true; g.add(head);
           animatedItems.push({ obj: head, type: 'breathe', offset: 0 });
         }
         g.position.set(id === 'er-patient' ? 0 : -3.4, 0, id === 'er-patient' ? -0.4 : -0.6);
+        tryLoadGlb('hospital_bed.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.45 };
       }
 
@@ -1187,13 +1199,17 @@
       }
 
       if (id === 'lab-ct') {
-        const ctTable = addBox(g, 1.15, 0.56, 2.5, 0, 0.28, 0.9, 0xe8edf0);
+        const ctVis = new THREE.Group();
+        g.userData.visualGroup = ctVis;
+        g.add(ctVis);
+        const ctTable = addBox(ctVis, 1.15, 0.56, 2.5, 0, 0.28, 0.9, 0xe8edf0);
         animatedItems.push({ obj: ctTable, type: 'slide', baseZ: 0.9 });
         const ring = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.36, 18, 36), mat(0xf7f9fa, 0.3));
-        ring.position.set(0, 1.42, -0.35); ring.castShadow = true; g.add(ring);
+        ring.position.set(0, 1.42, -0.35); ring.castShadow = true; ctVis.add(ring);
         const glow = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.045, 8, 28), new THREE.MeshBasicMaterial({ color: 0x45c4e8 }));
-        glow.position.set(0, 1.42, -0.1); g.add(glow);
+        glow.position.set(0, 1.42, -0.1); ctVis.add(glow);
         g.position.set(-3.4, 0, -0.6);
+        tryLoadGlb('ct_scanner.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.9 };
       }
 

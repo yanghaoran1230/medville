@@ -16,7 +16,8 @@ window.MEDVILLE_MODEL_MANIFEST = [
     loadingPriority: 'high',
     referenceDimensionsM: { length: 5.8, width: 2.2, height: 2.6 },
     targetBudgetMb: 1.5,
-    status: 'pending_blender_asset'
+    actualSizeKb: 234,
+    status: 'blender_exported'
   },
   {
     id: 'mdl-hospital-bed',
@@ -32,7 +33,8 @@ window.MEDVILLE_MODEL_MANIFEST = [
     loadingPriority: 'high',
     referenceDimensionsM: { length: 2.1, width: 1.0, height: 1.0 },
     targetBudgetMb: 1.0,
-    status: 'pending_blender_asset'
+    actualSizeKb: 157,
+    status: 'blender_exported'
   },
   {
     id: 'mdl-ct-scanner',
@@ -47,6 +49,7 @@ window.MEDVILLE_MODEL_MANIFEST = [
     loadingPriority: 'medium',
     referenceDimensionsM: { length: 2.8, width: 2.2, height: 2.1 },
     targetBudgetMb: 1.5,
-    status: 'pending_blender_asset'
+    actualSizeKb: 213,
+    status: 'blender_exported'
   }
 ];

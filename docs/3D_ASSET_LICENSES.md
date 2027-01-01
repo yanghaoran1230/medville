@@ -4,9 +4,9 @@
 
 | Asset File | Model ID | Source / Author | Original URL | License | Modifications | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `ambulance.glb` | `mdl-ambulance` | *TBD (Blender original or verified CC0/CC-BY)* | — | — | — | `pending_blender_asset` |
-| `hospital_bed.glb` | `mdl-hospital-bed` | *TBD (Blender original or verified CC0/CC-BY)* | — | — | — | `pending_blender_asset` |
-| `ct_scanner.glb` | `mdl-ct-scanner` | *TBD (Blender original or verified CC0/CC-BY)* | — | — | — | `pending_blender_asset` |
+| `ambulance.glb` | `mdl-ambulance` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\ambulance.blend` | Original / Project-Owned | Beveled body, roof lightbar, cross emblems, alloy wheels (234 KB) | `blender_exported` |
+| `hospital_bed.glb` | `mdl-hospital-bed` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\hospital_bed.blend` | Original / Project-Owned | Undercarriage, hydraulic columns, casters, rails, headboard/footboard (157 KB) | `blender_exported` |
+| `ct_scanner.glb` | `mdl-ct-scanner` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\ct_scanner.blend` | Original / Project-Owned | Torus gantry, cyan bore LED, operator strip, sliding table (213 KB) | `blender_exported` |
 
 ### Approved Sourcing Guidelines
 - **Blender Originals:** Maintain `.blend` source files separately outside the GitHub Pages web root (e.g., `MedVille-3D/blender/`).
