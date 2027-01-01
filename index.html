@@ -28,12 +28,12 @@
 
       <div class="mv-nav-right">
         <button class="mv-chip lang-toggle" id="btnUiLang" title="切换界面语言 / Switch UI Language">中文</button>
-        <select class="mv-select-chip" id="selLangMode" title="Learning Assistance Mode">
-          <option value="guided">Guided</option>
-          <option value="immersion">Immersion</option>
-          <option value="bilingual">Bilingual</option>
+        <select class="mv-select-chip" id="selLangMode" title="学习辅助模式 / Learning Assistance Mode">
+          <option value="guided">新手引导 (Guided)</option>
+          <option value="immersion">全英沉浸 (Immersion)</option>
+          <option value="bilingual">中英双语 (Bilingual)</option>
         </select>
-        <button class="mv-chip" id="btnGlobalAccent" title="Toggle UK / US TTS accent">US</button>
+        <button class="mv-chip" id="btnGlobalAccent" title="US 使用 1,245 条微软神经 MP3；UK 使用浏览器英音">US</button>
         <div class="mv-xp-pill" title="Earned XP"><span id="globalXp">0</span> XP</div>
         <button class="mv-menu-toggle" id="btnMobileNav" aria-label="Menu">☰</button>
       </div>
@@ -75,11 +75,11 @@
             <div style="display:flex;gap:6px;align-items:center">
               <button class="vh-pill-btn hidden" id="btnExpandLeft" data-i18n="expandLeft">地图/任务</button>
               <button class="vh-pill-btn" id="vhBtnPlaza" data-i18n="plaza">← 广场</button>
-              <button class="vh-pill-btn" id="vhBtnAmbient">👂 Ambient</button>
+              <button class="vh-pill-btn" id="vhBtnAmbient">👂 偷听对话</button>
               <button class="vh-pill-btn" id="vhBtnBulletin" data-i18n="openBulletin">📰 公告</button>
             </div>
             <div style="display:flex;gap:6px;align-items:center">
-              <button class="vh-pill-btn" id="vhBtnLabels">Labels: On</button>
+              <button class="vh-pill-btn" id="vhBtnLabels">标签: 常显</button>
               <button class="vh-pill-btn" id="vhBtnNon3D" data-i18n="non3d">2D 列表</button>
               <button class="vh-pill-btn hidden" id="btnExpandRight" data-i18n="expandRight">卡片</button>
             </div>
@@ -92,7 +92,7 @@
               <button class="ww-close" id="btnCloseWelcome" aria-label="Close">✕</button>
             </div>
             <h2 data-i18n="welcomeTitle">欢迎回到默医镇 MedVille</h2>
-            <p data-i18n="welcomeDesc">你的医院值班即将开始。先进入急诊科领取工牌，遇见第一位患者 Mr. Chen。</p>
+            <p data-i18n="welcomeDesc">① 点击任意 3D 建筑进入科室（先去急诊科领工牌、看患者 Mr. Chen）→ ② 点击设备或医生听地道发音并收藏生词 → ③ 点击顶部「练习 / 进度」复习巩固。</p>
             <div class="ww-lang-row">
               <span class="sm muted" data-i18n="uiLangLabel">界面语言</span>
               <div class="chip-wrap">
@@ -108,10 +108,10 @@
 
           <!-- Single-line bottom control bar -->
           <div class="vh-stage-bottom">
-            <button class="vh-pill-btn" id="vhBtnTime">☀️ Day</button>
-            <button class="vh-pill-btn" id="vhBtnCam">🎥 Orbit</button>
-            <button class="vh-pill-btn" id="vhBtnPlayQuest">🔊 Hear Task</button>
-            <button class="vh-pill-btn" id="vhBtnHint">💡 Hint</button>
+            <button class="vh-pill-btn" id="vhBtnTime">☀️ 晴昼</button>
+            <button class="vh-pill-btn" id="vhBtnCam">🎥 自由</button>
+            <button class="vh-pill-btn" id="vhBtnPlayQuest">🔊 听任务</button>
+            <button class="vh-pill-btn" id="vhBtnHint">💡 提示</button>
           </div>
         </div>
 

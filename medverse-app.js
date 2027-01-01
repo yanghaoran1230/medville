@@ -248,6 +248,33 @@
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       el.textContent = t(el.dataset.i18n);
     });
+    const isZh = state.uiLang === 'zh';
+    const selMode = document.getElementById('selLangMode');
+    if (selMode) {
+      const labels = isZh
+        ? { guided: '新手引导 (Guided)', immersion: '全英沉浸 (Immersion)', bilingual: '中英双语 (Bilingual)' }
+        : { guided: 'Guided', immersion: 'Immersion', bilingual: 'Bilingual' };
+      Array.from(selMode.options).forEach((opt) => {
+        if (labels[opt.value]) opt.textContent = labels[opt.value];
+      });
+    }
+    const ambBtn = document.getElementById('vhBtnAmbient');
+    if (ambBtn) ambBtn.textContent = isZh ? '👂 偷听对话' : '👂 Ambient';
+    const pqBtn = document.getElementById('vhBtnPlayQuest');
+    if (pqBtn) pqBtn.textContent = isZh ? '🔊 听任务' : '🔊 Hear Task';
+    const hintBtn = document.getElementById('vhBtnHint');
+    if (hintBtn) hintBtn.textContent = isZh ? '💡 提示' : '💡 Hint';
+    const timeBtn = document.getElementById('vhBtnTime');
+    if (timeBtn) timeBtn.textContent = '☀️ ' + t('day');
+    const camBtn = document.getElementById('vhBtnCam');
+    if (camBtn) camBtn.textContent = '🎥 ' + t('orbit');
+    const accBtn = document.getElementById('btnGlobalAccent');
+    if (accBtn) {
+      accBtn.textContent = state.accent || 'US';
+      accBtn.title = state.accent === 'UK'
+        ? (isZh ? '当前英音（浏览器语音，切回 US 可用 1,245 条微软神经 MP3）' : 'UK accent (browser TTS; switch to US for 1,245 neural MP3s)')
+        : (isZh ? '当前美音（1,245 条微软神经 MP3）' : 'US accent (1,245 local neural MP3s)');
+    }
     const lblBtn = document.getElementById('vhBtnLabels');
     if (lblBtn) {
       lblBtn.textContent = state.labelMode === 'show' ? t('labelsShow') : state.labelMode === 'hover' ? t('labelsHover') : t('labelsHide');
@@ -309,7 +336,57 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /* ==================== Audio Engine (Honest US/UK Separation + Local Neural MP3 -> TTS) ==================== */
+  /* ==================== Audio Engine (Honest US/UK Separation + Local Neural MP3 -> Smart English Voice TTS) ==================== */
+  let cachedVoices = [];
+  if (typeof window !== 'undefined' && window.speechSynthesis) {
+    const refreshVoices = () => { try { cachedVoices = window.speechSynthesis.getVoices() || []; } catch {} };
+    refreshVoices();
+    if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    }
+  }
+
+  function pickBestEnglishVoice(targetLang) {
+    if (!window.speechSynthesis) return null;
+    const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
+    if (!voices.length) return null;
+    const wantUk = targetLang === 'en-GB';
+    const isChinese = (v) => /^zh/i.test(v.lang || '') || /chinese|mandarin|cantonese|huihui|yaoyao|kangkang|xiaoxiao|yunxi/i.test(v.name || '');
+    const isEnglish = (v) => /^en([-_]|$)/i.test(v.lang || '') && !isChinese(v);
+    const enVoices = voices.filter(isEnglish);
+    if (!enVoices.length) return null;
+
+    const score = (v) => {
+      const name = String(v.name || '').toLowerCase();
+      const lang = String(v.lang || '').toLowerCase();
+      let s = 0;
+      if (wantUk && lang.includes('gb')) s += 40;
+      else if (!wantUk && lang.includes('us')) s += 40;
+      else if (lang.includes('en')) s += 10;
+      // Strongly prefer natural/neural voices over legacy robotic SAPI voices
+      if (name.includes('natural') || name.includes('neural')) s += 50;
+      if (name.includes('online')) s += 30;
+      if (name.includes('google us english') && !wantUk) s += 35;
+      if (name.includes('google uk english') && wantUk) s += 35;
+      if (name.includes('aria') || name.includes('jenny') || name.includes('andrew') || name.includes('guy') || name.includes('samantha') || name.includes('daniel') || name.includes('sonia') || name.includes('libby')) s += 20;
+      if (name.includes('zira') || name.includes('david') || name.includes('mark')) s += 5;
+      return s;
+    };
+    return enVoices.sort((a, b) => score(b) - score(a))[0] || null;
+  }
+
+  function sanitizeEnglishForTts(text) {
+    return String(text || '')
+      .replace(/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+/g, ' ')
+      .replace(/(\d+)\s*[–—-]\s*(\d+)/g, '$1 to $2')
+      .replace(/(\d+(?:\.\d+)?)\s*°\s*C/gi, '$1 degrees Celsius')
+      .replace(/\bng\/L\b/gi, 'nanograms per liter')
+      .replace(/\bmmHg\b/gi, 'millimeters of mercury')
+      .replace(/[…]+/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function resolveAudioSource(text, forceAccent = null) {
     const key = String(text || '').trim().toLowerCase();
     const rawAcc = forceAccent || state.accent || 'US';
@@ -324,8 +401,15 @@
     return { src: null, voice: 'en-US', type: 'tts-fallback' };
   }
 
-  function speak(text, rate = 1.0, forceAccent = null, allowManifestOverride = false) {
-    if (!text) return;
+  let seqStopToken = 0;
+  function stopAllAudio() {
+    seqStopToken += 1;
+    if (activeAudio) { try { activeAudio.pause(); } catch {} activeAudio = null; }
+    if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch {}
+  }
+
+  function speak(text, rate = 1.0, forceAccent = null, allowManifestOverride = false, onEnd = null) {
+    if (!text) { if (onEnd) onEnd(); return; }
     if (activeAudio) { try { activeAudio.pause(); } catch {} activeAudio = null; }
     if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch {}
 
@@ -338,26 +422,55 @@
       const audio = new Audio(resolved.src);
       audio.playbackRate = rate;
       activeAudio = audio;
+      audio.onended = () => { if (onEnd) onEnd(); };
       audio.onerror = () => {
-        toast('Audio file unavailable — using browser voice fallback.');
-        fallbackTts(text, rate, resolved.voice);
+        toast(state.uiLang === 'zh' ? '音频文件加载失败，已切换至浏览器英文语音。' : 'Audio file unavailable — using browser English voice.');
+        fallbackTts(text, rate, resolved.voice, onEnd);
       };
       audio.play().catch(() => {
-        toast('Autoplay blocked or audio error — using browser voice fallback.');
-        fallbackTts(text, rate, resolved.voice);
+        toast(state.uiLang === 'zh' ? '播放被拦截，已切换至浏览器英文语音。' : 'Autoplay blocked — using browser English voice.');
+        fallbackTts(text, rate, resolved.voice, onEnd);
       });
       return;
     }
-    fallbackTts(text, rate, resolved.voice);
+    fallbackTts(text, rate, resolved.voice, onEnd);
   }
 
-  function fallbackTts(text, rate = 1.0, forceAccent = null) {
-    if (!window.speechSynthesis) { toast('Audio unavailable in this browser.'); return; }
-    const u = new SpeechSynthesisUtterance(text);
+  function playSequence(texts, rate = 1.0, forceAccent = null) {
+    stopAllAudio();
+    const token = seqStopToken;
+    const list = (texts || []).filter(Boolean);
+    const next = (idx) => {
+      if (token !== seqStopToken || idx >= list.length) return;
+      speak(list[idx], rate, forceAccent, false, () => next(idx + 1));
+    };
+    next(0);
+  }
+
+  function fallbackTts(text, rate = 1.0, forceAccent = null, onEnd = null) {
+    if (!window.speechSynthesis) {
+      toast(state.uiLang === 'zh' ? '当前浏览器不支持语音朗读。' : 'Audio unavailable in this browser.');
+      if (onEnd) onEnd();
+      return;
+    }
+    const clean = sanitizeEnglishForTts(text);
+    if (!clean) { if (onEnd) onEnd(); return; }
+    const u = new SpeechSynthesisUtterance(clean);
     const acc = forceAccent || (state.accent === 'UK' ? 'en-GB' : 'en-US');
-    u.lang = acc === 'UK' ? 'en-GB' : acc === 'US' ? 'en-US' : acc;
+    const lang = acc === 'UK' ? 'en-GB' : acc === 'US' ? 'en-US' : acc;
+    u.lang = lang;
+    // Explicitly pick a real English voice (prefer Natural/Neural) so Chinese OS voices never read digits in Chinese!
+    const enVoice = pickBestEnglishVoice(lang);
+    if (enVoice) {
+      u.voice = enVoice;
+      u.lang = enVoice.lang;
+    }
     u.rate = rate;
-    u.onerror = () => toast('Browser voice playback failed.');
+    u.onend = () => { if (onEnd) onEnd(); };
+    u.onerror = () => {
+      toast(state.uiLang === 'zh' ? '浏览器语音播放失败（建议切回 US 使用神经 MP3）。' : 'Browser voice playback failed.');
+      if (onEnd) onEnd();
+    };
     window.speechSynthesis.speak(u);
   }
 
@@ -2215,8 +2328,8 @@
     body.querySelectorAll('[data-amb-say]').forEach((b) => {
       b.addEventListener('click', () => speak(amb.lines[+b.dataset.ambSay].text, 1.0));
     });
-    document.getElementById('ambPlayAll').addEventListener('click', () => speak(amb.lines.map((l) => l.text).join(' '), 1.0));
-    document.getElementById('ambSlow').addEventListener('click', () => speak(amb.lines.map((l) => l.text).join(' '), 0.75));
+    document.getElementById('ambPlayAll').addEventListener('click', () => playSequence(amb.lines.map((l) => l.text), 1.0));
+    document.getElementById('ambSlow').addEventListener('click', () => playSequence(amb.lines.map((l) => l.text), 0.75));
   }
 
   /* ==================== Bulletin & Onboarding Modals ==================== */
@@ -2282,7 +2395,12 @@
     });
     document.getElementById('btnGlobalAccent').addEventListener('click', () => {
       state.accent = state.accent === 'US' ? 'UK' : 'US';
-      saveState(); toast(`TTS Accent: ${state.accent}`);
+      applyI18n();
+      toast(
+        state.accent === 'US'
+          ? (state.uiLang === 'zh' ? '已切换美音 US（使用 1,245 条本地微软神经 MP3，发音最自然）' : 'Accent: US (1,245 local neural MP3s)')
+          : (state.uiLang === 'zh' ? '已切换英音 UK（浏览器英音朗读；如觉机械可切回 US）' : 'Accent: UK (browser en-GB TTS)')
+      );
     });
 
     // World controls
@@ -2307,7 +2425,12 @@
       const cm = window.MedVille3D.toggleCameraMode();
       document.getElementById('vhBtnCam').textContent = cm === 'top' ? '🗺 ' + t('top') : cm === 'follow' ? '🚶 ' + t('follow') : '🎥 ' + t('orbit');
     });
-    document.getElementById('vhBtnPlayQuest').addEventListener('click', () => speak(currentStoryStep().title));
+    document.getElementById('vhBtnPlayQuest').addEventListener('click', () => {
+      const step = currentStoryStep();
+      const targetItem = (DATA.rooms[step.room]?.items || []).find((i) => i.id === step.target);
+      const phrase = (targetItem && (targetItem.line || targetItem.en)) || step.title;
+      speak(phrase, 1.0);
+    });
     document.getElementById('vhBtnHint').addEventListener('click', () => toast(currentStoryStep().hint));
 
     // Welcome card buttons (including direct 中文 / English toggle!)

@@ -1236,5 +1236,13 @@ const MEDVILLE_AUDIO = {
   "length-time bias": "assets/audio/n_435864c0e6.mp3",
   "daly": "assets/audio/n_7394adc3ff.mp3",
   "grade approach": "assets/audio/n_7bd17764d7.mp3",
-  "qaly": "assets/audio/n_9e1e25a5ec.mp3"
+  "qaly": "assets/audio/n_9e1e25a5ec.mp3",
+  "airway checklist": "assets/audio/n_47ffceb8f2.mp3",
+  "anesthesia machine": "assets/audio/n_86285e4e6d.mp3",
+  "airway cart": "assets/audio/n_9b95a3d530.mp3",
+  "capnography": "assets/audio/n_be320677ff.mp3",
+  "welcome to the anesthesia suite! before we pre-oxygenate our patient, what key safety history must we verify first?": "assets/audio/n_cd86aee8cc.mp3",
+  "good. now check our anesthesia machine and vaporizers on the left before we connect the circuit.": "assets/audio/n_877002910a.mp3",
+  "i see a limited mouth opening on exam. what should we prepare before giving induction drugs?": "assets/audio/n_ed298c79b9.mp3",
+  "intubation is complete. how do we confirm correct endotracheal tube placement objectively?": "assets/audio/n_35940b5941.mp3",
 };
