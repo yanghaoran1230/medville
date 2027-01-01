@@ -799,6 +799,37 @@
       return;
     }
 
+    // 处方扫雷 (ISMP 安全医嘱审核挑战)
+    if (gameTab === 'ismp') {
+      const list = MEDVILLE_DATA.miniGames.ismpQuiz;
+      const cur = list[gIdx % list.length];
+      body.innerHTML = `
+        <div class="game-box">
+          <span class="badge-soft">ISMP 处方安全扫雷 · 扮演临床药师</span>
+          <div class="serif" style="font-size:24px;font-weight:700;margin:16px 0;padding:16px;background:#fff;border:2px dashed #cdc3b3;border-radius:12px;text-align:center">${cur.order}</div>
+          <div class="modal-actions" style="justify-content:center">
+            <button class="btn-primary" id="iSafe">✓ 安全可发药</button>
+            <button class="btn-secondary" id="iUnsafe" style="background:#faecea;color:#b44437;border-color:#e6b8b2">⚠ 拦截高危缩写</button>
+          </div>
+          <div id="iResult" style="margin-top:12px;font-size:13px;line-height:1.5"></div>
+          <div class="modal-actions" style="justify-content:center"><button class="btn-outline" id="iNext">下一张处方 →</button></div>
+        </div>
+      `;
+      const check = (pickSafe) => {
+        const ok = pickSafe === cur.safe;
+        playChime(ok ? 'ok' : 'bad');
+        if (ok) addXp(15);
+        document.getElementById('iResult').innerHTML =
+          `<div style="font-weight:700;color:${ok ? '#2c6e53' : '#b44437'}">${ok ? '✓ 判断准确！(+15 XP)' : '· 注意安全规范：'}</div>` +
+          `<div>规范写法：<span class="serif" style="font-weight:600">${cur.fix}</span></div>` +
+          `<div style="color:#545d58">${cur.why}</div>`;
+      };
+      document.getElementById('iSafe').onclick = () => check(true);
+      document.getElementById('iUnsafe').onclick = () => check(false);
+      document.getElementById('iNext').onclick = () => { gIdx += 1; renderGame(); };
+      return;
+    }
+
     // 术语 ↔ 大白话快译
     const list = MEDVILLE_DATA.miniGames.match;
     const cur = list[gIdx % list.length];

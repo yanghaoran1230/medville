@@ -87,7 +87,11 @@ const MEDVILLE_DATA = {
       { label: '术前核查', zh: '“在切皮前，让我们先进行术前安全核查。”', tiles: ['Let us', 'do a quick', 'surgical', 'time-out.'], distractors: ['lunch', 'invoice'], answer: 'Let us do a quick surgical time-out.' },
       { label: '儿科用药', zh: '“我们按孩子体重计算精准剂量。”', tiles: ['We calculate', 'the exact dose', 'by your child’s', 'weight.'], distractors: ['height', 'name'], answer: 'We calculate the exact dose by your child’s weight.' },
       { label: '产科询问', zh: '“您的宫缩间隔现在多久一次？”', tiles: ['How far', 'apart are', 'your', 'contractions?'], distractors: ['pillows', 'glasses'], answer: 'How far apart are your contractions?' },
-      { label: 'SCI 返修', zh: '“我们坦诚承认本研究样本量有限。”', tiles: ['We acknowledge', 'the modest', 'sample', 'size.'], distractors: ['wrong', 'giant'], answer: 'We acknowledge the modest sample size.' }
+      { label: 'SCI 返修', zh: '“我们坦诚承认本研究样本量有限。”', tiles: ['We acknowledge', 'the modest', 'sample', 'size.'], distractors: ['wrong', 'giant'], answer: 'We acknowledge the modest sample size.' },
+      { label: '过敏核查', zh: '“您对任何药物或造影剂过敏吗？”', tiles: ['Are you', 'allergic to', 'any medicines', 'or contrast dye?'], distractors: ['pillows', 'coffee'], answer: 'Are you allergic to any medicines or contrast dye?' },
+      { label: '端坐呼吸', zh: '“您晚上需要多垫枕头才能呼吸顺畅吗？”', tiles: ['Do you need', 'extra pillows', 'to breathe', 'at night?'], distractors: ['shoes', 'morning'], answer: 'Do you need extra pillows to breathe at night?' },
+      { label: '出院红旗', zh: '“如果再次发烧或气短加重请立刻回来。”', tiles: ['Come back', 'right away if', 'breathing', 'gets harder.'], distractors: ['quietly', 'never'], answer: 'Come back right away if breathing gets harder.' },
+      { label: '学术缓冲', zh: '“这是一个非常深刻且有见地的问题。”', tiles: ['That is', 'a very', 'thoughtful', 'question.'], distractors: ['simple', 'wrong'], answer: 'That is a very thoughtful question.' }
     ],
     dictation: [
       { label: '急诊问诊', text: 'Are you allergic to any medicines?', hint: '询问药物过敏史' },
@@ -105,7 +109,23 @@ const MEDVILLE_DATA = {
       { clinical: 'urticaria', plain: 'hives', zh: '荨麻疹' },
       { clinical: 'syncope', plain: 'fainting', zh: '晕厥' },
       { clinical: 'otitis media', plain: 'ear infection', zh: '中耳炎' },
-      { clinical: 'rupture of membranes', plain: 'water broke', zh: '破水' }
+      { clinical: 'rupture of membranes', plain: 'water broke', zh: '破水' },
+      { clinical: 'hematuria', plain: 'blood in the urine', zh: '血尿' },
+      { clinical: 'melena', plain: 'black, tarry stools', zh: '黑便（柏油样便）' },
+      { clinical: 'pruritus', plain: 'itching', zh: '皮肤瘙痒' },
+      { clinical: 'edema', plain: 'swelling', zh: '水肿' },
+      { clinical: 'myocardial infarction', plain: 'heart attack', zh: '心肌梗死' },
+      { clinical: 'hypotension', plain: 'low blood pressure', zh: '低血压' },
+      { clinical: 'dysphagia', plain: 'trouble swallowing', zh: '吞咽困难' },
+      { clinical: 'analgesic', plain: 'pain killer', zh: '止痛药' }
+    ],
+    ismpQuiz: [
+      { order: 'Insulin 6 U SC QD', safe: false, fix: 'Insulin 6 units subcutaneously daily', why: 'U 易误读为 0（6U→60），QD 易与 QOD（隔日）混淆！' },
+      { order: 'Atorvastatin 20 mg PO daily', safe: true, fix: '规范安全处方', why: '剂量、途径、频次均拼写清晰，无高危缩写。' },
+      { order: 'MS 4 mg IV PRN pain', safe: false, fix: 'Morphine sulfate 4 mg IV as needed for pain', why: 'MS 可指吗啡或硫酸镁，属高危致死性混淆缩写！' },
+      { order: 'Warfarin 1.0 mg PO daily', safe: false, fix: 'Warfarin 1 mg PO daily', why: '尾随小数点 1.0 漏看会放大十倍成 10 mg！' },
+      { order: 'Amoxicillin 500 mg PO TID × 7 days', safe: true, fix: '规范安全处方', why: '清楚明确（需另行核查青霉素过敏史）。' },
+      { order: 'Vitamin D 1000 IU daily', safe: false, fix: 'Vitamin D 1000 units daily', why: 'IU 容易被误读为 IV（静脉注射），必须写全 units。' }
     ]
   },
 

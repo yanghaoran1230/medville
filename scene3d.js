@@ -288,11 +288,46 @@
     cord.position.y = y + 0.65; g.add(cord);
     const bulb = new THREE.Mesh(
       new THREE.SphereGeometry(0.24, 14, 12),
-      new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xffd166, emissiveIntensity: 0.95 })
+      new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xffd166, emissiveIntensity: 1.0 })
     );
     bulb.position.y = y; g.add(bulb);
+    // 真实暖色点光源光晕洒在吧台/托盘上！
+    const glow = new THREE.PointLight(0xffd79a, 0.55, 7.5);
+    glow.position.set(0, y - 0.15, 0);
+    g.add(glow);
     g.position.set(x, 0, z);
     return g;
+  }
+
+  function createStudioEnvMap(rendererRef) {
+    try {
+      const pmrem = new THREE.PMREMGenerator(rendererRef);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xf4eee2);
+      const skyCard = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.MeshBasicMaterial({ color: 0xdff2fa, side: THREE.DoubleSide })
+      );
+      skyCard.position.set(0, 10, 0); skyCard.rotation.x = Math.PI / 2;
+      envScene.add(skyCard);
+      const warmCard = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.MeshBasicMaterial({ color: 0xffe4bd, side: THREE.DoubleSide })
+      );
+      warmCard.position.set(10, 4, 8); warmCard.lookAt(0, 0, 0);
+      envScene.add(warmCard);
+      const floorCard = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.MeshBasicMaterial({ color: 0xbda788, side: THREE.DoubleSide })
+      );
+      floorCard.position.set(0, -10, 0); floorCard.rotation.x = Math.PI / 2;
+      envScene.add(floorCard);
+      const tex = pmrem.fromScene(envScene, 0.04).texture;
+      pmrem.dispose();
+      return tex;
+    } catch (e) {
+      return null;
+    }
   }
 
   function makePosterTexture(title, lines, accent = '#1e5b5b', bg = '#faf7f0') {
@@ -498,8 +533,10 @@
     const g = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 3.1, 8), mat(0x3a4745, 0.4, 0.4));
     pole.position.y = 1.55; pole.castShadow = true; g.add(pole);
-    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff5cc, emissive: 0xffd166, emissiveIntensity: 0.78 }));
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff5cc, emissive: 0xffd166, emissiveIntensity: 0.85 }));
     globe.position.y = 3.2; g.add(globe);
+    const lampLight = new THREE.PointLight(0xffd28a, 0.35, 8.5);
+    lampLight.position.y = 3.1; g.add(lampLight);
     g.position.set(x, 0, z);
     return g;
   }
@@ -1058,9 +1095,11 @@
         stem.position.y = 3.22; g.add(stem);
         const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.18, 0.28, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8dc, emissiveIntensity: 0.82 }));
         dome.position.y = 2.6; g.add(dome);
-        // 无影灯柔光锥
+        // 无影灯柔光锥 + 真实局部手术光束
         const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.2, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff9e2, transparent: true, opacity: 0.14, side: THREE.DoubleSide }));
         cone.position.y = 1.45; g.add(cone);
+        const orLight = new THREE.PointLight(0xffffff, 0.9, 6.5);
+        orLight.position.y = 2.4; g.add(orLight);
         g.position.set(-2.6, 0, 0.2);
         return { mesh: g, yOffset: 3.6 };
       }
@@ -1452,6 +1491,8 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.96;
     }
+    const envTex = createStudioEnvMap(renderer);
+    if (envTex) scene.environment = envTex;
     container.appendChild(renderer.domElement);
 
     hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xc8b493, 0.88);
