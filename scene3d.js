@@ -1242,23 +1242,31 @@
       }
 
       if (id === 'or-table') {
-        addBox(g, 1.32, 0.72, 2.85, 0, 0.36, 0, 0x3b6e8a);
-        addBox(g, 1.28, 0.22, 2.78, 0, 0.82, 0, 0x5da2bd);
+        const tblVis = new THREE.Group();
+        g.userData.visualGroup = tblVis;
+        g.add(tblVis);
+        addBox(tblVis, 1.32, 0.72, 2.85, 0, 0.36, 0, 0x3b6e8a);
+        addBox(tblVis, 1.28, 0.22, 2.78, 0, 0.82, 0, 0x5da2bd);
         g.position.set(-2.6, 0, 0.2);
+        tryLoadGlb('operating_table.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.85 };
       }
 
       if (id === 'or-lamp') {
+        const lampVis = new THREE.Group();
+        g.userData.visualGroup = lampVis;
+        g.add(lampVis);
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.25, 10), mat(0xcfd8da));
-        stem.position.y = 3.22; g.add(stem);
+        stem.position.y = 3.22; lampVis.add(stem);
         const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.18, 0.28, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8dc, emissiveIntensity: 0.82 }));
-        dome.position.y = 2.6; g.add(dome);
-        // 无影灯柔光锥 + 真实局部手术光束
+        dome.position.y = 2.6; lampVis.add(dome);
+        // 无影灯柔光锥 + 真实局部手术光束（保留在 GLB 替换之上）
         const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.2, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff9e2, transparent: true, opacity: 0.14, side: THREE.DoubleSide }));
-        cone.position.y = 1.45; g.add(cone);
+        cone.position.y = 1.45; cone.userData.keepOnGlbReplace = true; g.add(cone);
         const orLight = new THREE.PointLight(0xffffff, 0.9, 6.5);
-        orLight.position.y = 2.4; g.add(orLight);
+        orLight.position.y = 2.4; orLight.userData.keepOnGlbReplace = true; g.add(orLight);
         g.position.set(-2.6, 0, 0.2);
+        tryLoadGlb('surgical_lamp.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 3.6 };
       }
 
@@ -1297,11 +1305,15 @@
       }
 
       if (id === 'cf-espresso') {
-        addBox(g, 1.85, 0.92, 1.02, 0, 0.46, 0, 0x9c7248);
-        addBox(g, 0.92, 0.68, 0.66, 0, 1.24, 0, 0x3c4342);
-        addBox(g, 0.22, 0.22, 0.22, -0.22, 1.02, 0.42, 0xffffff, false);
-        addBox(g, 0.22, 0.22, 0.22, 0.22, 1.02, 0.42, 0xeee5d5, false);
+        const cfVis = new THREE.Group();
+        g.userData.visualGroup = cfVis;
+        g.add(cfVis);
+        addBox(cfVis, 1.85, 0.92, 1.02, 0, 0.46, 0, 0x9c7248);
+        addBox(cfVis, 0.92, 0.68, 0.66, 0, 1.24, 0, 0x3c4342);
+        addBox(cfVis, 0.22, 0.22, 0.22, -0.22, 1.02, 0.42, 0xffffff, false);
+        addBox(cfVis, 0.22, 0.22, 0.22, 0.22, 1.02, 0.42, 0xeee5d5, false);
         g.position.set(-3.4, 0, -0.4);
+        tryLoadGlb('coffee_machine.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.05 };
       }
 

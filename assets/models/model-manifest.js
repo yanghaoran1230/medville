@@ -99,5 +99,53 @@ window.MEDVILLE_MODEL_MANIFEST = [
     targetBudgetMb: 0.5,
     actualSizeKb: 79,
     status: 'blender_exported'
+  },
+  {
+    id: 'mdl-operating-table',
+    file: 'operating_table.glb',
+    targetScene: 'or',
+    targetObjectId: 'or-table',
+    category: 'medical-equipment',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-operating-table',
+    loadingPriority: 'medium',
+    referenceDimensionsM: { length: 2.75, width: 1.9, height: 0.97 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 107,
+    status: 'blender_exported'
+  },
+  {
+    id: 'mdl-surgical-lamp',
+    file: 'surgical_lamp.glb',
+    targetScene: 'or',
+    targetObjectId: 'or-lamp',
+    category: 'medical-equipment',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-surgical-lamp',
+    loadingPriority: 'medium',
+    referenceDimensionsM: { length: 2.24, width: 2.24, height: 1.6 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 59,
+    status: 'blender_exported'
+  },
+  {
+    id: 'mdl-coffee-machine',
+    file: 'coffee_machine.glb',
+    targetScene: 'cafe',
+    targetObjectId: 'cf-espresso',
+    category: 'interior-prop',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-coffee-machine',
+    loadingPriority: 'low',
+    referenceDimensionsM: { length: 1.06, width: 1.92, height: 1.75 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 94,
+    status: 'blender_exported'
   }
 ];
