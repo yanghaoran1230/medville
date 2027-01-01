@@ -299,6 +299,10 @@
       enterView(entry.id);
       return;
     }
+    if (entry.type === 'exit') {
+      enterView('town');
+      return;
+    }
     if (entry.type === 'eyetest') {
       gameTab = 'eyetest';
       openGames();
@@ -432,48 +436,100 @@
     speak(d.line, 1.0);
   }
 
-  /* ---------- 主动自由聊天引擎 ---------- */
+  /* ---------- 升级版：多角色上下文智能聊天 + 实时术语/安全纠偏教练 ---------- */
+  const JARGON_COACH = [
+    ['dyspnea', 'shortness of breath'],
+    ['diaphoresis', 'sweating'],
+    ['syncope', 'fainting'],
+    ['urticaria', 'hives'],
+    ['hematuria', 'blood in the urine'],
+    ['pruritus', 'itching'],
+    ['edema', 'swelling'],
+    ['anticoagulant', 'blood thinner'],
+    ['diuretic', 'water pill'],
+    ['analgesic', 'pain killer'],
+    ['orthopnea', 'needing extra pillows']
+  ];
+  const sessionChecks = {};
+
   function replyAsNpc(item, userText) {
     const q = userText.toLowerCase();
     const id = item.id;
-    let reply = 'Thanks for asking! Let me know if you want to check the wall chart or repeat anything slowly.';
-    let tip = '';
+    const isPatient = id === 'er-patient';
+    if (!sessionChecks[id]) sessionChecks[id] = new Set();
 
+    let coach = [];
+    // 1. 检测是否对患者说了生硬术语
+    if (isPatient) {
+      JARGON_COACH.forEach(([jargon, plain]) => {
+        if (q.includes(jargon)) {
+          coach.push(`面对患者建议把 "${jargon}" 换成大白话 "${plain}"`);
+        }
+      });
+    }
+    // 2. 检测高危禁用缩写
+    if (/\b(qd|qod|iu|ms)\b/i.test(userText) || /\b\d+\s*u\b/i.test(userText)) {
+      coach.push('⚠ 检测到高危禁用缩写（U / IU / QD / QOD / MS），请写全 units / daily');
+    }
+    // 3. 检测礼貌共情词
+    const polite = /\b(please|could you|thank|understand|sorry|help|safe|gently)\b/i.test(userText);
+    if (polite) coach.push('✓ 语气礼貌共情，加分！');
+
+    let reply = '';
     if (/slow|repeat|again|pardon|sorry/.test(q)) {
       reply = item.dialogue.line;
-      tip = '已为你放慢复述原句（很好的沟通修复习惯）。';
+      sessionChecks[id].add('复述确认');
       speak(reply, 0.78);
-      return { reply, tip };
+      return { reply, tip: coach.concat('已放慢复述原句（沟通修复加分）').join(' · ') };
     }
     if (/allerg/.test(q)) {
-      reply = id === 'er-patient'
-        ? 'Yes, I am allergic to penicillin—it gives me hives.'
-        : 'Always verify allergies on the wristband before giving antibiotics or contrast dye.';
-      tip = '安全核查加分！记得同时追问具体过敏反应。';
-    } else if (/plain|simple|mean|understand/.test(q)) {
-      reply = id === 'er-patient'
-        ? 'It feels like heavy pressure on my chest, and I am short of breath.'
-        : `In plain English, think of it as: ${item.plain}.`;
-      tip = '面诊优先使用大白话（Plain English）。';
-    } else if (/pain|hurt|where|scale/.test(q)) {
-      reply = 'Right in the middle of my chest, about 8 out of 10, spreading to my left arm.';
-      tip = '提示：结合 OPQRST（起病、性质、放射、程度）追问更完整。';
-    } else if (/dose|unit|how much|weight|medicine|drug/.test(q)) {
+      sessionChecks[id].add('过敏史');
+      reply = isPatient
+        ? 'Yes, I am allergic to penicillin—it gives me hives and itchy skin.'
+        : 'Allergies checked: Mr. Chen has a documented penicillin allergy (urticaria). Always verify before giving antibiotics or contrast dye.';
+    } else if (/pain|hurt|where|scale|severe/.test(q)) {
+      sessionChecks[id].add('疼痛评估');
+      reply = isPatient
+        ? 'It is about an 8 out of 10—heavy squeezing right behind my breastbone, spreading to my left arm.'
+        : 'Document pain using OPQRST (onset, provocation, quality, radiation, severity 0–10, timing).';
+    } else if (/onset|when|start|how long/.test(q)) {
+      sessionChecks[id].add('发病时间');
+      reply = isPatient
+        ? 'It started about 40 minutes ago while I was climbing the stairs.'
+        : 'Exact onset time is crucial—record it clearly in your SBAR handover.';
+    } else if (/med|drug|pill|dose|unit|weight|take/.test(q)) {
+      sessionChecks[id].add('用药核查');
       reply = id === 'pd-drmaya'
-        ? 'We always calculate pediatric doses strictly by body weight in mg/kg.'
-        : 'Write units and daily in full—never abbreviate U or QD.';
-      tip = '高危用药务必明确单位与给药频次。';
-    } else if (/next|step|plan|do/.test(q)) {
-      reply = 'Next step: confirm vitals, read back any critical lab values, and deliver a clear 60-second SBAR handover.';
-      tip = '结构化下一步能让团队协作高效很多。';
+        ? 'Always calculate pediatric doses strictly by body weight in mg/kg.'
+        : isPatient
+          ? 'I take amlodipine 5 mg once a day for blood pressure. No blood thinners.'
+          : 'Write units and daily in full—never abbreviate U or QD.';
+    } else if (/plain|simple|mean|understand/.test(q)) {
+      sessionChecks[id].add('通俗解释');
+      reply = isPatient
+        ? 'Thank you for keeping it simple! So it feels like pressure in my chest and short of breath.'
+        : `In plain English, think of "${item.en}" as: "${item.plain}".`;
+    } else if (/next|step|plan|do|sbar/.test(q)) {
+      sessionChecks[id].add('下一步计划');
+      reply = 'Next step: confirm vitals, read back any critical lab values, and give a crisp 60-second SBAR handover.';
     } else if (/how are|feel|tired|coffee|shift/.test(q)) {
       reply = id === 'cf-barista'
-        ? 'Doing great! Enjoy your caffeine break after that long shift!'
-        : 'Feeling a bit nervous, thank you for checking in and taking care of me.';
-      tip = '自然共情与寒暄能迅速拉近医患与同事距离。';
+        ? 'Doing great! Enjoy a hot coffee after that long shift!'
+        : isPatient
+          ? 'Still pretty nervous, Doctor, but I feel safer now that you are here.'
+          : 'All good on this end—thanks for checking in!';
     } else if (/hello|hi|hey/.test(q)) {
-      reply = `Hi Doctor! Welcome to ${MEDVILLE_DATA.rooms[state.currentView]?.name || 'MedVille'}. Feel free to ask me anything about this case.`;
+      reply = `Hi Doctor! Good to see you in ${MEDVILLE_DATA.rooms[state.currentView]?.name || 'MedVille'}. What would you like to ask about this case?`;
+    } else if (id === 'ac-reviewer') {
+      reply = 'That is a helpful point. Please make sure you clearly specify the page and line number in your revision letter.';
+    } else {
+      reply = isPatient
+        ? 'I see, Doctor. Could you ask me about my pain, allergies, or when it started?'
+        : `Good question. Remember to verify key facts aloud (${Array.from(sessionChecks[id]).join(' / ') || 'allergies, vitals, meds'}).`;
     }
+
+    const doneStr = sessionChecks[id].size ? `已覆盖要点：${Array.from(sessionChecks[id]).join('、')}` : '';
+    const tip = [doneStr, ...coach].filter(Boolean).join(' · ');
     speak(reply, 1.0);
     return { reply, tip };
   }

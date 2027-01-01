@@ -941,8 +941,52 @@
     const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 0.5, 10), mat(0xb8c2c4));
     stoolLeg.position.set(-1.6, 0.25, 2.1); activeGroup.add(stoolLeg);
 
-    // 建筑细节：红灭火器、暖色吊灯、Snellen 视力表、药房满墙药瓶
+    // 生活感建筑细节：红灭火器、暖色吊灯、Snellen 视力表、EXIT 磨砂玻璃门、玻璃药柜、骨架模型
     activeGroup.add(makeFireExtinguisher(5.5, -4.1));
+    // EXIT 磨砂玻璃门（点击返回 3D 医院广场，致敬 Murmur Falls！）
+    const exitDoor = new THREE.Group();
+    addBox(exitDoor, 1.35, 2.35, 0.18, 0, 1.18, 0, 0xfaf7f0);
+    addBox(exitDoor, 1.0, 1.1, 0.2, 0, 1.55, 0.02, 0xbcdde8, false);
+    addBox(exitDoor, 0.1, 0.1, 0.24, 0.42, 1.05, 0.04, 0xd49424, false);
+    exitDoor.position.set(-W / 2 + 0.18, 0, -2.9);
+    exitDoor.rotation.y = Math.PI / 2;
+    activeGroup.add(exitDoor);
+    registerInteractable(exitDoor, {
+      type: 'exit', id: 'room-exit',
+      labelText: '出门回广场', subText: 'Exit to Plaza',
+      found: false, isTarget: false, yOffset: 2.7
+    });
+
+    // 玻璃药柜（急诊/心内/检验/手术室）
+    if (roomId === 'er' || roomId === 'ward' || roomId === 'lab' || roomId === 'or') {
+      const cab = new THREE.Group();
+      addBox(cab, 1.6, 1.15, 0.42, 0, 1.95, 0, 0xf7f9fa);
+      addBox(cab, 0.68, 0.88, 0.44, -0.36, 1.95, 0.02, 0xbfdceb, false);
+      addBox(cab, 0.68, 0.88, 0.44, 0.36, 1.95, 0.02, 0xbfdceb, false);
+      [0x3b8566, 0xb44437, 0x457b9d, 0xd49424].forEach((c, i) => {
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.26, 8), mat(c));
+        b.position.set(-0.5 + i * 0.32, 1.72, 0.08);
+        cab.add(b);
+      });
+      cab.position.set(-4.0, 0, -D / 2 + 0.28);
+      activeGroup.add(cab);
+    }
+
+    // 咖啡厅专属：3D 吊挂黑板菜单与双人圆桌
+    if (roomId === 'cafe') {
+      const menuTex = makePosterTexture('CAFE MENU', ['Coffee       $3.50', 'Tea          $3.00', 'Croissant    $4.00', 'Choc. Roll   $4.50'], '#1e5b5b', '#26302d');
+      const menuBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 1.3, 0.1),
+        [mat(0x8c633b), mat(0x8c633b), mat(0x8c633b), mat(0x8c633b), new THREE.MeshBasicMaterial({ map: menuTex }), mat(0x8c633b)]
+      );
+      menuBoard.position.set(-3.4, 2.55, -D / 2 + 0.24);
+      activeGroup.add(menuBoard);
+      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.08, 16), mat(0xf6efe2));
+      tTop.position.set(3.2, 0.76, 1.8); activeGroup.add(tTop);
+      const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.18, 0.74, 10), mat(0x4a3b2e));
+      tLeg.position.set(3.2, 0.37, 1.8); activeGroup.add(tLeg);
+    }
+
     if (roomId === 'pharmacy' || roomId === 'cafe') {
       activeGroup.add(makePendantLamp(-1.2, 3.1, 0.2));
       activeGroup.add(makePendantLamp(1.2, 3.1, 0.2));
