@@ -703,11 +703,55 @@
           <h3 style="color:var(--navy);font-size:18px">${esc(word)}</h3>
           ${lemma && lemma !== key && isMatched ? `<div class="sm muted">Base form: ${esc(lemma)}</div>` : ''}
           ${vocab && vocab.ipa ? `<div class="sm muted">${esc(vocab.ipa)}</div>` : ''}
+          ${(() => {
+            const stressMap = {
+              dyspnea: 'dysp-<strong>NE</strong>-a',
+              hypertension: 'hy-per-<strong>TEN</strong>-sion',
+              hypotension: 'hy-po-<strong>TEN</strong>-sion',
+              tachycardia: 'tach-y-<strong>CAR</strong>-di-a',
+              bradycardia: 'brad-y-<strong>CAR</strong>-di-a',
+              abdomen: 'ab-<strong>DO</strong>-men',
+              edema: 'e-<strong>DE</strong>-ma',
+              orthopnea: 'or-thop-<strong>NE</strong>-a',
+              diuretic: 'di-u-<strong>RET</strong>-ic',
+              anesthesia: 'an-es-<strong>THE</strong>-sia',
+              anesthesiologist: 'an-es-the-si-<strong>OL</strong>-o-gist',
+              stethoscope: '<strong>STETH</strong>-o-scope',
+              troponin: 'tro-<strong>PO</strong>-nin',
+              urticaria: 'ur-ti-<strong>CA</strong>-ri-a',
+              diaphoresis: 'di-a-pho-<strong>RE</strong>-sis',
+              capnography: 'cap-<strong>NOG</strong>-ra-phy',
+              penicillin: 'pen-i-<strong>CIL</strong>-lin',
+              acetaminophen: 'a-cet-a-<strong>MIN</strong>-o-phen',
+              ibuprofen: 'i-bu-<strong>PRO</strong>-fen'
+            };
+            const sk = stressMap[key] || stressMap[lemma];
+            return sk ? `<div class="sm" style="color:var(--teal);margin-top:2px">🗣️ 怎么读：${sk}</div>` : '';
+          })()}
         </div>
         <button class="mv-btn-ghost sm" id="wpClose">✕</button>
       </div>
       <p style="margin-top:8px;font-size:13.5px"><strong>${esc(zh)}</strong></p>
       <p class="sm muted" style="margin-top:4px">${esc(def)}</p>
+      ${(() => {
+        const pairs = {
+          dyspnea: ['short of breath (气短)', 'dyspnea (呼吸困难)'],
+          'short of breath': ['short of breath (气短)', 'dyspnea (呼吸困难)'],
+          hypertension: ['high blood pressure (高血压)', 'hypertension'],
+          tachycardia: ['fast heart rate (心跳快)', 'tachycardia'],
+          bradycardia: ['slow heart rate (心跳慢)', 'bradycardia'],
+          diuretic: ['water pill (利尿药)', 'diuretic'],
+          abdomen: ['belly / stomach (肚子)', 'abdomen (腹部)'],
+          belly: ['belly (肚子)', 'abdomen (腹部)'],
+          urticaria: ['hives (荨麻疹/风团)', 'urticaria'],
+          hives: ['hives (荨麻疹/风团)', 'urticaria'],
+          edema: ['swelling (水肿)', 'edema'],
+          diaphoresis: ['sweating (出汗)', 'diaphoresis'],
+          'heart attack': ['heart attack (心脏病发作)', 'myocardial infarction']
+        };
+        const pair = pairs[key] || pairs[lemma];
+        return pair ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--ice);font-size:12px"><div>🗣️ 患者常说：<strong>${esc(pair[0])}</strong></div><div>🩺 病历写法：<strong>${esc(pair[1])}</strong></div></div>` : '';
+      })()}
       ${vocab && vocab.root ? `<p class="sm" style="margin-top:4px"><em>Formation:</em> ${esc(vocab.root)}</p>` : ''}
       ${rel && rel.length ? `<div class="chip-wrap" style="margin-top:8px">${rel.slice(0, 4).map((r) => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
       ${linkChips.length ? `<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px"><div class="mv-kicker" style="margin-bottom:4px">LINKED MODULES</div><div class="chip-wrap">${linkChips.join('')}</div></div>` : ''}
@@ -1683,9 +1727,16 @@
 
       ${erAct ? `
         <div class="vc-layer">
-          <label>${state.uiLang === 'zh' ? '4 · 开口表达与反馈' : '4 · Produce & Feedback'}</label>
+          <label>${state.uiLang === 'zh' ? '4 · 开口表达与反馈（支持点词块拼句）' : '4 · Produce & Feedback'}</label>
           <p class="sm muted">${esc(erAct.producePrompt)}</p>
-          <input id="rcProduceInput" type="text" placeholder="${state.uiLang === 'zh' ? '输入你的英文表达...' : 'Type your English line...'}" style="width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px" />
+          ${(() => {
+            const raw = String(erAct.produceModel || '').replace(/[“”"]/g, '').trim();
+            const words = raw.split(/\s+/).filter(Boolean);
+            const chunks = [];
+            for (let i = 0; i < words.length; i += 2) chunks.push(words.slice(i, i + 2).join(' '));
+            return chunks.length ? `<div class="chip-wrap" style="margin-top:6px" id="rcChunkBar">${chunks.map((c) => `<button type="button" class="chip" data-add-chunk="${esc(c)}">＋ ${esc(c)}</button>`).join('')}</div>` : '';
+          })()}
+          <input id="rcProduceInput" type="text" placeholder="${state.uiLang === 'zh' ? '点上方词块拼句，或直接输入英文...' : 'Tap chunks above or type your English line...'}" style="width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px" />
           <div class="vc-actions">
             <button class="mv-btn-primary sm" id="rcProduceCheck">${state.uiLang === 'zh' ? '检查表达' : 'Check Expression'}</button>
             <button class="mv-btn-ghost sm" id="rcSave">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
@@ -1694,10 +1745,10 @@
         </div>
       ` : `
         <div class="vc-layer">
-          <label>4 · Practice & Save</label>
+          <label>${state.uiLang === 'zh' ? '4 · 练习与收藏' : '4 · Practice & Save'}</label>
           <div class="vc-actions" style="margin-top:4px">
             <button class="mv-btn-ghost sm" id="rcSave">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
-            <button class="mv-btn-secondary sm" id="rcPractice">Practice Case →</button>
+            <button class="mv-btn-secondary sm" id="rcPractice">${state.uiLang === 'zh' ? '去病例练习 →' : 'Practice Case →'}</button>
           </div>
         </div>
       `}
@@ -1727,6 +1778,15 @@
       const res = document.getElementById('rcErResult');
       if (res) res.classList.remove('hidden');
       speak(erAct.actionResult, 1.0);
+    });
+    body.querySelectorAll('[data-add-chunk]').forEach((cb) => {
+      cb.addEventListener('click', () => {
+        const inp = document.getElementById('rcProduceInput');
+        if (!inp) return;
+        inp.value = (inp.value.trim() ? inp.value.trim() + ' ' : '') + cb.dataset.addChunk;
+        cb.classList.add('active');
+        inp.focus();
+      });
     });
     const chkBtn = document.getElementById('rcProduceCheck');
     if (chkBtn) chkBtn.addEventListener('click', () => {
