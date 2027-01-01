@@ -54,6 +54,7 @@
     srsData: {},
     completedUnits: [],
     organsVisited: [],
+    clinicalRotationProgress: {},
     practiceHistory: [],     // honest completed checklists
     readingsDone: [],
     learningEvents: [],      // unified learning event log (Phase 2)
@@ -144,6 +145,9 @@
     if (!Array.isArray(merged.completedCommunication)) merged.completedCommunication = [];
     if (!Array.isArray(merged.completedEncounters)) merged.completedEncounters = [];
     if (!Array.isArray(merged.xpRewardLedger)) merged.xpRewardLedger = [];
+    if (!merged.clinicalRotationProgress || typeof merged.clinicalRotationProgress !== 'object' || Array.isArray(merged.clinicalRotationProgress)) {
+      merged.clinicalRotationProgress = {};
+    }
     // Lossless recovery of persistent completion records from legacy arrays / event log
     const encSet = new Set([...merged.completedEncounters, ...(Array.isArray(merged.erEncounterDone) ? merged.erEncounterDone : [])]);
     const rpSet = new Set(merged.completedRolePlays);
@@ -1124,21 +1128,106 @@
     }
   }
 
-  /* ==================== 2. LEARN (Academy + 3D Anatomy Lab) ==================== */
+  /* ==================== 2. LEARN (Clinical Rotations + Academy + 3D Anatomy Lab) ==================== */
+  function getRotationStatus(rot) {
+    const db = window.MEDVILLE_VOCAB_DB;
+    const savedLower = new Set((state.savedVocab || []).map((w) => String(w).toLowerCase()));
+    const learnedLower = new Set((state.learnedVocab || []).map((w) => String(w).toLowerCase()));
+    const vocabDone = (rot.vocabIds || []).filter((vid) => {
+      const e = db && db.byId[vid];
+      return e && (savedLower.has(e.word.toLowerCase()) || learnedLower.has(e.word.toLowerCase()));
+    }).length;
+    const readingsDone = (rot.readingIds || []).filter((rid) => (state.readingsDone || []).includes(rid)).length;
+    const commDone = (rot.commIds || []).filter((cid) => (state.completedCommunication || []).includes(cid) || (state.completedRolePlays || []).includes(cid)).length;
+    const encWorld = window.MEDVILLE_WORLD || {};
+    const encStages = [];
+    (rot.encounterNpcIds || []).forEach((nid) => {
+      const e = (encWorld.npcEncounters && encWorld.npcEncounters[nid]) || (encWorld.erEncounter && encWorld.erEncounter.npcId === nid ? encWorld.erEncounter : null);
+      if (e && Array.isArray(e.stages)) encStages.push(...e.stages.map((s) => s.id));
+    });
+    const encDoneSet = new Set([...(state.completedEncounters || []), ...(state.erEncounterDone || [])]);
+    const encDone = encStages.filter((id) => encDoneSet.has(id)).length;
+    const totalChecks = (rot.vocabIds || []).length + (rot.readingIds || []).length + (rot.commIds || []).length + encStages.length;
+    const doneChecks = vocabDone + readingsDone + commDone + encDone;
+    const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+    return { vocabDone, vocabTotal: (rot.vocabIds || []).length, readingsDone, readingsTotal: (rot.readingIds || []).length, commDone, commTotal: (rot.commIds || []).length, encDone, encTotal: encStages.length, pct, doneChecks, totalChecks };
+  }
+
+  function renderRotationsInsideLearn() {
+    const body = document.getElementById('learnBody');
+    const rots = Array.isArray(window.MEDVILLE_ROTATIONS) ? window.MEDVILLE_ROTATIONS : [];
+    const db = window.MEDVILLE_VOCAB_DB;
+    body.innerHTML = `
+      <div class="grid-2">
+        ${rots.map((rot) => {
+          const st = getRotationStatus(rot);
+          const vChips = (rot.vocabIds || []).map((vid) => {
+            const e = db && db.byId[vid];
+            return e ? `<button class="chip" data-tok="${esc(e.word.toLowerCase())}">🔍 ${esc(e.word)}</button>` : '';
+          }).filter(Boolean).join('');
+          return `<div class="card" style="${rot.flagship ? 'border:1.5px solid var(--teal);' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div><span class="badge ${rot.flagship ? 'teal' : ''}">${esc(rot.code)}${rot.flagship ? ' · FLAGSHIP' : ''}</span></div>
+              <span class="badge teal">${st.pct}% · ${st.doneChecks}/${st.totalChecks}</span>
+            </div>
+            <h3 style="color:var(--navy);margin-top:8px">${esc(rot.title)}${state.uiLang === 'zh' ? ' · ' + esc(rot.zh) : ''}</h3>
+            <p class="sm muted" style="margin-top:4px">${esc(rot.notice)}</p>
+            <div class="score-track" style="margin-top:8px"><div class="score-fill" style="width:${st.pct}%"></div></div>
+            <div class="skill-box" style="margin-top:10px">
+              <h4>Learning Objectives</h4>
+              <ul class="sm" style="padding-left:16px;margin-top:4px;line-height:1.6">
+                ${rot.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="skill-box">
+              <h4>Required Vocabulary (${st.vocabDone}/${st.vocabTotal})</h4>
+              <div class="chip-wrap" style="margin-top:6px">${vChips}</div>
+            </div>
+            <div class="sm muted" style="margin-top:8px">
+              📖 Reading: <strong>${st.readingsDone}/${st.readingsTotal}</strong> ·
+              💬 Comm/RP: <strong>${st.commDone}/${st.commTotal}</strong> ·
+              🩺 Encounters: <strong>${st.encDone}/${st.encTotal}</strong>
+            </div>
+            <div class="vc-actions" style="margin-top:10px;flex-wrap:wrap">
+              <button class="mv-btn-primary sm" data-rot-scene="${esc(rot.scenes[0] || 'er')}" data-rot-id="${esc(rot.id)}">Enter 3D Scene →</button>
+              <button class="mv-btn-secondary sm" data-rot-comm="${esc(rot.id)}">Role Play</button>
+              <button class="mv-btn-ghost sm" data-rot-read="${esc(rot.id)}">Reading</button>
+              <button class="mv-btn-ghost sm" data-rot-srs="${esc(rot.id)}">SRS Review</button>
+            </div>
+            <p class="sm muted" style="margin-top:8px;border-top:1px dashed var(--border);padding-top:6px"><strong>Debrief:</strong> ${esc(rot.debrief)}</p>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+    body.querySelectorAll('[data-rot-scene]').forEach((b) => b.addEventListener('click', () => {
+      const rid = b.dataset.rotId;
+      if (!state.clinicalRotationProgress) state.clinicalRotationProgress = {};
+      if (!state.clinicalRotationProgress[rid]) state.clinicalRotationProgress[rid] = { startedAt: new Date().toISOString(), completedSteps: [], currentStep: '3d-explore' };
+      logLearningEvent('rotation_started', rid, 'learn', 'started');
+      saveState();
+      navigate('world', { room: b.dataset.rotScene });
+    }));
+    body.querySelectorAll('[data-rot-comm]').forEach((b) => b.addEventListener('click', () => navigate('practice', { sub: 'comm' })));
+    body.querySelectorAll('[data-rot-read]').forEach((b) => b.addEventListener('click', () => navigate('library', { tab: 'reading' })));
+    body.querySelectorAll('[data-rot-srs]').forEach((b) => b.addEventListener('click', () => navigate('progress')));
+    body.querySelectorAll('[data-tok]').forEach((b) => b.addEventListener('click', () => openWordPopup(b.dataset.tok)));
+  }
+
   function renderLearn() {
     const el = document.getElementById('view-learn');
-    const isAnat = state.learnSubTab === 'anatomy';
+    const tab = state.learnSubTab || 'academy';
     el.innerHTML = `
       <div class="mv-page">
         <div class="mv-page-head">
           <div>
             <div class="mv-kicker">SYSTEMATIC LEARNING</div>
-            <h1>${state.uiLang === 'zh' ? '课程与 3D 解剖' : 'Learn & Anatomy Lab'}</h1>
-            <p>${state.uiLang === 'zh' ? '作为虚拟世界的知识补充：12 个临床单元与交互式分层人体解剖实验室。' : 'Structured companion to the 3D world: 12 clinical units and an interactive layered 3D body atlas.'}</p>
+            <h1>${state.uiLang === 'zh' ? '临床轮转、课程与 3D 解剖' : 'Rotations, Academy & Anatomy Lab'}</h1>
+            <p>${state.uiLang === 'zh' ? '6 条临床轮转学习路径、12 个系统课程单元与交互式分层人体解剖实验室。' : '6 guided clinical rotation paths, 12 systematic units, and an interactive layered 3D body atlas.'}</p>
           </div>
           <div class="tabs" style="border:none;margin:0;padding:0">
-            <button class="tab-btn ${!isAnat ? 'active' : ''}" data-lsub="academy">${t('learnSubAcademy')}</button>
-            <button class="tab-btn ${isAnat ? 'active' : ''}" data-lsub="anatomy">${t('learnSubAnatomy')}</button>
+            <button class="tab-btn ${tab === 'rotations' ? 'active' : ''}" data-lsub="rotations">🩺 ${state.uiLang === 'zh' ? '临床轮转 (6)' : 'Clinical Rotations (6)'}</button>
+            <button class="tab-btn ${tab === 'academy' ? 'active' : ''}" data-lsub="academy">${t('learnSubAcademy')}</button>
+            <button class="tab-btn ${tab === 'anatomy' ? 'active' : ''}" data-lsub="anatomy">${t('learnSubAnatomy')}</button>
           </div>
         </div>
         <div id="learnBody"></div>
@@ -1147,7 +1236,9 @@
     el.querySelectorAll('[data-lsub]').forEach((b) => {
       b.addEventListener('click', () => { state.learnSubTab = b.dataset.lsub; renderLearn(); });
     });
-    if (isAnat) renderAnatomyInsideLearn(); else renderAcademyInsideLearn();
+    if (tab === 'anatomy') renderAnatomyInsideLearn();
+    else if (tab === 'rotations') renderRotationsInsideLearn();
+    else renderAcademyInsideLearn();
   }
 
   function renderAcademyInsideLearn() {
@@ -1970,7 +2061,21 @@
           <div class="card"><div class="mv-kicker">UNIFIED VOCAB & SRS</div><h2 style="color:var(--navy);margin:4px 0">${cStats.vocabSaved} / ${cStats.vocabTotal}</h2><p class="sm muted">Saved · ${dueCount} due · ${state.srsReviewedToday || 0} reviewed today</p></div>
           <div class="card"><div class="mv-kicker">MEDICAL ROOTS & READING</div><h2 style="color:var(--navy);margin:4px 0">${cStats.rootsMastered}/${cStats.rootsTotal} · ${cStats.readingsDone}/${cStats.readingsTotal}</h2><p class="sm muted">Roots (${cStats.rootsLearned}L/${cStats.rootsPracticed}P/${cStats.rootsMastered}M) · Passages</p></div>
           <div class="card"><div class="mv-kicker">COMM, ROLE PLAY & ENCOUNTERS</div><h2 style="color:var(--teal-dark);margin:4px 0">${cStats.commDone}/${cStats.commTotal} · ${cStats.rolePlayDone}/${cStats.rolePlayTotal}</h2><p class="sm muted">MCQ · Role Play · Encounters: ${cStats.encDone}/${cStats.encTotal}</p></div>
-        </div>` : ''}
+        </div>
+        ${Array.isArray(window.MEDVILLE_ROTATIONS) ? `
+          <div class="card" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+              <h3 style="color:var(--navy)">🩺 Clinical Rotations (6)</h3>
+              <button class="mv-btn-ghost sm" data-plan-go="learn" data-plan-sub="rotations">Open Rotations →</button>
+            </div>
+            <div class="grid-3">
+              ${window.MEDVILLE_ROTATIONS.map((rot) => {
+                const st = getRotationStatus(rot);
+                return `<div class="skill-box" style="margin:0"><strong class="sm" style="color:var(--navy)">${esc(rot.title)}</strong><div class="score-track" style="margin:5px 0"><div class="score-fill" style="width:${st.pct}%"></div></div><span class="sm muted">${st.pct}% (${st.doneChecks}/${st.totalChecks})</span></div>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}` : ''}
 
         <div class="card" style="margin-top:16px">
           <h3 style="color:var(--navy);margin-bottom:10px">Recent Learning Events</h3>
