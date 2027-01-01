@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MedVille World 6.0 — 沉浸式医学英语世界 | MEDVERSE</title>
-  <link rel="stylesheet" href="styles.css?v=20270101q" />
+  <link rel="stylesheet" href="styles.css?v=20270102f" />
 </head>
 <body>
   <!-- Streamlined 5-Tab Global Navigation -->
@@ -206,6 +206,19 @@
   </div>
 
   <!-- Toast -->
+  <div class="zh-gloss-dock hidden" id="zhGlossDock" role="status" aria-live="polite">
+    <div class="zg-head">
+      <span class="mv-kicker" style="margin:0">中文速查</span>
+      <button class="zg-close" id="zgClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="zg-en" id="zgEn"></div>
+    <div class="zg-zh" id="zgZh"></div>
+    <div class="zg-sent hidden" id="zgSent"></div>
+    <div class="zg-actions">
+      <button class="mv-btn-primary sm" id="zgPlay">🔊 朗读</button>
+      <button class="mv-btn-secondary sm" id="zgSlow">🐢 0.75×</button>
+    </div>
+  </div>
   <div class="mv-toast hidden" id="mvToast"></div>
 
   <!-- Footer Educational Disclaimer -->
@@ -250,6 +263,6 @@
   <script src="medville-world-content.js?v=20270101i"></script>
   <script src="basic-lexicon.js?v=20270102c"></script>
   <script src="anatomy3d.js"></script>
-  <script src="medverse-app.js?v=20270102d"></script>
+  <script src="medverse-app.js?v=20270102e"></script>
 </body>
 </html>

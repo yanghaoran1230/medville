@@ -663,6 +663,37 @@
     return DATA.vocabulary.find((v) => v.word.toLowerCase() === k) || null;
   }
 
+  let lastGlossText = '';
+  function showZhGloss(en, zh, sentEn = '', sentZh = '') {
+    const dock = document.getElementById('zhGlossDock');
+    if (!dock || !en) return;
+    lastGlossText = String(sentEn || en).trim();
+    const enEl = document.getElementById('zgEn');
+    const zhEl = document.getElementById('zgZh');
+    const sEl = document.getElementById('zgSent');
+    if (enEl) enEl.textContent = String(en);
+    if (zhEl) zhEl.textContent = String(zh || '暂未收录中文释义，可点击朗读');
+    if (sEl) {
+      if (sentEn && sentZh) {
+        sEl.innerHTML = `<div style="color:var(--navy);font-weight:600">${esc(sentEn)}</div><div style="margin-top:2px">${esc(sentZh)}</div>`;
+        sEl.classList.remove('hidden');
+      } else {
+        sEl.classList.add('hidden');
+      }
+    }
+    dock.classList.remove('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#zgClose')) {
+      document.getElementById('zhGlossDock')?.classList.add('hidden');
+    } else if (e.target.closest('#zgPlay')) {
+      if (lastGlossText) speak(lastGlossText, 1.0);
+    } else if (e.target.closest('#zgSlow')) {
+      if (lastGlossText) speak(lastGlossText, 0.75);
+    }
+  });
+
   function openWordPopup(rawTok) {
     const pop = document.getElementById('wordPop');
     if (!pop) return;
@@ -681,6 +712,8 @@
     const reg = (lex && lex.register) ? lex.register : (vocab ? 'clinical' : '');
     const saved = state.savedVocab.includes(word);
     if (isMatched && !state.learnedVocab.includes(word)) state.learnedVocab.push(word);
+    // Sync persistent bottom-right / mobile bottom-sheet Chinese quick-gloss dock
+    showZhGloss(word, zh);
     const graph = (window.MEDVILLE_LINKER && window.MEDVILLE_LINKER.getLinksForVocab) ? window.MEDVILLE_LINKER.getLinksForVocab(word) : null;
     const srsRec = state.srsData[word];
     const masteryBadge = !saved ? '' : (!srsRec || srsRec.reps === 0 ? 'NEW' : (srsRec.reps >= 2 && srsRec.intervalDays >= 6 ? 'MASTERED' : 'REVIEWING'));
@@ -1572,6 +1605,11 @@
     }
     if (state.autoSpeakOnClick !== false && worldMode === 'explore' && item && item.en) {
       speak(item.en, 1.0);
+    }
+    if (item && (item.en || item.label)) {
+      const sentEn = (item.dialogue && item.dialogue.line) || item.example || '';
+      const sentZh = (item.dialogue && item.dialogue.zh) || item.exampleZh || '';
+      showZhGloss(item.en || item.label, item.zh || item.label || '', sentEn, sentZh);
     }
     currentSubHidden = false;
     currentZhShown = (state.langMode === 'bilingual');
