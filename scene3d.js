@@ -1686,33 +1686,84 @@
     animate();
   }
 
-  // GLB 自定义精致模型加载钩子（仅替换 visualGroup，保留交互热点与标签锚点）
+  // GLB 自定义精致模型加载钩子（带缓存、实例克隆、资源释放与程序化模型安全回退）
   const gltfLoader = (typeof THREE !== 'undefined' && THREE.GLTFLoader) ? new THREE.GLTFLoader() : null;
+  const glbCache = new Map();
+  const glbStatus = {};
+
+  function disposeObjectResources(rootObj) {
+    if (!rootObj) return;
+    rootObj.traverse((node) => {
+      if (node.isMesh) {
+        if (node.geometry && typeof node.geometry.dispose === 'function') node.geometry.dispose();
+        const mats = Array.isArray(node.material) ? node.material : (node.material ? [node.material] : []);
+        mats.forEach((m) => { if (m && typeof m.dispose === 'function') m.dispose(); });
+      }
+    });
+  }
+
+  function applyGlbToTarget(modelScene, targetGroup, opts = {}) {
+    const model = modelScene.clone(true);
+    if (opts.scale) model.scale.setScalar(opts.scale);
+    if (opts.positionOffset) {
+      model.position.x += opts.positionOffset.x || 0;
+      model.position.y += opts.positionOffset.y || 0;
+      model.position.z += opts.positionOffset.z || 0;
+    } else if (opts.y) {
+      model.position.y = opts.y;
+    }
+    if (opts.rotationOffset) {
+      model.rotation.x += opts.rotationOffset.x || 0;
+      model.rotation.y += opts.rotationOffset.y || 0;
+      model.rotation.z += opts.rotationOffset.z || 0;
+    }
+    model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+    const visual = targetGroup.userData && targetGroup.userData.visualGroup
+      ? targetGroup.userData.visualGroup
+      : targetGroup;
+    if (visual === targetGroup) {
+      Array.from(targetGroup.children).forEach((ch) => {
+        if (!ch.userData || !ch.userData.keepOnGlbReplace) {
+          disposeObjectResources(ch);
+          targetGroup.remove(ch);
+        }
+      });
+    } else {
+      while (visual.children.length > 0) {
+        const ch = visual.children[0];
+        disposeObjectResources(ch);
+        visual.remove(ch);
+      }
+    }
+    visual.add(model);
+  }
+
   function tryLoadGlb(filename, targetGroup, opts = {}) {
-    if (!gltfLoader) return;
+    if (!gltfLoader || !filename || !targetGroup) return;
+    if (glbCache.has(filename)) {
+      const cached = glbCache.get(filename);
+      if (cached) applyGlbToTarget(cached, targetGroup, opts);
+      return;
+    }
+    glbStatus[filename] = 'loading';
     gltfLoader.load(
       `assets/models/${filename}`,
       (gltf) => {
-        const model = gltf.scene;
-        if (opts.scale) model.scale.setScalar(opts.scale);
-        if (opts.y) model.position.y = opts.y;
-        model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
-        const visual = targetGroup.userData && targetGroup.userData.visualGroup
-          ? targetGroup.userData.visualGroup
-          : targetGroup;
-        if (visual === targetGroup) {
-          Array.from(targetGroup.children).forEach((ch) => {
-            if (!ch.userData || !ch.userData.keepOnGlbReplace) targetGroup.remove(ch);
-          });
-        } else {
-          while (visual.children.length > 0) visual.remove(visual.children[0]);
-        }
-        visual.add(model);
+        glbCache.set(filename, gltf.scene);
+        glbStatus[filename] = 'loaded';
+        applyGlbToTarget(gltf.scene, targetGroup, opts);
       },
       undefined,
-      () => { /* 模型未放置时静默保留内置程序化 3D 模型 */ }
+      () => {
+        glbCache.set(filename, null);
+        glbStatus[filename] = 'fallback_procedural';
+      }
     );
   }
 
-  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray, setTimeOfDay, tryLoadGlb, setLangMode, focusItem, resize: onResize, getCurrentMode: () => currentMode };
+  global.MedVille3D = {
+    init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray,
+    setTimeOfDay, tryLoadGlb, getModelStatus: () => Object.assign({}, glbStatus),
+    setLangMode, focusItem, resize: onResize, getCurrentMode: () => currentMode
+  };
 })(window);
