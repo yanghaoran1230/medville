@@ -305,23 +305,46 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /* ==================== Audio Engine (Local Neural MP3 -> Web Speech) ==================== */
-  function speak(text, rate = 1.0, forceAccent = null) {
+  /* ==================== Audio Engine (Honest US/UK Separation + Local Neural MP3 -> TTS) ==================== */
+  function resolveAudioSource(text, forceAccent = null) {
+    const key = String(text || '').trim().toLowerCase();
+    const rawAcc = forceAccent || state.accent || 'US';
+    const wantUk = rawAcc === 'UK' || rawAcc === 'en-GB';
+    const manifest = (typeof MEDVILLE_AUDIO !== 'undefined') ? MEDVILLE_AUDIO : {};
+    const ukManifest = (typeof MEDVILLE_AUDIO_UK !== 'undefined') ? MEDVILLE_AUDIO_UK : {};
+    if (wantUk) {
+      if (ukManifest[key]) return { src: ukManifest[key], voice: 'en-GB', type: 'neural' };
+      return { src: null, voice: 'en-GB', type: 'tts-fallback' };
+    }
+    if (manifest[key]) return { src: manifest[key], voice: 'en-US', type: 'neural' };
+    return { src: null, voice: 'en-US', type: 'tts-fallback' };
+  }
+
+  function speak(text, rate = 1.0, forceAccent = null, allowManifestOverride = false) {
     if (!text) return;
     if (activeAudio) { try { activeAudio.pause(); } catch {} activeAudio = null; }
     if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch {}
 
-    const key = text.trim().toLowerCase();
+    const key = String(text || '').trim().toLowerCase();
     const manifest = (typeof MEDVILLE_AUDIO !== 'undefined') ? MEDVILLE_AUDIO : {};
-    // Only use pre-recorded MP3 when accent matches default US or user isn't explicitly switching to UK fallback
-    if (manifest[key] && (forceAccent || state.accent) !== 'UK') {
-      const audio = new Audio(manifest[key]);
+    const resolved = (allowManifestOverride && manifest[key])
+      ? { src: manifest[key], voice: forceAccent || 'en-GB', type: 'neural' }
+      : resolveAudioSource(text, forceAccent);
+    if (resolved.src) {
+      const audio = new Audio(resolved.src);
       audio.playbackRate = rate;
       activeAudio = audio;
-      audio.play().catch(() => fallbackTts(text, rate, forceAccent));
+      audio.onerror = () => {
+        toast('Audio file unavailable — using browser voice fallback.');
+        fallbackTts(text, rate, resolved.voice);
+      };
+      audio.play().catch(() => {
+        toast('Autoplay blocked or audio error — using browser voice fallback.');
+        fallbackTts(text, rate, resolved.voice);
+      });
       return;
     }
-    fallbackTts(text, rate, forceAccent);
+    fallbackTts(text, rate, resolved.voice);
   }
 
   function fallbackTts(text, rate = 1.0, forceAccent = null) {
@@ -330,6 +353,7 @@
     const acc = forceAccent || (state.accent === 'UK' ? 'en-GB' : 'en-US');
     u.lang = acc === 'UK' ? 'en-GB' : acc === 'US' ? 'en-US' : acc;
     u.rate = rate;
+    u.onerror = () => toast('Browser voice playback failed.');
     window.speechSynthesis.speak(u);
   }
 
@@ -1040,9 +1064,9 @@
     if (enc && encStage) {
       const targetNpcId = enc.npcId;
       const encPlay = document.getElementById('encPlayLine');
-      if (encPlay) encPlay.addEventListener('click', () => speak(encStage.patientLine, 1.0, (targetNpcId === 'er-patient' && encStage.step === 5) ? 'en-US' : accent));
+      if (encPlay) encPlay.addEventListener('click', () => speak(encStage.patientLine, 1.0, (targetNpcId === 'er-patient' && encStage.step === 5) ? 'en-US' : accent, true));
       const encSlow = document.getElementById('encSlowLine');
-      if (encSlow) encSlow.addEventListener('click', () => speak(encStage.patientLine, 0.75, (targetNpcId === 'er-patient' && encStage.step === 5) ? 'en-US' : accent));
+      if (encSlow) encSlow.addEventListener('click', () => speak(encStage.patientLine, 0.75, (targetNpcId === 'er-patient' && encStage.step === 5) ? 'en-US' : accent, true));
       const encNext = document.getElementById('encNextStage');
       if (encNext) encNext.addEventListener('click', () => {
         erEncStageIdx = Math.min(curEncIdx + 1, enc.stages.length - 1);
