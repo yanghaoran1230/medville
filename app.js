@@ -375,8 +375,7 @@
   }
 
   /* ---------- 逐词/短语点查对话 ---------- */
-  function tokenizeSentence(sentence) {
-    const container = document.getElementById('talkTokens');
+  function renderTokenizedInto(container, sentence) {
     container.innerHTML = '';
     const keys = Object.keys(MEDVILLE_DATA.lexicon).sort((a, b) => b.length - a.length);
     const escaped = keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -403,6 +402,10 @@
       last = regex.lastIndex;
     }
     if (last < sentence.length) container.appendChild(document.createTextNode(sentence.slice(last)));
+  }
+
+  function tokenizeSentence(sentence) {
+    renderTokenizedInto(document.getElementById('talkTokens'), sentence);
   }
 
   function openDialogue(item) {
@@ -553,7 +556,23 @@
       const { reply, tip } = replyAsNpc(item, clean);
       const n = document.createElement('div');
       n.className = 'chat-msg npc serif';
-      n.innerHTML = `${reply}${tip ? `<div style="font-size:11px;color:#2c6e53;margin-top:4px;font-family:sans-serif">· ${tip}</div>` : ''}`;
+      const replySpan = document.createElement('span');
+      renderTokenizedInto(replySpan, reply);
+      n.appendChild(replySpan);
+
+      const replayBtn = document.createElement('button');
+      replayBtn.className = 'mini-btn';
+      replayBtn.style.marginLeft = '8px';
+      replayBtn.textContent = '🔊';
+      replayBtn.onclick = () => speak(reply, 1.0);
+      n.appendChild(replayBtn);
+
+      if (tip) {
+        const tipDiv = document.createElement('div');
+        tipDiv.style.cssText = 'font-size:11px;color:#2c6e53;margin-top:4px;font-family:sans-serif';
+        tipDiv.textContent = `· ${tip}`;
+        n.appendChild(tipDiv);
+      }
       log.appendChild(n);
       log.scrollTop = log.scrollHeight;
       const modalCard = log.closest('.modal-card');

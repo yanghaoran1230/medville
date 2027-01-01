@@ -702,6 +702,26 @@
     activeGroup.add(makeFlagPole(-3.6, -5.8));
     activeGroup.add(makeBicycle(3.6, 7.6, 0.2, 0x1e5b5b));
     activeGroup.add(makeBicycle(4.4, 7.6, 0.2, 0xb44437));
+    // 斑马线旁庭院石柱 (bollards)
+    [[-3.8, -1.8], [-3.8, 1.8], [3.8, -1.8], [3.8, 1.8]].forEach(([bx, bz]) => {
+      const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.62, 10), mat(0x4a5554, 0.4, 0.3));
+      bollard.position.set(bx, 0.31, bz); bollard.castShadow = true; activeGroup.add(bollard);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 10), mat(0xe6a82e));
+      cap.position.set(bx, 0.62, bz); activeGroup.add(cap);
+    });
+    // 柔和阳光漂浮微尘粒子（营造温暖空气感）
+    const moteGeo = new THREE.BufferGeometry();
+    const motePos = [];
+    for (let i = 0; i < 42; i++) {
+      motePos.push((Math.random() - 0.5) * 28, 1.5 + Math.random() * 6.5, (Math.random() - 0.5) * 20);
+    }
+    moteGeo.setAttribute('position', new THREE.Float32BufferAttribute(motePos, 3));
+    const motes = new THREE.Points(
+      moteGeo,
+      new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.18, transparent: true, opacity: 0.55 })
+    );
+    activeGroup.add(motes);
+    animatedItems.push({ obj: motes, type: 'sway', offset: 0.6 });
     activeGroup.add(makeFlowerBed(-5.6, -3.5, 2.4, 1.4));
     activeGroup.add(makeFlowerBed(5.6, -3.5, 2.4, 1.4));
     activeGroup.add(makePatioSet(-3.8, 5.4, 0xd49424));
@@ -951,6 +971,37 @@
     exitDoor.position.set(-W / 2 + 0.18, 0, -2.9);
     exitDoor.rotation.y = Math.PI / 2;
     activeGroup.add(exitDoor);
+    // 门旁壁挂免洗消毒液分配器
+    const dispenser = new THREE.Group();
+    addBox(dispenser, 0.22, 0.34, 0.16, 0, 1.38, 0, 0xfaf7f0);
+    addBox(dispenser, 0.14, 0.08, 0.18, 0, 1.24, 0.03, 0x1e5b5b, false);
+    dispenser.position.set(-W / 2 + 0.22, 0, -1.85);
+    dispenser.rotation.y = Math.PI / 2;
+    activeGroup.add(dispenser);
+
+    // 医用多屉移动治疗车 (Crash / Supply Cart)
+    if (roomId === 'er' || roomId === 'or' || roomId === 'ward') {
+      const cart = new THREE.Group();
+      addBox(cart, 1.15, 0.96, 0.72, 0, 0.58, 0, roomId === 'er' ? 0xc2483b : 0x3b6e8a);
+      [0.34, 0.58, 0.82].forEach((dy) => {
+        addBox(cart, 0.92, 0.06, 0.08, 0, dy, 0.38, 0xfaf7f0, false);
+      });
+      [[-0.45, -0.25], [0.45, -0.25], [-0.45, 0.25], [0.45, 0.25]].forEach(([wx, wz]) => {
+        const cw = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 8), mat(0x2d3332));
+        cw.rotation.z = Math.PI / 2; cw.position.set(wx, 0.1, wz); cart.add(cw);
+      });
+      cart.position.set(4.5, 0, -2.5);
+      activeGroup.add(cart);
+    }
+
+    // 候诊双椅细节（急诊/儿科/妇产）
+    if (roomId === 'er' || roomId === 'peds' || roomId === 'obgyn') {
+      [-3.8, -2.9].forEach((cx) => {
+        addBox(activeGroup, 0.64, 0.12, 0.62, cx, 0.44, 3.6, 0x1e5b5b);
+        addBox(activeGroup, 0.64, 0.54, 0.12, cx, 0.74, 3.86, 0x1e5b5b);
+        addBox(activeGroup, 0.58, 0.42, 0.56, cx, 0.22, 3.6, 0x3a4745);
+      });
+    }
     registerInteractable(exitDoor, {
       type: 'exit', id: 'room-exit',
       labelText: '出门回广场', subText: 'Exit to Plaza',
