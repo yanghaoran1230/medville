@@ -1173,6 +1173,72 @@
     render();
   }
 
+  let dosingState = { drug: 'ibuprofen', kg: 16, checked: false, safePick: null };
+
+  function openDosingWorkshop() {
+    const body = document.getElementById('vhRightBody');
+    if (!body) return;
+    if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
+    const render = () => {
+      const d = dosingState;
+      const isIbu = d.drug === 'ibuprofen';
+      const mgPerKg = isIbu ? 10 : 15;
+      const concMg = isIbu ? 100 : 160; // per 5 mL teaching example
+      const doseMg = d.kg * mgPerKg;
+      const volMl = (doseMg / concMg) * 5;
+      const drugName = isIbu ? 'ibuprofen' : 'acetaminophen';
+      const sentence = `For a child weighing ${d.kg} kilograms, a ${mgPerKg} milligrams per kilogram teaching dose of ${drugName} equals ${doseMg} milligrams, or ${volMl.toFixed(1)} milliliters.`;
+      body.innerHTML = `
+        <div class="vc-layer">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <label style="margin:0">💊 安全剂量与防错工坊</label>
+            <span class="badge teal">教学演示</span>
+          </div>
+          <div class="chip-wrap" style="margin:8px 0">
+            <button class="chip ${isIbu?'active':''}" data-ds-drug="ibuprofen">Ibuprofen (10 mg/kg)</button>
+            <button class="chip ${!isIbu?'active':''}" data-ds-drug="acetaminophen">Acetaminophen (15 mg/kg)</button>
+          </div>
+          <div class="vitals-row">
+            <label><span>儿童体重 (Weight)</span><strong>${d.kg} kg</strong></label>
+            <input type="range" id="dsKg" min="6" max="40" value="${d.kg}">
+          </div>
+          <div class="findit-target" style="text-align:left;font-size:12.5px;line-height:1.55">
+            <strong>单次教学示例剂量：${doseMg} mg（约 ${volMl.toFixed(1)} mL）</strong>
+            <div class="sm muted" style="margin-top:4px">${esc(sentence)}</div>
+          </div>
+          <div class="vc-actions">
+            <button class="mv-btn-primary sm" id="dsSpeak">🔊 1.0× 朗读</button>
+            <button class="mv-btn-secondary sm" id="dsSlow">0.75×</button>
+            <button class="mv-btn-ghost sm" id="dsBack">← 返回</button>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)">
+            <div class="sm" style="font-weight:700;color:var(--navy);margin-bottom:5px">⚠️ 防错小测：哪种医嘱写法安全？</div>
+            <div class="chip-wrap">
+              <button class="chip ${d.safePick==='bad'?'active':''}" data-ds-chk="bad">6 U insulin QD</button>
+              <button class="chip ${d.safePick==='good'?'active':''}" data-ds-chk="good">6 units insulin daily</button>
+            </div>
+            ${d.safePick === 'good' ? `<p class="sm" style="color:var(--success);margin-top:5px">✅ 正确！写全称 units / daily 可防止十倍剂量错误。</p>` : ''}
+            ${d.safePick === 'bad' ? `<p class="sm" style="color:#9a3412;margin-top:5px">💡 危险缩写：U 易误看成 0，QD 易与 QOD 混淆！</p>` : ''}
+          </div>
+          <p class="sm muted" style="margin-top:8px;font-size:11px">教学声明：仅用于医学英语换算练习，不构成临床处方建议。</p>
+        </div>`;
+      document.getElementById('dsKg')?.addEventListener('input', (e) => { dosingState.kg = parseInt(e.target.value, 10); render(); });
+      body.querySelectorAll('[data-ds-drug]').forEach((b) => b.addEventListener('click', () => { dosingState.drug = b.dataset.dsDrug; render(); }));
+      body.querySelectorAll('[data-ds-chk]').forEach((b) => b.addEventListener('click', () => {
+        dosingState.safePick = b.dataset.dsChk;
+        if (dosingState.safePick === 'good') awardOnce('workshop:dosing', 5, 'Safe Dosing Check Passed');
+        render();
+      }));
+      document.getElementById('dsSpeak')?.addEventListener('click', () => speak(sentence, 1.0));
+      document.getElementById('dsSlow')?.addEventListener('click', () => speak(sentence, 0.75));
+      document.getElementById('dsBack')?.addEventListener('click', () => {
+        if (currentRightItem) renderObjectOrNpcCard(currentRightItem);
+        else renderWorldRightEmpty();
+      });
+    };
+    render();
+  }
+
   function renderMissionCard() {
     const body = document.getElementById('vhRightBody');
     if (!body) return;
@@ -1240,6 +1306,21 @@
           wb.style.marginTop = '6px';
           wb.textContent = state.uiLang === 'zh' ? '📈 打开体征播报工坊 (Vitals Reader)' : '📈 Open Vitals Reader Workshop';
           wb.addEventListener('click', openVitalsWorkshop);
+          box.appendChild(wb);
+        }
+      }, 60);
+    }
+    if (item && (item.id === 'pd-poster' || item.id === 'ph-poster' || item.id === 'ph-pharmacist')) {
+      setTimeout(() => {
+        const box = document.getElementById('vhRightBody');
+        if (box && !document.getElementById('btnOpenDosingWs')) {
+          const wb = document.createElement('button');
+          wb.id = 'btnOpenDosingWs';
+          wb.className = 'mv-btn-primary sm';
+          wb.style.width = '100%';
+          wb.style.marginTop = '8px';
+          wb.textContent = state.uiLang === 'zh' ? '💊 打开安全剂量与防错工坊 (Safe Dosing)' : '💊 Open Safe Dosing Workshop';
+          wb.addEventListener('click', openDosingWorkshop);
           box.appendChild(wb);
         }
       }, 60);
