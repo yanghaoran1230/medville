@@ -1276,9 +1276,9 @@
         addBox(badgeVis, 1.12, 2.55, 0.85, 0, 1.28, 0, 0xd8d1c2);
         addBox(badgeVis, 0.38, 0.5, 0.08, 0, 1.65, 0.45, 0x1e5b5b);
         addBox(badgeVis, 0.24, 0.12, 0.09, 0, 1.76, 0.46, 0xfaf7f0, false);
-        g.position.set(-4.8, 0, -3.2);
+        g.position.set(-4.5, 0, -1.55);
         tryLoadGlb('badge_kiosk.glb', g, { scale: 1.0 });
-        return { mesh: g, yOffset: 3.05 };
+        return { mesh: g, yOffset: 2.35 };
       }
 
       if (item.kind === 'poster') {
@@ -1670,10 +1670,18 @@
     return cameraMode;
   }
 
+  let perfFrameCount = 0, perfLastSample = 0, perfFps = 0;
+
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
+    perfFrameCount += 1;
+    if (t - perfLastSample >= 0.5) {
+      perfFps = Math.round(perfFrameCount / Math.max(t - perfLastSample, 0.001));
+      perfFrameCount = 0;
+      perfLastSample = t;
+    }
 
     if (playerGroup) {
       let moved = false;
@@ -1954,6 +1962,7 @@
       if (c.isMesh) {
         c.castShadow = true;
         c.receiveShadow = true;
+        c.frustumCulled = true;
         if (targetGroup.userData && targetGroup.userData.interactEntry) {
           c.userData.interactEntry = targetGroup.userData.interactEntry;
         }
@@ -2040,11 +2049,30 @@
     };
   }
 
+  function getPerfReport() {
+    const info = renderer && renderer.info ? renderer.info : null;
+    const assets = getAssetReport();
+    return {
+      fps: perfFps,
+      drawCalls: info && info.render ? info.render.calls : 0,
+      triangles: info && info.render ? info.render.triangles : 0,
+      geometries: info && info.memory ? info.memory.geometries : 0,
+      textures: info && info.memory ? info.memory.textures : 0,
+      pixelRatio: renderer && renderer.getPixelRatio ? renderer.getPixelRatio() : 1,
+      shadowMapEnabled: !!(renderer && renderer.shadowMap && renderer.shadowMap.enabled),
+      loadedGlbs: assets.loaded,
+      totalRegisteredGlbs: assets.totalRegistered,
+      fallbackGlbs: assets.fallback,
+      currentMode
+    };
+  }
+
   global.MedVille3D = {
     init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray,
     setTimeOfDay, tryLoadGlb, loadModelById, loadModelForObject,
     getModelStatus: () => Object.assign({}, glbStatus),
     getAssetReport,
+    getPerfReport,
     setLangMode, focusItem, resize: onResize, getCurrentMode: () => currentMode
   };
 })(window);

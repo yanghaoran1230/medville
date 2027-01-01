@@ -35,9 +35,18 @@
 4. **Telemetry & Budgets:** No runtime draw-call / triangle / FPS telemetry overlay yet for verifying desktop (`50–60 FPS`) and mobile (`30+ FPS`) targets (Task 6 target).
 5. **Minor `.label-3d` Offset:** At steep zoomed angles inside ER, `IV stand` and `oxygen mask` pills slightly drift relative to their tall GLB bounding boxes.
 
-## 4. Safe Migration Plan
-1. **Task 2:** Replace hardcoded `tryLoadGlb()` calls with manifest-driven `loadModelByObjectId()` / `loadModelById()`, keeping every existing procedural fallback and interaction ID intact.
-2. **Task 3:** Write `docs/MEDVILLE_3D_ART_BIBLE.md` locking Stylized Clinical Realism dimensions, colors, lighting, naming, and budgets.
-3. **Task 4:** Build the modular hospital architectural `.glb` kit in Blender 4.2.9 LTS (`BLD_Hospital_Main`, walls, floor, ceiling, doors, automatic sliding door, windows, corridor, reception desk, sign).
-4. **Task 5:** Assemble the first continuous **Hospital Prototype** (Exterior → Entrance → Lobby → Corridor → ER / Patient Room) preserving all Mr. Chen / NPC IDs and SRS flows.
-5. **Task 6:** Tune lighting, shadows, frustum culling, DPR, and add optional lightweight runtime performance diagnostics.
+## 4. Safe Migration Plan & Completed World 5.0 Status
+| Task | Scope | Commit | Status |
+| :--- | :--- | :---: | :--- |
+| **Task 1** | Read-only 3D architecture, manifest & GLB audit | `560616f` | Completed |
+| **Task 2** | Unified GLB pipeline via `window.MEDVILLE_MODEL_REGISTRY` (`loadModelById`, `loadModelForObject`, `getAssetReport`) | `5d1f8e4` | Completed |
+| **Task 3** | MedVille 3D Art Bible (`docs/MEDVILLE_3D_ART_BIBLE.md`) | `6fb26aa` | Completed |
+| **Task 4** | 9 modular hospital architecture `.glb` assets exported in Blender 4.2.9 LTS (`33` total GLBs, `2.92 MB`, `0` missing / `0` unregistered) | `2c8b126` | Completed |
+| **Task 5** | Continuous Hospital Prototype (Plaza Entrance/Sign/Auto Door → ER Triage Desk/Modular Shell → East `病房走廊` Portal → Inpatient Ward) + async GLB raycast parent traversal fix | `1323e23` | Completed |
+| **Task 6** | Rendering & telemetry polish (`frustumCulled = true`, `MedVille3D.getPerfReport()` FPS/drawCalls/triangles/memory API, `er-badge` label separation) | current | Completed |
+
+### Remaining Optional Enhancements (Future)
+- Record dedicated `edge-tts` MP3 audio for `an-drliu`'s 4 Anesthesia Suite encounter lines.
+- Add skeletal animation clips (`Idle`, `Walk`, `Talk`) to `doctor_avatar.glb` and `nurse_avatar.glb`.
+- Complete formal clinician review of the `1,074` vocabulary terms currently marked `draft`.
+- Note on performance benchmarking: `MedVille3D.getPerfReport()` exposes live `fps`, `drawCalls`, `triangles`, `geometries`, and `textures` in DevTools; actual mobile FPS varies by device GPU.
