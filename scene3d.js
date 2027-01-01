@@ -566,6 +566,7 @@
     if (activeGroup) { scene.remove(activeGroup); activeGroup = null; }
     interactables = []; animatedItems = []; npcs = [];
     groundMesh = null; moveTarget = null;
+    pharmacyTrayGroup = null;
     if (labelLayerEl) labelLayerEl.innerHTML = '';
   }
 
@@ -804,6 +805,8 @@
   /* ==================== 2. v4 真实有人味的 9 间剖面室 ==================== */
   function buildRoom(roomId, foundIds, questInfo) {
     clearWorld();
+    const room = MEDVILLE_DATA.rooms[roomId];
+    if (!room) return;
     scene.fog = new THREE.Fog(0xefe9dd, 28, 58);
     activeGroup = new THREE.Group();
     activeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(52, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf0e9dc, side: THREE.BackSide })));
