@@ -54,7 +54,7 @@ window.MEDVILLE_WORLD = {
       hideZh: '隐藏中文',
       save: '加入复习',
       saved: '已收藏',
-      learnSubAcademy: '课程单元 (12)',
+      learnSubAcademy: '课程单元 (18)',
       learnSubAnatomy: '3D 解剖实验室',
       practiceGuided: '引导式病例练习',
       practiceVoice: '语音与口语表达',

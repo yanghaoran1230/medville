@@ -36,7 +36,7 @@
     breathe: '呼吸', breath: '呼吸/气息', cough: '咳嗽', sweat: '出汗', bleed: '出血', swell: '肿胀', shake: '发抖',
     take: '服用/测量/带', give: '给予', bring: '带来', check: '检查', test: '测试/化验', look: '看', see: '看见',
     watch: '观察', listen: '听', hear: '听到', tell: '告诉', ask: '询问', answer: '回答', explain: '解释', understand: '理解',
-    know: '知道', think: '认为/想', remember: '记住', forget: '忘记', confirm: '确认', verify: '核实', repeat: '重复',
+    know: '知道', think: '认为/想', remember: '记住', forget: '忘记', confirm: '确认', confirmation: '确认', result: '结果', verify: '核实', repeat: '重复',
     read: '读/阅读', write: '写', show: '显示/展示', point: '指/指向', hold: '握住/保持', press: '按压', open: '打开',
     close: '关闭', turn: '转/变成', keep: '保持', help: '帮助', save: '保存/挽救', protect: '保护', prevent: '预防',
     treat: '治疗', diagnose: '诊断', prescribe: '开处方', order: '开医嘱', review: '复查/复习', report: '报告',

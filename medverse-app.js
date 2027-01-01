@@ -619,13 +619,16 @@
   }
 
   function lemmatize(word) {
-    const w = (word || '').toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
+    const w = (word || '').toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, '');
     const map = {
+      "i've": 'have', "i'm": 'am', "it's": 'is', "don't": 'do', "doesn't": 'do', "didn't": 'do',
+      "can't": 'can', "won't": 'will', "you're": 'you', "we're": 'we', "that's": 'that',
+      "let's": 'let', having: 'have', taking: 'take', making: 'make', giving: 'give',
       patients: 'patient', pillows: 'pillow', allergies: 'allergy', hives: 'hives',
-      contractions: 'contraction', elevated: 'elevated', breathing: 'breathless',
+      contractions: 'contraction', elevated: 'elevated', breathing: 'breathe',
       diagnosed: 'diagnosis', diagnosing: 'diagnosis', hypertensive: 'hypertension',
       sweats: 'sweating', sweated: 'sweating', doctors: 'doctor', pills: 'pill',
-      results: 'reference range', pains: 'pain', acute: 'acute', chronic: 'chronic'
+      results: 'result', pains: 'pain', acute: 'acute', chronic: 'chronic'
     };
     if (map[w]) return map[w];
     if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
@@ -796,6 +799,12 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('wordPop')?.classList.add('hidden');
+      document.getElementById('bulletinModal')?.classList.add('hidden');
+      document.getElementById('zhGlossDock')?.classList.add('hidden');
+      return;
+    }
     if (e.key === 'Enter' && e.target && e.target.id === 'zgSearchInput') {
       lookupAnyWordOnline(e.target.value || '');
     }
@@ -1099,7 +1108,9 @@
     const fb = document.getElementById('vhFallback');
     if (!fb) return;
     fb.classList.toggle('hidden', !state.vhNon3D);
-    // Hide 3D-only camera controls while in 2D list mode
+    // Hide 3D-only camera controls & bottom bar while in 2D list mode
+    const bottomBar = document.querySelector('.vh-stage-bottom');
+    if (bottomBar) bottomBar.style.display = state.vhNon3D ? 'none' : '';
     ['vhBtnTime', 'vhBtnCam'].forEach((id) => {
       const b = document.getElementById(id);
       if (b) b.style.display = state.vhNon3D ? 'none' : '';
@@ -1144,16 +1155,26 @@
   let worldMode = 'explore';
   let findItState = { active: false, roomId: null, queue: [], idx: 0, score: 0, byEar: false, limit: 0, revealed: false, feedback: null };
 
+  function syncFindItLabelMask() {
+    const layer = document.getElementById('labelLayer');
+    if (!layer) return;
+    const hideForBlind = (worldMode === 'findit' && findItState.active && findItState.byEar && !findItState.revealed);
+    layer.classList.toggle('labels-hidden', hideForBlind || state.labelMode === 'hide');
+  }
+
   function setWorldMode(mode) {
     worldMode = mode || 'explore';
     document.querySelectorAll('#vhModeTabs .vm-btn').forEach((b) => b.classList.toggle('active', b.dataset.wmode === worldMode));
     if (worldMode === 'findit') {
       startFindIt(state.vhRoom, findItState.byEar, findItState.limit || 0);
     } else if (worldMode === 'mission') {
+      syncFindItLabelMask();
       renderMissionCard();
     } else if (currentRightItem) {
+      syncFindItLabelMask();
       renderObjectOrNpcCard(currentRightItem);
     } else {
+      syncFindItLabelMask();
       renderWorldRightEmpty();
     }
   }
@@ -1169,6 +1190,7 @@
     }
     if (limit > 0 && pool.length > limit) pool = pool.slice(0, limit);
     findItState = { active: pool.length > 0, roomId, queue: pool, idx: 0, score: 0, byEar: !!byEar, limit, revealed: false, feedback: null };
+    syncFindItLabelMask();
     renderFindItCard();
     if (pool.length > 0 && findItState.byEar) {
       setTimeout(() => speak(pool[0].en || pool[0].label, 1.0), 180);
@@ -1237,6 +1259,7 @@
     document.getElementById('fiToggleEar')?.addEventListener('click', () => {
       findItState.byEar = !findItState.byEar;
       findItState.revealed = false;
+      syncFindItLabelMask();
       renderFindItCard();
       if (findItState.byEar && !done) speak(target.en || target.label, 1.0);
     });
@@ -1246,6 +1269,7 @@
     document.getElementById('fiLimAll')?.addEventListener('click', () => startFindIt(state.vhRoom, findItState.byEar, 0));
     document.getElementById('fiHint')?.addEventListener('click', () => {
       findItState.revealed = true;
+      syncFindItLabelMask();
       renderFindItCard();
       if (window.MedVille3D && window.MedVille3D.focusItem && target && target.id) {
         window.MedVille3D.focusItem(target.id);
@@ -1565,17 +1589,24 @@
     const body = document.getElementById('vhRightBody');
     if (!body) return;
     const step = currentStoryStep();
+    const inTargetRoom = (state.vhRoom === step.room);
     body.innerHTML = `
       <div class="vc-layer">
         <label>🎯 ${state.uiLang === 'zh' ? '今日主线任务' : "Today's Mission"}</label>
         <p style="font-weight:700;color:var(--navy);margin-top:4px">${esc(state.uiLang === 'zh' ? step.zh : step.title)}</p>
         <p class="sm muted" style="margin-top:4px">${esc(step.hint || '')}</p>
         <div class="vc-actions" style="margin-top:10px">
-          <button class="mv-btn-primary sm" id="msGoRoom">→ ${state.uiLang === 'zh' ? '前往目标科室' : 'Go to Room'}</button>
+          <button class="mv-btn-primary sm" id="msGoRoom">${inTargetRoom ? (state.uiLang === 'zh' ? '🎯 高亮本房间目标' : '🎯 Highlight Target') : (state.uiLang === 'zh' ? '→ 前往目标科室' : '→ Go to Room')}</button>
           <button class="mv-btn-secondary sm" id="msBackExplore">${state.uiLang === 'zh' ? '返回探索' : 'Explore'}</button>
         </div>
       </div>`;
-    document.getElementById('msGoRoom')?.addEventListener('click', () => enterWorld(step.room || 'er'));
+    document.getElementById('msGoRoom')?.addEventListener('click', () => {
+      if (inTargetRoom && window.MedVille3D && window.MedVille3D.focusItem && step.target) {
+        window.MedVille3D.focusItem(step.target);
+      } else {
+        enterWorld(step.room || 'er');
+      }
+    });
     document.getElementById('msBackExplore')?.addEventListener('click', () => setWorldMode('explore'));
   }
 
@@ -1855,7 +1886,7 @@
         <div class="vc-layer">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
             <label style="margin:0">${state.uiLang === 'zh' ? '2 · 场景例句（点击整句按钮看翻译）' : '2 · Dialogue (Click any word!)'}</label>
-            <button type="button" class="chip" id="rcShowWholeSent" style="font-size:11px;padding:2px 8px">译 整句释义</button>
+            <button type="button" class="chip" id="rcShowWholeSent" style="font-size:11px;padding:2px 8px;white-space:nowrap;flex-shrink:0">译 整句</button>
           </div>
           ${currentSubHidden ? `<p class="sm muted"><em>${state.uiLang === 'zh' ? '字幕已隐藏 — 先盲听试试！' : 'Subtitles hidden — listen first!'}</em></p>` : `<p style="line-height:1.75">${tokenizeSentence(line)}</p>`}
           ${showZhAlways && item.tip ? `<p class="sm muted" style="margin-top:6px">${esc(item.tip)}</p>` : ''}
