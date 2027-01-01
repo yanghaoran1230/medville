@@ -697,40 +697,69 @@
   async function lookupAnyWordOnline(rawQuery) {
     const q = String(rawQuery || '').trim();
     if (!q) return;
+    const isChineseInput = /[\u4e00-\u9fff]/.test(q);
+    const isSentence = /\s+/.test(q) && q.split(/\s+/).length >= 2;
     const low = q.toLowerCase();
     const lemma = lemmatize(low);
     const vocab = resolveVocabEntry(low) || resolveVocabEntry(lemma);
     const lex = WORLD.phraseLexicon[low] || WORLD.phraseLexicon[lemma];
     const basic = window.MEDVILLE_BASIC_LEXICON ? window.MEDVILLE_BASIC_LEXICON.lookup(low) : null;
-    if (vocab) {
+    if (!isChineseInput && vocab) {
       showZhGloss(vocab.word, vocab.zh, vocab.example || '', vocab.exampleZh || '');
       return;
     }
-    if (lex) {
+    if (!isChineseInput && lex) {
       showZhGloss(q, lex.zh, '', lex.def || '');
       return;
     }
-    if (basic) {
+    if (!isChineseInput && !isSentence && basic) {
       showZhGloss(q, `${basic.zh}（基础高频词 · 原形 ${basic.base}）`);
       return;
     }
-    // Live free online dictionary lookup (dictionaryapi.dev) for ANY English word in the world
+    // Live free translation for WHOLE SENTENCES or Chinese-to-English queries (MyMemory API)
+    if (isSentence || isChineseInput) {
+      const pair = isChineseInput ? 'zh-CN|en' : 'en|zh-CN';
+      showZhGloss(q, '⏳ 正在联网翻译整句…');
+      try {
+        const resp = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${pair}`);
+        if (!resp.ok) throw new Error('translate_err');
+        const data = await resp.json();
+        const trans = data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : '';
+        if (!trans) throw new Error('empty');
+        showZhGloss(isChineseInput ? trans : q, isChineseInput ? `中文原句：${q}` : trans);
+        lastGlossText = isChineseInput ? trans : q;
+      } catch {
+        showZhGloss(q, '联网翻译暂时不可用，请点击「🌐 英汉」查看权威翻译');
+      }
+      return;
+    }
+    // Live free online dictionary lookup (dictionaryapi.dev) for single English words
     const rootHint = window.MEDVILLE_BASIC_LEXICON ? window.MEDVILLE_BASIC_LEXICON.guessRoot(low) : null;
     showZhGloss(q, rootHint ? `⏳ 在线查询中…（${rootHint}）` : '⏳ 正在联网查询权威词典…');
     try {
-      const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(low)}`);
-      if (!resp.ok) throw new Error('not_found');
-      const data = await resp.json();
-      const first = Array.isArray(data) ? data[0] : null;
-      const phon = (first && first.phonetic) || ((first?.phonetics || []).find((p) => p.text)?.text) || '';
-      const audio = ((first?.phonetics || []).find((p) => p.audio)?.audio) || null;
-      const meaning = (first?.meanings || [])[0];
-      const def = (meaning?.definitions || [])[0]?.definition || '';
-      const pos = meaning?.partOfSpeech || '';
+      const [dictResp, trResp] = await Promise.allSettled([
+        fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(low)}`),
+        fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=en|zh-CN`)
+      ]);
+      let zhText = '';
+      if (trResp.status === 'fulfilled' && trResp.value.ok) {
+        const td = await trResp.value.json();
+        zhText = td?.responseData?.translatedText || '';
+      }
+      let phon = '', def = '', pos = '', audio = null;
+      if (dictResp.status === 'fulfilled' && dictResp.value.ok) {
+        const dd = await dictResp.value.json();
+        const first = Array.isArray(dd) ? dd[0] : null;
+        phon = (first && first.phonetic) || ((first?.phonetics || []).find((p) => p.text)?.text) || '';
+        audio = ((first?.phonetics || []).find((p) => p.audio)?.audio) || null;
+        const meaning = (first?.meanings || [])[0];
+        def = (meaning?.definitions || [])[0]?.definition || '';
+        pos = meaning?.partOfSpeech || '';
+      }
       lastGlossAudioUrl = audio;
       showZhGloss(
         `${q}${phon ? ' ' + phon : ''}`,
-        rootHint ? `${rootHint} · 点「🌐 英汉」看中文` : '联网释义已加载（点「🌐 英汉」看中文）',
+        zhText || (rootHint ? `词根提示：${rootHint}` : '点「🌐 英汉」查看权威中文释义'),
         def ? `[${pos}] ${def}` : '',
         ''
       );

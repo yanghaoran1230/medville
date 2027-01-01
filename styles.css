@@ -422,21 +422,24 @@ button { cursor: pointer; border: none; background: none; }
 
 .zh-gloss-dock {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
-  width: 330px;
-  max-width: calc(100vw - 36px);
-  z-index: 65;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  z-index: 95;
   background: var(--surface);
   color: var(--text);
   border: 1.5px solid var(--teal);
-  border-radius: 14px;
-  padding: 12px 14px;
-  box-shadow: 0 12px 32px rgba(16, 42, 56, 0.22);
-  animation: zgIn 0.16s ease-out;
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 24px 60px rgba(16, 42, 56, 0.32);
+  animation: zgPop 0.16s ease-out;
 }
 .zh-gloss-dock.hidden { display: none !important; }
-@keyframes zgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes zgPop { from { opacity: 0; transform: translate(-50%, -46%) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 .zg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .zg-search-row { display: flex; gap: 6px; margin-bottom: 8px; }
 .zg-search-row input { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; background: var(--gray-bg); color: var(--text); }
@@ -456,13 +459,15 @@ button { cursor: pointer; border: none; background: none; }
   .mv-nav-right { gap: 4px; }
   .mv-chip, .mv-xp-pill { padding: 4px 7px; font-size: 11px; }
   .zh-gloss-dock {
-    left: 10px;
-    right: 10px;
-    bottom: max(10px, env(safe-area-inset-bottom));
-    width: auto;
-    max-width: none;
-    padding: 12px 14px;
-    border-radius: 16px;
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    width: calc(100vw - 24px);
+    max-width: 380px;
+    padding: 14px 16px;
+    border-radius: 18px;
   }
   .zg-actions button { flex: 1; min-height: 42px; font-size: 13px; }
   .zg-close { width: 34px; height: 34px; font-size: 16px; }
