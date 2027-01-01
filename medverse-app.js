@@ -950,13 +950,13 @@
   }
 
   let worldMode = 'explore';
-  let findItState = { active: false, roomId: null, queue: [], idx: 0, score: 0, byEar: false, revealed: false, feedback: null };
+  let findItState = { active: false, roomId: null, queue: [], idx: 0, score: 0, byEar: false, limit: 0, revealed: false, feedback: null };
 
   function setWorldMode(mode) {
     worldMode = mode || 'explore';
     document.querySelectorAll('#vhModeTabs .vm-btn').forEach((b) => b.classList.toggle('active', b.dataset.wmode === worldMode));
     if (worldMode === 'findit') {
-      startFindIt(state.vhRoom, findItState.byEar);
+      startFindIt(state.vhRoom, findItState.byEar, findItState.limit || 0);
     } else if (worldMode === 'mission') {
       renderMissionCard();
     } else if (currentRightItem) {
@@ -966,16 +966,17 @@
     }
   }
 
-  function startFindIt(roomId, byEar = false) {
+  function startFindIt(roomId, byEar = false, limit = 0) {
     const rooms = (typeof MEDVILLE_DATA !== 'undefined' && MEDVILLE_DATA.rooms) ? MEDVILLE_DATA.rooms : {};
     const room = rooms[roomId];
-    const pool = room && Array.isArray(room.items) ? room.items.slice() : [];
+    let pool = room && Array.isArray(room.items) ? room.items.slice() : [];
     // Fisher-Yates shuffle
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    findItState = { active: pool.length > 0, roomId, queue: pool, idx: 0, score: 0, byEar: !!byEar, revealed: false, feedback: null };
+    if (limit > 0 && pool.length > limit) pool = pool.slice(0, limit);
+    findItState = { active: pool.length > 0, roomId, queue: pool, idx: 0, score: 0, byEar: !!byEar, limit, revealed: false, feedback: null };
     renderFindItCard();
     if (pool.length > 0 && findItState.byEar) {
       setTimeout(() => speak(pool[0].en || pool[0].label, 1.0), 180);
@@ -1014,6 +1015,10 @@
           <span class="sm muted">${state.uiLang === 'zh' ? '纯听音盲测 (By ear)' : 'By ear (audio only)'}</span>
           <button class="chip ${findItState.byEar ? 'active' : ''}" id="fiToggleEar">${findItState.byEar ? 'ON' : 'OFF'}</button>
         </div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="chip ${findItState.limit === 5 ? 'active' : ''}" id="fiLim5">${state.uiLang === 'zh' ? '5 词快速练' : '5 Quick'}</button>
+          <button class="chip ${!findItState.limit ? 'active' : ''}" id="fiLimAll">${state.uiLang === 'zh' ? '全部' : 'All'}</button>
+        </div>
         ${done ? `
           <div class="findit-target">
             <div style="font-size:24px">🎉</div>
@@ -1045,8 +1050,16 @@
     });
     document.getElementById('fiListen')?.addEventListener('click', () => speak(target.en || target.label, 1.0));
     document.getElementById('fiSlow')?.addEventListener('click', () => speak(target.en || target.label, 0.75));
-    document.getElementById('fiHint')?.addEventListener('click', () => { findItState.revealed = true; renderFindItCard(); });
-    document.getElementById('fiRestart')?.addEventListener('click', () => startFindIt(state.vhRoom, findItState.byEar));
+    document.getElementById('fiLim5')?.addEventListener('click', () => startFindIt(state.vhRoom, findItState.byEar, 5));
+    document.getElementById('fiLimAll')?.addEventListener('click', () => startFindIt(state.vhRoom, findItState.byEar, 0));
+    document.getElementById('fiHint')?.addEventListener('click', () => {
+      findItState.revealed = true;
+      renderFindItCard();
+      if (window.MedVille3D && window.MedVille3D.focusItem && target && target.id) {
+        window.MedVille3D.focusItem(target.id);
+      }
+    });
+    document.getElementById('fiRestart')?.addEventListener('click', () => startFindIt(state.vhRoom, findItState.byEar, findItState.limit));
   }
 
   let vitalsState = { hr: 98, sys: 148, dia: 92, spo2: 94, temp: 37.0 };
@@ -1239,6 +1252,80 @@
     render();
   }
 
+  let timeShiftState = { hour: 8, freq: 'every 6 hours', step: 0, okMsg: '' };
+
+  function openTimeShiftWorkshop() {
+    const body = document.getElementById('vhRightBody');
+    if (!body) return;
+    if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
+    const challenges = [
+      { prompt: '把查房时钟拨到早上 8 点 (8:00 AM morning rounds)', targetHour: 8 },
+      { prompt: '把晚间交班拨到下午 6 点 (6:00 PM evening handover)', targetHour: 18 },
+      { prompt: '把夜班巡视拨到凌晨 2 点 (2:00 AM night check)', targetHour: 2 }
+    ];
+    const getPeriod = (h) => {
+      if (h >= 6 && h < 12) return { lbl: '早班 Morning', bg: '#fef3c7', icon: '🌅' };
+      if (h >= 12 && h < 17) return { lbl: '午班 Afternoon', bg: '#e0f2fe', icon: '☀️' };
+      if (h >= 17 && h < 21) return { lbl: '晚班 Evening', bg: '#ffedd5', icon: '🌇' };
+      return { lbl: '夜班 Night', bg: '#e2e8f0', icon: '🌙' };
+    };
+    const render = () => {
+      const ts = timeShiftState;
+      const p = getPeriod(ts.hour);
+      const hr12 = ts.hour % 12 === 0 ? 12 : ts.hour % 12;
+      const ampm = ts.hour < 12 ? 'AM' : 'PM';
+      const curCh = challenges[ts.step % challenges.length];
+      const sentence = `Scheduled for ${hr12}:00 ${ampm} (${p.lbl.split(' ')[1]}), repeat ${ts.freq}.`;
+      body.innerHTML = `
+        <div class="vc-layer">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <label style="margin:0">⏰ 查房时间与频次工坊</label>
+            <span class="badge" style="background:${p.bg};color:var(--navy)">${p.icon} ${p.lbl}</span>
+          </div>
+          <div class="findit-target" style="margin:8px 0;background:${p.bg}">
+            <div style="font-size:26px;font-weight:800;color:var(--navy)">${String(ts.hour).padStart(2,'0')}:00 <span style="font-size:14px">(${hr12} ${ampm})</span></div>
+          </div>
+          <div class="vitals-row">
+            <label><span>拖动时间 (0–23 时)</span><strong>${ts.hour}:00</strong></label>
+            <input type="range" id="tsHour" min="0" max="23" value="${ts.hour}">
+          </div>
+          <div class="sm muted" style="margin:6px 0 3px">医嘱时间频次表达</div>
+          <div class="chip-wrap">
+            ${[['on admission','入院时'],['post-op day 2','术后第2天'],['every 6 hours','每6小时'],['twice daily','每日两次']].map(([k,z])=>`<button class="chip ${ts.freq===k?'active':''}" data-ts-f="${k}">${k} (${z})</button>`).join('')}
+          </div>
+          <div class="findit-target" style="text-align:left;font-size:12.5px;margin-top:8px">${esc(sentence)}</div>
+          <div class="vc-actions">
+            <button class="mv-btn-primary sm" id="tsSpeak">🔊 1.0× 朗读</button>
+            <button class="mv-btn-ghost sm" id="tsBack">← 返回</button>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)">
+            <div class="sm" style="font-weight:700;color:var(--navy)">🎯 Your turn · 小挑战 ${ts.step + 1}/${challenges.length}</div>
+            <p class="sm muted" style="margin:4px 0">${curCh.prompt}</p>
+            <button class="mv-btn-secondary sm" id="tsCheck" style="width:100%">检查时间 ✓</button>
+            ${ts.okMsg ? `<p class="sm" style="margin-top:5px;color:${ts.okMsg.startsWith('✅')?'var(--success)':'#9a3412'}">${ts.okMsg}</p>` : ''}
+          </div>
+        </div>`;
+      document.getElementById('tsHour')?.addEventListener('input', (e) => { timeShiftState.hour = parseInt(e.target.value, 10); render(); });
+      body.querySelectorAll('[data-ts-f]').forEach((b) => b.addEventListener('click', () => { timeShiftState.freq = b.dataset.tsF; render(); }));
+      document.getElementById('tsSpeak')?.addEventListener('click', () => speak(sentence, 1.0));
+      document.getElementById('tsCheck')?.addEventListener('click', () => {
+        if (timeShiftState.hour === curCh.targetHour) {
+          timeShiftState.okMsg = `✅ 太棒了！时间设定正确！`;
+          awardOnce(`workshop:time:${ts.step}`, 5, 'Clinical Time Challenge');
+          timeShiftState.step = (timeShiftState.step + 1) % challenges.length;
+        } else {
+          timeShiftState.okMsg = `💡 现在是 ${ts.hour}:00，目标需要 ${curCh.targetHour}:00 哦！`;
+        }
+        render();
+      });
+      document.getElementById('tsBack')?.addEventListener('click', () => {
+        if (currentRightItem) renderObjectOrNpcCard(currentRightItem);
+        else renderWorldRightEmpty();
+      });
+    };
+    render();
+  }
+
   function renderMissionCard() {
     const body = document.getElementById('vhRightBody');
     if (!body) return;
@@ -1306,6 +1393,21 @@
           wb.style.marginTop = '6px';
           wb.textContent = state.uiLang === 'zh' ? '📈 打开体征播报工坊 (Vitals Reader)' : '📈 Open Vitals Reader Workshop';
           wb.addEventListener('click', openVitalsWorkshop);
+          box.appendChild(wb);
+        }
+      }, 60);
+    }
+    if (item && (item.id === 'apt-bed' || item.id === 'er-onset')) {
+      setTimeout(() => {
+        const box = document.getElementById('vhRightBody');
+        if (box && !document.getElementById('btnOpenTimeWs')) {
+          const wb = document.createElement('button');
+          wb.id = 'btnOpenTimeWs';
+          wb.className = 'mv-btn-primary sm';
+          wb.style.width = '100%';
+          wb.style.marginTop = '8px';
+          wb.textContent = state.uiLang === 'zh' ? '⏰ 打开查房时间与频次工坊 (Time & Shift)' : '⏰ Open Clinical Time & Shift Workshop';
+          wb.addEventListener('click', openTimeShiftWorkshop);
           box.appendChild(wb);
         }
       }, 60);
