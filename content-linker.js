@@ -84,7 +84,28 @@
     const rootsPracticed = Object.values(rp).filter((v) => v === 'practiced' || v === 'mastered').length;
     const rootsMastered = Object.values(rp).filter((v) => v === 'mastered').length;
     const readingsDone = (state.readingsDone || []).length;
-    const commIds = new Set((state.learningEvents || []).filter((e) => e.eventType === 'communication_practiced').map((e) => e.contentId));
+    const commSet = new Set([
+      ...(Array.isArray(state.completedCommunication) ? state.completedCommunication : []),
+      ...(state.learningEvents || []).filter((e) => e.eventType === 'communication_practiced').map((e) => e.contentId)
+    ]);
+    const rolePlaySet = new Set([
+      ...(Array.isArray(state.completedRolePlays) ? state.completedRolePlays : []),
+      ...(state.learningEvents || []).filter((e) => e.eventType === 'communication_roleplay_completed').map((e) => String(e.contentId || '').replace(/_rp$/, ''))
+    ]);
+    const encWorld = global.MEDVILLE_WORLD || {};
+    const encAllStages = [];
+    if (encWorld.erEncounter && Array.isArray(encWorld.erEncounter.stages)) {
+      encAllStages.push(...encWorld.erEncounter.stages.map((s) => s.id));
+    }
+    if (encWorld.npcEncounters) {
+      Object.values(encWorld.npcEncounters).forEach((enc) => {
+        if (enc && Array.isArray(enc.stages)) encAllStages.push(...enc.stages.map((s) => s.id));
+      });
+    }
+    const encDoneSet = new Set([
+      ...(Array.isArray(state.completedEncounters) ? state.completedEncounters : []),
+      ...(Array.isArray(state.erEncounterDone) ? state.erEncounterDone : [])
+    ]);
     return {
       vocabSaved: (state.savedVocab || []).length,
       vocabTotal: dbTotal,
@@ -95,8 +116,12 @@
       rootsTotal,
       readingsDone,
       readingsTotal,
-      commDone: commIds.size,
-      commTotal
+      commDone: commSet.size,
+      commTotal,
+      rolePlayDone: rolePlaySet.size,
+      rolePlayTotal: commTotal,
+      encDone: encDoneSet.size,
+      encTotal: encAllStages.length
     };
   }
 

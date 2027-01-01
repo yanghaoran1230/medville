@@ -8,11 +8,11 @@
   const STORAGE_KEY = 'medville_world_v2';
   const BACKUP_KEY = 'medville_world_v2_backup';
   const LEGACY_KEYS = ['medverse_state_v1'];
-  const CURRENT_SCHEMA_VERSION = 2;
+  const CURRENT_SCHEMA_VERSION = 3;
 
   // Clean real initial state — ZERO fake demo data!
   const defaultState = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     onboarded: false,
     uiLang: 'zh',            // 'zh' | 'en' (website basic UI language)
     langMode: 'guided',      // 'immersion' | 'guided' | 'bilingual'
@@ -43,6 +43,10 @@
     retainedVocab: [],
     erActionsDone: [],
     erEncounterDone: [],
+    completedRolePlays: [],
+    completedCommunication: [],
+    completedEncounters: [],
+    xpRewardLedger: [],
     unitQuizPassed: {},
     unitDrafts: {},
     abbrFilter: 'ALL',
@@ -101,7 +105,8 @@
     const arrayKeys = [
       'vhFoundIds', 'completedStorySteps', 'completedSideMissions', 'inventory',
       'savedVocab', 'learnedVocab', 'practicedVocab', 'retainedVocab',
-      'erActionsDone', 'erEncounterDone', 'completedUnits', 'organsVisited', 'practiceHistory',
+      'erActionsDone', 'erEncounterDone', 'completedRolePlays', 'completedCommunication',
+      'completedEncounters', 'xpRewardLedger', 'completedUnits', 'organsVisited', 'practiceHistory',
       'readingsDone', 'roomsVisited', 'learningEvents'
     ];
     for (const k of arrayKeys) {
@@ -135,6 +140,40 @@
     if (!merged.srsData || typeof merged.srsData !== 'object' || Array.isArray(merged.srsData)) {
       merged.srsData = {};
     }
+    if (!Array.isArray(merged.completedRolePlays)) merged.completedRolePlays = [];
+    if (!Array.isArray(merged.completedCommunication)) merged.completedCommunication = [];
+    if (!Array.isArray(merged.completedEncounters)) merged.completedEncounters = [];
+    if (!Array.isArray(merged.xpRewardLedger)) merged.xpRewardLedger = [];
+    // Lossless recovery of persistent completion records from legacy arrays / event log
+    const encSet = new Set([...merged.completedEncounters, ...(Array.isArray(merged.erEncounterDone) ? merged.erEncounterDone : [])]);
+    const rpSet = new Set(merged.completedRolePlays);
+    const commSet = new Set(merged.completedCommunication);
+    const ledgerSet = new Set(merged.xpRewardLedger);
+    encSet.forEach((id) => ledgerSet.add(`encounter:${id}`));
+    if (Array.isArray(merged.learningEvents)) {
+      merged.learningEvents.forEach((ev) => {
+        if (!ev || typeof ev !== 'object') return;
+        const et = ev.eventType || ev.type || '';
+        const cid = String(ev.contentId || ev.targetId || '');
+        if (!cid) return;
+        if (et === 'communication_roleplay_completed') {
+          const cleanId = cid.replace(/_rp$/, '');
+          rpSet.add(cleanId);
+          ledgerSet.add(`roleplay:${cleanId}`);
+        } else if (et === 'communication_practiced') {
+          commSet.add(cid);
+          ledgerSet.add(`comm:${cid}`);
+        } else if (et === 'er_encounter_step_completed') {
+          encSet.add(cid);
+          ledgerSet.add(`encounter:${cid}`);
+        }
+      });
+    }
+    merged.completedEncounters = Array.from(encSet);
+    merged.erEncounterDone = Array.from(new Set([...(Array.isArray(merged.erEncounterDone) ? merged.erEncounterDone : []), ...encSet]));
+    merged.completedRolePlays = Array.from(rpSet);
+    merged.completedCommunication = Array.from(commSet);
+    merged.xpRewardLedger = Array.from(ledgerSet);
     if (typeof merged.xp !== 'number' || !Number.isFinite(merged.xp) || merged.xp < 0) merged.xp = 0;
     if (typeof merged.activeSeconds !== 'number' || !Number.isFinite(merged.activeSeconds) || merged.activeSeconds < 0) merged.activeSeconds = 0;
     merged.schemaVersion = CURRENT_SCHEMA_VERSION;
@@ -292,6 +331,17 @@
     u.lang = acc === 'UK' ? 'en-GB' : acc === 'US' ? 'en-US' : acc;
     u.rate = rate;
     window.speechSynthesis.speak(u);
+  }
+
+  function awardOnce(rewardKey, amount, label) {
+    if (!Array.isArray(state.xpRewardLedger)) state.xpRewardLedger = [];
+    if (state.xpRewardLedger.includes(rewardKey)) {
+      saveState();
+      return false;
+    }
+    state.xpRewardLedger.push(rewardKey);
+    addXp(amount, label);
+    return true;
   }
 
   function logLearningEvent(eventType, contentId, module, result = 'completed', duration = 0) {
@@ -1014,12 +1064,12 @@
           erEncLastFeedback = { stageId: encStage.id, optIdx: oi, ok: opt.ok, fb: opt.fb };
           if (opt.ok) {
             if (!Array.isArray(state.erEncounterDone)) state.erEncounterDone = [];
-            if (!state.erEncounterDone.includes(encStage.id)) {
-              state.erEncounterDone.push(encStage.id);
-              logLearningEvent('er_encounter_step_completed', encStage.id, 'world', 'correct');
-              addXp(8, `Encounter: ${encStage.label}`);
-              saveState();
-            }
+            if (!Array.isArray(state.completedEncounters)) state.completedEncounters = [];
+            const isNew = !state.completedEncounters.includes(encStage.id);
+            if (!state.erEncounterDone.includes(encStage.id)) state.erEncounterDone.push(encStage.id);
+            if (isNew) state.completedEncounters.push(encStage.id);
+            logLearningEvent('er_encounter_step_completed', encStage.id, 'world', 'correct');
+            awardOnce(`encounter:${encStage.id}`, 8, `Encounter: ${encStage.label}`);
             if (curEncIdx < enc.stages.length - 1) {
               setTimeout(() => {
                 if (currentRightItem && currentRightItem.id === targetNpcId) {
@@ -1471,13 +1521,12 @@
         <div class="muted" style="margin-top:4px">Model: “${esc(rp.modelReply)}”</div>
       `;
       if (ok) {
-        const key = `${sc.id}_rp`;
-        const already = (state.learningEvents || []).some((e) => e.type === 'communication_roleplay_completed' && e.targetId === key);
-        logLearningEvent('communication_roleplay_completed', key, 'practice', 'correct');
-        if (!already) addXp(5, `Role Play: ${sc.title}`);
-        else saveState();
+        if (!Array.isArray(state.completedRolePlays)) state.completedRolePlays = [];
+        if (!state.completedRolePlays.includes(sc.id)) state.completedRolePlays.push(sc.id);
+        logLearningEvent('communication_roleplay_completed', sc.id, 'practice', 'correct');
+        awardOnce(`roleplay:${sc.id}`, 5, `Role Play: ${sc.title}`);
       } else {
-        logLearningEvent('communication_attempted', `${sc.id}_rp`, 'practice', 'retry');
+        logLearningEvent('communication_attempted', sc.id, 'practice', 'retry');
         saveState();
       }
     }));
@@ -1487,8 +1536,10 @@
       fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
       fb.textContent = (ok ? '✓ Correct! ' : 'Not quite. ') + (b.dataset.cexp || '');
       if (ok) {
+        if (!Array.isArray(state.completedCommunication)) state.completedCommunication = [];
+        if (!state.completedCommunication.includes(b.dataset.cq)) state.completedCommunication.push(b.dataset.cq);
         logLearningEvent('communication_practiced', b.dataset.cq, 'practice', 'correct');
-        addXp(4, 'Communication Practice');
+        awardOnce(`comm:${b.dataset.cq}`, 4, 'Communication Practice');
       } else {
         logLearningEvent('communication_attempted', b.dataset.cq, 'practice', 'retry');
         saveState();
@@ -1813,11 +1864,17 @@
 
         <div class="grid-2" style="margin-bottom:16px">
           <div class="card">
-            <h3 style="color:var(--navy);margin-bottom:10px">Daily Learning Plan</h3>
-            <button class="mission-item" data-plan-go="progress" style="width:100%"><span>🔁</span><div><strong>Review due vocabulary</strong><span>${dueCount} due now</span></div></button>
-            <button class="mission-item" data-plan-unit="${nextUnit.id}" style="width:100%"><span>🎓</span><div><strong>Next Academy Unit: ${esc(nextUnit.code)}</strong><span>${esc(nextUnit.title)}</span></div></button>
-            ${cStats ? `<button class="mission-item" data-plan-go="library" data-plan-tab="reading" style="width:100%"><span>📖</span><div><strong>Graded Medical Reading</strong><span>${cStats.readingsDone}/${cStats.readingsTotal} completed</span></div></button>` : ''}
-            ${cStats ? `<button class="mission-item" data-plan-go="practice" data-plan-sub="comm" style="width:100%"><span>💬</span><div><strong>Clinical Communication</strong><span>${cStats.commDone}/${cStats.commTotal} scenarios practiced</span></div></button>` : ''}
+            <h3 style="color:var(--navy);margin-bottom:10px">Daily Learning Plan (Adaptive)</h3>
+            ${(() => {
+              const items = [];
+              if (dueCount > 0) items.push(`<button class="mission-item" data-plan-go="progress" style="width:100%"><span>🔁</span><div><strong>Review due vocabulary</strong><span>${dueCount} due now · ${state.srsReviewedToday || 0} reviewed today</span></div></button>`);
+              if (cStats && cStats.rolePlayDone < cStats.rolePlayTotal) items.push(`<button class="mission-item" data-plan-go="practice" data-plan-sub="comm" style="width:100%"><span>🎭</span><div><strong>Priority: NPC Role Play</strong><span>${cStats.rolePlayDone}/${cStats.rolePlayTotal} completed · ${cStats.commDone}/${cStats.commTotal} practiced</span></div></button>`);
+              if (cStats && cStats.encDone < cStats.encTotal) items.push(`<button class="mission-item" data-plan-go="world" style="width:100%"><span>🩺</span><div><strong>Clinical Encounters (3D Hospital)</strong><span>${cStats.encDone}/${cStats.encTotal} stages completed</span></div></button>`);
+              items.push(`<button class="mission-item" data-plan-unit="${nextUnit.id}" style="width:100%"><span>🎓</span><div><strong>Next Academy Unit: ${esc(nextUnit.code)}</strong><span>${esc(nextUnit.title)}</span></div></button>`);
+              if (cStats && cStats.readingsDone < cStats.readingsTotal) items.push(`<button class="mission-item" data-plan-go="library" data-plan-tab="reading" style="width:100%"><span>📖</span><div><strong>Graded Medical Reading</strong><span>${cStats.readingsDone}/${cStats.readingsTotal} completed</span></div></button>`);
+              if (dueCount === 0) items.push(`<button class="mission-item" data-plan-go="progress" style="width:100%"><span>✅</span><div><strong>SRS Queue Clear</strong><span>${state.savedVocab.length} saved · ${state.srsReviewedToday || 0} reviewed today</span></div></button>`);
+              return items.slice(0, 4).join('');
+            })()}
           </div>
 
           <div class="card">
@@ -1886,9 +1943,9 @@
 
         ${cStats ? `
         <div class="grid-3" style="margin-bottom:16px">
-          <div class="card"><div class="mv-kicker">UNIFIED VOCAB DB</div><h2 style="color:var(--navy);margin:4px 0">${cStats.vocabSaved} / ${cStats.vocabTotal}</h2><p class="sm muted">Saved terms from unified database</p></div>
-          <div class="card"><div class="mv-kicker">MEDICAL ROOTS</div><h2 style="color:var(--navy);margin:4px 0">${cStats.rootsMastered} / ${cStats.rootsTotal}</h2><p class="sm muted">${cStats.rootsLearned} Learned · ${cStats.rootsPracticed} Practiced · ${cStats.rootsMastered} Mastered</p></div>
-          <div class="card"><div class="mv-kicker">READING & COMM</div><h2 style="color:var(--teal-dark);margin:4px 0">${cStats.readingsDone}/${cStats.readingsTotal} · ${cStats.commDone}/${cStats.commTotal}</h2><p class="sm muted">Passages · Communication scenarios</p></div>
+          <div class="card"><div class="mv-kicker">UNIFIED VOCAB & SRS</div><h2 style="color:var(--navy);margin:4px 0">${cStats.vocabSaved} / ${cStats.vocabTotal}</h2><p class="sm muted">Saved · ${dueCount} due · ${state.srsReviewedToday || 0} reviewed today</p></div>
+          <div class="card"><div class="mv-kicker">MEDICAL ROOTS & READING</div><h2 style="color:var(--navy);margin:4px 0">${cStats.rootsMastered}/${cStats.rootsTotal} · ${cStats.readingsDone}/${cStats.readingsTotal}</h2><p class="sm muted">Roots (${cStats.rootsLearned}L/${cStats.rootsPracticed}P/${cStats.rootsMastered}M) · Passages</p></div>
+          <div class="card"><div class="mv-kicker">COMM, ROLE PLAY & ENCOUNTERS</div><h2 style="color:var(--teal-dark);margin:4px 0">${cStats.commDone}/${cStats.commTotal} · ${cStats.rolePlayDone}/${cStats.rolePlayTotal}</h2><p class="sm muted">MCQ · Role Play · Encounters: ${cStats.encDone}/${cStats.encTotal}</p></div>
         </div>` : ''}
 
         <div class="card" style="margin-top:16px">
