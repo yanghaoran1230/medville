@@ -878,11 +878,11 @@
         new THREE.BoxGeometry(0.95, 1.45, 0.08),
         [mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), new THREE.MeshBasicMaterial({ map: makeSnellenTexture() }), mat(0xe0d8c8)]
       );
-      snellen.position.set(4.5, 2.15, -D / 2 + 0.24);
+      snellen.position.set(5.2, 2.2, -D / 2 + 0.24);
       activeGroup.add(snellen);
       registerInteractable(snellen, {
         type: 'eyetest', id: 'snellen-chart',
-        labelText: 'Snellen 视力表', subText: '点击开始测视力',
+        labelText: 'Snellen 视力表', subText: '点击测视力',
         found: false, isTarget: false, yOffset: 1.05
       });
     }
@@ -961,7 +961,7 @@
 
       if (item.kind === 'poster') {
         const cfg = {
-          'er-painchart': ['0-10 PAIN SCALE', ['0   No pain', '1-3 Mild pain', '4-6 Moderate', '7-10 Severe pain'], '#d49424'],
+          'er-painchart': ['0-10 PAIN SCALE', ['0   No pain', '1-3 Mild pain', '4-6 Moderate', '7-10 Severe pain'], '#9e6b14'],
           'lab-poster': ['CRITICAL VALUES', ['TnI  > 14 ng/L', 'K+   <2.8 / >6.0', 'Glu  < 2.8 mmol/L', 'Lac  > 4.0 mmol/L'], '#3b6e8a'],
           'ph-poster': ['ISMP SAFE ORDERS', ['✗ U / IU → units', '✗ QD / QOD → daily', '✗ MS → full name', '✗ 1.0 mg → 1 mg'], '#b44437'],
           'wd-sbar': ['SBAR HANDOVER', ['S  Situation', 'B  Background', 'A  Assessment', 'R  Recommendation'], '#1e5b5b'],
@@ -1081,13 +1081,13 @@
 
       if (id === 'er-clock') {
         const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 24), mat(0x455052));
-        rim.rotation.x = Math.PI / 2; rim.position.y = 2.55; g.add(rim);
+        rim.rotation.x = Math.PI / 2; rim.position.y = 2.65; g.add(rim);
         const face = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.13, 24), mat(0xffffff));
-        face.rotation.x = Math.PI / 2; face.position.y = 2.55; g.add(face);
-        const hand = addBox(g, 0.04, 0.28, 0.04, 0, 2.66, 0.09, 0xb44437, false);
+        face.rotation.x = Math.PI / 2; face.position.y = 2.65; g.add(face);
+        const hand = addBox(g, 0.04, 0.28, 0.04, 0, 2.76, 0.09, 0xb44437, false);
         animatedItems.push({ obj: hand, type: 'spin', offset: 0 });
-        g.position.set(3.5, 0, -D / 2 + 0.26);
-        return { mesh: g, yOffset: 3.3 };
+        g.position.set(2.85, 0, -D / 2 + 0.26);
+        return { mesh: g, yOffset: 3.4 };
       }
 
       if (id === 'er-oxygen') {
@@ -1095,8 +1095,8 @@
         tank.position.y = 0.76; tank.castShadow = true; g.add(tank);
         const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.24, 0.26, 12), mat(0xcfd8da));
         cap.position.y = 1.64; g.add(cap);
-        g.position.set(4.1, 0, 0.5);
-        return { mesh: g, yOffset: 2.2 };
+        g.position.set(4.5, 0, 1.2);
+        return { mesh: g, yOffset: 2.25 };
       }
 
       if (id === 'er-allergy') {
@@ -1413,12 +1413,12 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.06;
+      renderer.toneMappingExposure = 0.96;
     }
     container.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xf6fbff, 0xd8c4a0, 0.92));
-    const sun = new THREE.DirectionalLight(0xfff4db, 1.05);
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xc8b493, 0.88));
+    const sun = new THREE.DirectionalLight(0xfff0cc, 0.98);
     sun.position.set(18, 30, 20); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 2; sun.shadow.camera.far = 85;

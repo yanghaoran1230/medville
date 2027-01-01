@@ -83,8 +83,8 @@ const MEDVILLE_DATA = {
   miniGames: {
     builder: [
       { label: '急诊共情', zh: '“我理解这很让人害怕，我们马上为您检查。”', tiles: ['We will', 'check', 'your heart', 'right away.'], distractors: ['tomorrow', 'quietly'], answer: 'We will check your heart right away.' },
-      { label: '危急值复述', zh: '“复述确认：肌钙蛋白 412 ng/L。”', tiles: ['Read back:', 'troponin is', '412 nanograms', 'per liter.'], distractors: ['maybe', 'yesterday'], answer: 'Read back: troponin is 412 nanograms per liter.' },
-      { label: '术前核查', zh: '“让我们先做术前安全暂停核查。”', tiles: ['Let us', 'perform the', 'surgical', 'time out.'], distractors: ['lunch', 'invoice'], answer: 'Let us perform the surgical time out.' },
+      { label: '危急值复述', zh: '“复述确认：肌钙蛋白 I 为 412 ng/L。”', tiles: ['Read-back:', 'troponin I is', '412 nanograms', 'per liter.'], distractors: ['maybe', 'yesterday'], answer: 'Read-back: troponin I is 412 nanograms per liter.' },
+      { label: '术前核查', zh: '“在切皮前，让我们先进行术前安全核查。”', tiles: ['Let us', 'do a quick', 'surgical', 'time-out.'], distractors: ['lunch', 'invoice'], answer: 'Let us do a quick surgical time-out.' },
       { label: '儿科用药', zh: '“我们按孩子体重计算精准剂量。”', tiles: ['We calculate', 'the exact dose', 'by your child’s', 'weight.'], distractors: ['height', 'name'], answer: 'We calculate the exact dose by your child’s weight.' },
       { label: '产科询问', zh: '“您的宫缩间隔现在多久一次？”', tiles: ['How far', 'apart are', 'your', 'contractions?'], distractors: ['pillows', 'glasses'], answer: 'How far apart are your contractions?' },
       { label: 'SCI 返修', zh: '“我们坦诚承认本研究样本量有限。”', tiles: ['We acknowledge', 'the modest', 'sample', 'size.'], distractors: ['wrong', 'giant'], answer: 'We acknowledge the modest sample size.' }
@@ -168,7 +168,7 @@ const MEDVILLE_DATA = {
             ]
           }
         },
-        { id: 'lab-ct', kind: 'prop', icon: '⭕', label: 'CT 扫描仪', en: 'CT scanner', ipa: '/siː tiː ˈskænər/', plain: 'body scan tunnel', zh: 'CT 扫描仪', root: 'computed tomography', example: 'Any allergy to contrast dye before the scan?', exampleZh: '增强扫描前核查造影剂过敏。' },
+        { id: 'lab-ct', kind: 'prop', icon: '⭕', label: 'CT 扫描仪', en: 'CT scanner', ipa: '/siː tiː ˈskænər/', plain: 'body scan tunnel', zh: 'CT 扫描仪', root: 'computed tomography', example: 'Do you have any allergy to contrast dye?', exampleZh: '您对造影剂过敏吗？' },
         { id: 'lab-xray', kind: 'prop', icon: '🩻', label: '胸片观片灯', en: 'consolidation', ipa: '/kənˌsɒlɪˈdeɪʃən/', plain: 'shadow in the lung', zh: '肺实变影', root: 'con- + solid', example: 'Right lower lobe consolidation on chest X-ray.', exampleZh: '右下肺实变影。' },
         { id: 'lab-tubes', kind: 'prop', icon: '🩸', label: '采血管架', en: 'blood draw tubes', ipa: '/blʌd drɔː tjuːbz/', plain: 'sample tubes', zh: '采血管', root: 'CBC', example: 'Label every blood tube at the bedside.', exampleZh: '床旁立即贴标。' }
       ]
@@ -213,11 +213,11 @@ const MEDVILLE_DATA = {
             zh: '“李先生昨晚多垫了枕头，双踝水肿，准备好交班了吗？”',
             choices: [
               { text: '“Yes. He shows worsening orthopnea and bilateral pitting edema.”', ok: true, reply: '“Clear and concise. Daily weight chart is ready.”', tip: '简练精准！' },
-              { text: '“He slept on three pillows because of short of breath.”', ok: true, reply: '“Let us review his water pill dose on rounds.”', tip: '自然清楚。' }
+              { text: '“He slept on three pillows because he was short of breath.”', ok: true, reply: '“Let us review his water pill dose on rounds.”', tip: '自然清楚！注意 because 后接完整句子 he was short of breath。' }
             ]
           }
         },
-        { id: 'wd-pillows', kind: 'prop', icon: '🛏', label: '三个枕头', en: 'orthopnea', ipa: '/ɔːrˈθɒpniə/', plain: 'extra pillows to breathe', zh: '端坐呼吸', root: 'ortho- + -pnea', example: 'Do you need extra pillows at night?', exampleZh: '需要多垫枕头睡吗？' },
+        { id: 'wd-pillows', kind: 'prop', icon: '🛏', label: '三个枕头', en: 'orthopnea', ipa: '/ɔːrˈθɒpniə/', plain: 'needing extra pillows', zh: '端坐呼吸', root: 'ortho- + -pnea', example: 'Do you need extra pillows to breathe comfortably at night?', exampleZh: '晚上需要多垫枕头才能喘过气吗？' },
         { id: 'wd-ankles', kind: 'prop', icon: '🦶', label: '脚踝水肿', en: 'pitting edema', ipa: '/ˈpɪtɪŋ ɪˈdiːmə/', plain: 'ankle swelling', zh: '凹陷性水肿', root: 'pit + edema', example: 'Check for bilateral pitting edema.', exampleZh: '检查双下肢水肿。' },
         { id: 'wd-echo', kind: 'prop', icon: '🖥', label: '超声心动图', en: 'ejection fraction', ipa: '/ɪˈdʒɛkʃən ˈfrækʃən/', plain: 'heart pumping strength', zh: '射血分数 (EF)', root: 'e- + ject', example: 'Your heart pumping strength is slightly reduced.', exampleZh: '泵血力量轻度下降。' },
         { id: 'wd-scale', kind: 'prop', icon: '⚖️', label: '体重秤', en: 'daily weight', ipa: '/ˈdeɪli weɪt/', plain: 'weigh every morning', zh: '每日体重监测', root: 'fluid balance', example: 'Sudden weight gain signals fluid retention.', exampleZh: '体重骤升提示水肿。' }
@@ -276,7 +276,7 @@ const MEDVILLE_DATA = {
       subtitle: '产前检查 · 胎心监护 · 宫缩询问',
       summary: '掌握胎心、宫缩与破水等产科高频双语表达。',
       items: [
-        { id: 'ob-poster', kind: 'poster', icon: '🤰', label: '产科警示墙贴', en: 'obstetric warnings', ipa: '/əbˈstɛtrɪk/', plain: 'when to come in', zh: '孕晚期即刻就诊指征', root: 'ROM · bleeding · contractions', example: 'Come in right away if your water broke.', exampleZh: '破水请立即来院。', posterType: 'ob' },
+        { id: 'ob-poster', kind: 'poster', icon: '🤰', label: '产科警示墙贴', en: 'obstetric warnings', ipa: '/əbˈstɛtrɪk/', plain: 'when to come in', zh: '孕晚期即刻就诊指征', root: 'ROM · bleeding · contractions', example: 'Please come in right away if your water breaks.', exampleZh: '破水请立即来院。', posterType: 'ob' },
         {
           id: 'ob-elena', kind: 'npc', icon: '👩‍⚕️', label: '助产士 Elena', en: 'midwife', ipa: '/ˈmɪdwaɪf/', plain: 'birth nurse', zh: '助产士', root: 'mid + wife (陪伴者)', example: 'Let us listen to the fetal heart rate together.', exampleZh: '我们一起听一下胎心吧。',
           dialogue: {
@@ -285,7 +285,7 @@ const MEDVILLE_DATA = {
             zh: '“孕 38 周来诊，关于临产我们先问哪两个关键问题？”',
             choices: [
               { text: '“How far apart are your contractions, and did your water break?”', ok: true, reply: '“Perfect! Timing contractions and checking rupture of membranes come first.”', tip: '产科急诊最核心两问！' },
-              { text: '“Did you drink enough coffee today?”', ok: false, reply: '“Better to focus on contractions and fluid leakage first.”', tip: '先抓危急产科指征。' }
+              { text: '“Could we check on the baby? How are her vitals?”', ok: false, reply: '“Better to start with contractions and fluid leakage first.”', tip: '先抓危急产科指征。' }
             ]
           }
         },
@@ -306,13 +306,13 @@ const MEDVILLE_DATA = {
             line: 'Rough morning? You look exhausted! Are you on call again tonight, or did you swap shifts?',
             zh: '“早班够呛吧！今晚还值班还是换班了？”',
             choices: [
-              { text: '“It was a long shift, but thankfully I managed to swap shifts tonight.”', ok: true, reply: '“Good for you! Get some real rest after rounds.”', tip: '极其地道！' },
-              { text: '“Yes, we had a busy night in the ER.”', ok: true, reply: '“Hang in there! Extra shot on the house.”', tip: '真实自然！' }
+              { text: '“It was a long shift, but thankfully I managed to swap shifts for tonight.”', ok: true, reply: '“Good for you! Get some real rest after rounds.”', tip: '极其地道！' },
+              { text: '“Yes, we had a really busy night in the ER.”', ok: true, reply: '“Hang in there! An extra shot on the house.”', tip: '真实自然！' }
             ]
           }
         },
         { id: 'cf-espresso', kind: 'prop', icon: '☕', label: '意式咖啡机', en: 'caffeine break', ipa: '/kæˈfiːn breɪk/', plain: 'coffee break', zh: '茶歇时间', root: 'coffee', example: 'Let us grab a coffee after morning rounds.', exampleZh: '查房后去喝杯咖啡吧。' },
-        { id: 'cf-board', kind: 'prop', icon: '📌', label: '换班公告栏', en: 'shift swap board', ipa: '/ʃɪft swɒp/', plain: 'schedule board', zh: '排班/换班栏', root: 'swap', example: 'Could anyone swap shifts with me Saturday?', exampleZh: '有人周六能换班吗？' }
+        { id: 'cf-board', kind: 'prop', icon: '📌', label: '换班公告栏', en: 'shift swap board', ipa: '/ʃɪft swɒp/', plain: 'schedule board', zh: '排班/换班栏', root: 'swap', example: 'Could anyone swap shifts with me this Saturday?', exampleZh: '有人这周六能和我换班吗？' }
       ]
     },
 

@@ -95,7 +95,11 @@
         u.lang = state.accent;
         u.rate = rate;
         const voices = window.speechSynthesis.getVoices() || [];
-        const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(state.accent === 'en-GB' ? 'en-gb' : 'en-us'));
+        const wantUk = state.accent === 'en-GB';
+        const match =
+          voices.find((v) => /natural|neural|online/i.test(v.name) && v.lang.toLowerCase().startsWith(wantUk ? 'en-gb' : 'en-us')) ||
+          voices.find((v) => /google|samantha|aria|jenny|ava|sonia/i.test(v.name) && v.lang.toLowerCase().startsWith('en')) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(wantUk ? 'en-gb' : 'en-us'));
         if (match) u.voice = match;
         window.speechSynthesis.speak(u);
       } catch (e) {}

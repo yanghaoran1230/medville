@@ -1,4 +1,4 @@
-// 自动生成：MedVille 3D 本地离线 MP3 映射（相对路径兼容 GitHub Pages）
+// 自动生成：MedVille 3D 本地 MP3 映射
 const MEDVILLE_AUDIO = {
   "clinician badge": "assets/audio/m_e9401b42a4.mp3",
   "0–10 pain scale": "assets/audio/m_627727917a.mp3",
@@ -65,8 +65,8 @@ const MEDVILLE_AUDIO = {
   "let us pause and talk through these results together.": "assets/audio/m_b2a1d4734b.mp3",
   "we acknowledge the modest sample size.": "assets/audio/m_843395a4ed.mp3",
   "we will check your heart right away.": "assets/audio/m_57a57fa842.mp3",
-  "read back: troponin is 412 nanograms per liter.": "assets/audio/m_d1d733eb07.mp3",
-  "let us perform the surgical time out.": "assets/audio/m_01749c23ee.mp3",
+  "read-back: troponin i is 412 nanograms per liter.": "assets/audio/m_5e0d9db007.mp3",
+  "let us do a quick surgical time-out.": "assets/audio/m_b9428b212e.mp3",
   "we calculate the exact dose by your child’s weight.": "assets/audio/m_51700b841c.mp3",
   "how far apart are your contractions?": "assets/audio/m_20e847b98b.mp3",
   "are you allergic to any medicines?": "assets/audio/m_d81058ea6e.mp3",
