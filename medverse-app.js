@@ -482,9 +482,13 @@
 
     const linkChips = [];
     if (graph) {
-      if (graph.roots.length) linkChips.push(`<button class="chip" data-wp-go="library" data-wp-tab="roots">🧩 ${esc(graph.roots[0].part)}</button>`);
-      if (graph.readings.length) linkChips.push(`<button class="chip" data-wp-go="library" data-wp-tab="reading">📖 ${esc(graph.readings[0].title)}</button>`);
-      if (graph.comms.length) linkChips.push(`<button class="chip" data-wp-go="practice" data-wp-sub="comm">💬 ${esc(graph.comms[0].title)}</button>`);
+      graph.roots.forEach((r) => linkChips.push(`<button class="chip" data-wp-go="library" data-wp-tab="roots">🧩 ${esc(r.part)}</button>`));
+      graph.courses.forEach((u) => linkChips.push(`<button class="chip" data-wp-go="learn" data-wp-sub="academy" data-wp-unit="${esc(u.id)}">🎓 ${esc(u.code)}</button>`));
+      graph.organs.forEach((o) => linkChips.push(`<button class="chip" data-wp-go="learn" data-wp-sub="anatomy" data-wp-organ="${esc(o.id)}">🫀 ${esc(o.name)}</button>`));
+      graph.readings.forEach((rd) => linkChips.push(`<button class="chip" data-wp-go="library" data-wp-tab="reading">📖 ${esc(rd.title)}</button>`));
+      graph.comms.forEach((c) => linkChips.push(`<button class="chip" data-wp-go="practice" data-wp-sub="comm">💬 ${esc(c.title)}</button>`));
+      graph.cases.forEach((cs) => linkChips.push(`<button class="chip" data-wp-go="library" data-wp-tab="cases">🗂 ${esc(cs.title)}</button>`));
+      graph.scenes.forEach((sc) => linkChips.push(`<button class="chip" data-wp-go="world" data-wp-room="${esc(sc)}">🏥 ${esc(sc.toUpperCase())}</button>`));
     }
 
     pop.innerHTML = `
@@ -511,7 +515,8 @@
     pop.classList.remove('hidden');
     pop.querySelectorAll('[data-wp-go]').forEach((b) => b.addEventListener('click', () => {
       pop.classList.add('hidden');
-      navigate(b.dataset.wpGo, { tab: b.dataset.wpTab, sub: b.dataset.wpSub });
+      if (b.dataset.wpOrgan) state.selectedOrganId = b.dataset.wpOrgan;
+      navigate(b.dataset.wpGo, { tab: b.dataset.wpTab, sub: b.dataset.wpSub, unitId: b.dataset.wpUnit, room: b.dataset.wpRoom });
     }));
     document.getElementById('wpClose').addEventListener('click', () => pop.classList.add('hidden'));
     document.getElementById('wpListen').addEventListener('click', () => speak(word, 1));
