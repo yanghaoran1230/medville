@@ -1326,6 +1326,49 @@
     render();
   }
 
+  function openAvatarCustomizer() {
+    const body = document.getElementById('vhRightBody');
+    if (!body) return;
+    if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
+    const av = state.avatarStyle || { coat: 0xffffff, scrubs: 0x3d9da5, hair: 0x252120 };
+    const apply = () => {
+      state.avatarStyle = Object.assign({}, av);
+      saveState();
+      if (window.MedVille3D && window.MedVille3D.updateAvatar) window.MedVille3D.updateAvatar(av);
+    };
+    const render = () => {
+      body.innerHTML = `
+        <div class="vc-layer">
+          <label>👔 3D 医护工装定制</label>
+          <div class="sm muted" style="margin:6px 0 4px">刷手服配色 (Scrubs / 科室色)</div>
+          <div class="chip-wrap">
+            ${[[0x3d9da5,'医疗青'],[0x2e6a8e,'内科蓝'],[0x2e7a5e,'外科绿'],[0xb84a3e,'急诊红'],[0xd98643,'儿科暖橙']].map(([c,n])=>`<button class="chip ${av.scrubs===c?'active':''}" data-av-s="${c}">${n}</button>`).join('')}
+          </div>
+          <div class="sm muted" style="margin:10px 0 4px">外搭 (White Coat / 外套)</div>
+          <div class="chip-wrap">
+            ${[[0xffffff,'经典白大褂'],[0xf4efe6,'暖象牙白'],[0x17394b,'深蓝值班服']].map(([c,n])=>`<button class="chip ${av.coat===c?'active':''}" data-av-c="${c}">${n}</button>`).join('')}
+          </div>
+          <div class="sm muted" style="margin:10px 0 4px">发色 (Hair)</div>
+          <div class="chip-wrap">
+            ${[[0x252120,'乌黑'],[0x4a3122,'深棕'],[0x8a6240,'浅棕'],[0x9ba3a6,'银灰']].map(([c,n])=>`<button class="chip ${av.hair===c?'active':''}" data-av-h="${c}">${n}</button>`).join('')}
+          </div>
+          <div class="vc-actions" style="margin-top:12px">
+            <button class="mv-btn-primary sm" id="avWave">👋 招手预览</button>
+            <button class="mv-btn-ghost sm" id="avBack">← 返回</button>
+          </div>
+        </div>`;
+      body.querySelectorAll('[data-av-s]').forEach((b) => b.addEventListener('click', () => { av.scrubs = parseInt(b.dataset.avS, 10); apply(); render(); }));
+      body.querySelectorAll('[data-av-c]').forEach((b) => b.addEventListener('click', () => { av.coat = parseInt(b.dataset.avC, 10); apply(); render(); }));
+      body.querySelectorAll('[data-av-h]').forEach((b) => b.addEventListener('click', () => { av.hair = parseInt(b.dataset.avH, 10); apply(); render(); }));
+      document.getElementById('avWave')?.addEventListener('click', () => toast('已实时更新你的 3D 医护角色外观！'));
+      document.getElementById('avBack')?.addEventListener('click', () => {
+        if (currentRightItem) renderObjectOrNpcCard(currentRightItem);
+        else renderWorldRightEmpty();
+      });
+    };
+    render();
+  }
+
   function renderMissionCard() {
     const body = document.getElementById('vhRightBody');
     if (!body) return;
@@ -3099,6 +3142,7 @@
       saveState();
       toast(state.autoSpeakOnClick ? '已开启：点击 3D 物品自动朗读' : '已开启静音浏览（点击物品不自动发声）');
     });
+    document.getElementById('vhBtnAvatar')?.addEventListener('click', openAvatarCustomizer);
     document.getElementById('vhBtnPlayQuest').addEventListener('click', () => {
       const step = currentStoryStep();
       const rooms = (typeof MEDVILLE_DATA !== 'undefined' && MEDVILLE_DATA.rooms) ? MEDVILLE_DATA.rooms : {};
