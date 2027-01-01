@@ -550,6 +550,222 @@ window.MEDVILLE_WORLD = {
           ]
         }
       ]
+    },
+    'wd-nurse': {
+      npcId: 'wd-nurse',
+      title: 'Sarah Miller · Cardiology Ward Rounds',
+      titleZh: 'Sarah Miller · 心内科病房查房与交班',
+      subtitle: 'Complete 4 inpatient nursing stages covering orthopnea, fluid balance, and SBAR.',
+      nextRoom: 'or',
+      nextLabel: '→ Operating Theatre',
+      stages: [
+        {
+          id: 'wd_enc_1', step: 1,
+          label: 'Assess Orthopnea & Pillows', labelZh: '评估端坐呼吸与枕头数量',
+          patientLine: 'Good morning, doctor. Bed three needed three extra pillows last night to breathe comfortably.',
+          prompt: 'Choose the clearest bedside question for the patient:',
+          options: [
+            { text: 'How many pillows did you need to sleep comfortably last night, and did you wake up suddenly feeling short of breath?', ok: true, fb: 'Plain-language phrasing accurately quantifies orthopnea and PND.' },
+            { text: 'Did you experience paroxysmal nocturnal dyspnea secondary to congestion?', ok: false, fb: 'Too much jargon for a tired inpatient.' },
+            { text: 'Just sleep flat without any pillows tonight.', ok: false, fb: 'Worsens breathing distress in fluid-overloaded patients.' }
+          ]
+        },
+        {
+          id: 'wd_enc_2', step: 2,
+          label: 'Check Edema & Daily Weight', labelZh: '检查下肢水肿与每日体重',
+          patientLine: 'I weighed him this morning—he is up two kilograms since admission, and both ankles show swelling.',
+          prompt: 'What is the best clinical interpretation and action?',
+          options: [
+            { text: 'A rapid two-kilogram gain with ankle swelling suggests fluid retention; let us review his intake and output and diuretic dose on rounds.', ok: true, fb: 'Connects daily weight trends directly to fluid balance and therapy review.' },
+            { text: 'Weight never matters in cardiology wards.', ok: false, fb: 'Daily weight is one of the most reliable bedside indicators of fluid status.' },
+            { text: 'Give him extra salty soup to fix it.', ok: false, fb: 'High sodium intake worsens fluid overload.' }
+          ]
+        },
+        {
+          id: 'wd_enc_3', step: 3,
+          label: 'Fall Precautions & Bedside Safety', labelZh: '防跌倒措施与床旁安全',
+          patientLine: 'He wants to walk to the restroom by himself right after his water pill.',
+          prompt: 'Select the safest plain-language nursing instruction:',
+          options: [
+            { text: 'Please press the call bell before getting out of bed so we can walk with you safely—this medicine can make you feel dizzy.', ok: true, fb: 'Explains why assistance matters while promoting fall precautions warmly.' },
+            { text: 'Run down the hallway quickly so you do not miss it.', ok: false, fb: 'High risk for inpatient falls and orthostatic syncope.' },
+            { text: 'Stay quiet and avoid calling the nurse.', ok: false, fb: 'Discourages appropriate safety requests.' }
+          ]
+        },
+        {
+          id: 'wd_enc_4', step: 4,
+          label: 'Concise Morning Handover', labelZh: '晨间 SBAR 交班总结',
+          patientLine: 'Ready to hand over Bed three to the oncoming team?',
+          prompt: 'Pick the clearest handover statement:',
+          options: [
+            { text: 'Bed three has worsening orthopnea, two-kilogram weight gain, and bilateral ankle edema. Please monitor strict intake/output and confirm morning electrolyte results.', ok: true, fb: 'Concise, actionable, and safety-focused inpatient handover.' },
+            { text: 'He seemed okay earlier; nothing important changed.', ok: false, fb: 'Misses significant fluid-overload deterioration.' },
+            { text: 'Check his chart whenever you feel like it.', ok: false, fb: 'Lacks structure and clear next actions.' }
+          ]
+        }
+      ]
+    },
+    'or-drpark': {
+      npcId: 'or-drpark',
+      title: 'Dr. Min Park · WHO Surgical Time-Out',
+      titleZh: 'Dr. Min Park · 手术室术前安全核查',
+      subtitle: 'Complete 4 critical perioperative safety checks before incision.',
+      nextRoom: 'obgyn',
+      nextLabel: '→ OB/GYN Suite',
+      stages: [
+        {
+          id: 'or_enc_1', step: 1,
+          label: 'Confirm Identity & Procedure', labelZh: '核对患者身份与手术名称',
+          patientLine: 'Team, please pause for our surgical time-out before induction. Confirm patient identity and planned procedure first.',
+          prompt: 'Choose the safest verbal confirmation:',
+          options: [
+            { text: 'Patient matches two identifiers on the wristband and consent form; planned procedure and correct marked site are confirmed.', ok: true, fb: 'Follows WHO Surgical Safety Checklist preventing wrong-site surgery.' },
+            { text: 'He looks like the person we saw yesterday, let us start.', ok: false, fb: 'Never rely on memory or appearance alone.' },
+            { text: 'Skip reading the consent form to stay on schedule.', ok: false, fb: 'Unacceptable breach of perioperative patient safety.' }
+          ]
+        },
+        {
+          id: 'or_enc_2', step: 2,
+          label: 'Airway & Allergy Review', labelZh: '气道与过敏风险核查',
+          patientLine: 'Next—are there any known drug allergies or anticipated difficult airway concerns?',
+          prompt: 'Pick the clearest anesthesia safety report:',
+          options: [
+            { text: 'Penicillin allergy causing hives is flagged on the red wristband; airway exam shows good mouth opening and backup equipment is ready.', ok: true, fb: 'Alerts the whole OR team proactively about allergy and airway readiness.' },
+            { text: 'Allergies do not matter under general anesthesia.', ok: false, fb: 'Perioperative anaphylaxis is a life-threatening emergency.' },
+            { text: 'We will check if the patient has allergies after incision.', ok: false, fb: 'Far too late—allergies must be confirmed before prophylactic antibiotics.' }
+          ]
+        },
+        {
+          id: 'or_enc_3', step: 3,
+          label: 'Antibiotic Prophylaxis Timing', labelZh: '预防性抗生素时机核查',
+          patientLine: 'Has prophylactic antibiotic been administered within the last sixty minutes?',
+          prompt: 'Choose the best closed-loop confirmation:',
+          options: [
+            { text: 'Yes—an allergy-safe alternative antibiotic infusion finished twenty minutes ago and is documented on the chart.', ok: true, fb: 'Confirms both allergy safety and optimal surgical-site infection prevention timing.' },
+            { text: 'We plan to give it sometime next week.', ok: false, fb: 'Completely misses the perioperative prophylaxis window.' },
+            { text: 'Just give penicillin anyway.', ok: false, fb: 'Ignores a documented allergic reaction.' }
+          ]
+        },
+        {
+          id: 'or_enc_4', step: 4,
+          label: 'Imaging & Team Readiness', labelZh: '影像展示与团队确认',
+          patientLine: 'Essential imaging is displayed. Are nursing, surgery, and anesthesia all ready to proceed?',
+          prompt: 'Select the clearest team go-ahead:',
+          options: [
+            { text: 'Confirmed—nursing count initialized, sterile field intact, imaging displayed, and all roles aligned. Safe to proceed.', ok: true, fb: 'Complete closed-loop sign-off ensuring shared situational awareness.' },
+            { text: 'Nobody needs to speak up during surgery.', ok: false, fb: 'Undermines psychological safety and team error catching.' },
+            { text: 'Start cutting while we look for the scans.', ok: false, fb: 'Essential imaging must be visible beforehand.' }
+          ]
+        }
+      ]
+    },
+    'ob-elena': {
+      npcId: 'ob-elena',
+      title: 'Elena Brooks · Prenatal & Labor Assessment',
+      titleZh: 'Elena Brooks · 产科宫缩与胎心评估',
+      subtitle: 'Practice 4 gentle, reassuring British English stages during labor triage.',
+      nextRoom: 'academic',
+      nextLabel: '→ Academic Hall',
+      stages: [
+        {
+          id: 'ob_enc_1', step: 1,
+          label: 'Contraction Timing', labelZh: '询问宫缩间隔与持续时间',
+          patientLine: 'Hello! Our expectant mother says her tummy keeps tightening. What should we ask first?',
+          prompt: 'Choose the clearest plain-language question:',
+          options: [
+            { text: 'How often are the contractions coming, how long does each one last, and when did they start?', ok: true, fb: 'Establishes frequency, duration, and onset clearly without jargon.' },
+            { text: 'Tell me the exact amplitude of your intrauterine pressure waveform.', ok: false, fb: 'Unnecessarily technical jargon.' },
+            { text: 'Ignore the timing and go back home.', ok: false, fb: 'Unsafe without proper labor assessment.' }
+          ]
+        },
+        {
+          id: 'ob_enc_2', step: 2,
+          label: 'Rupture of Membranes', labelZh: '核实是否破水与羊水性状',
+          patientLine: 'Good. Next we must check whether her membranes have ruptured.',
+          prompt: 'Pick the clearest way to ask a mother in plain English:',
+          options: [
+            { text: 'Have you noticed your waters breaking or any leaking fluid—and if so, what time did it happen and what colour was it?', ok: true, fb: 'Asks clearly about rupture of membranes, exact time, and fluid color.' },
+            { text: 'Has spontaneous amniorrhexis occurred?', ok: false, fb: 'Very few patients know this technical term.' },
+            { text: 'Never ask about fluid during labor.', ok: false, fb: 'Rupture of membranes changes infection and cord-prolapse assessment.' }
+          ]
+        },
+        {
+          id: 'ob_enc_3', step: 3,
+          label: 'Fetal Movement & Monitoring', labelZh: '胎动与胎心监护解释',
+          patientLine: 'She asks why we are placing these soft belts across her bump.',
+          prompt: 'Explain continuous fetal heart monitoring gently:',
+          options: [
+            { text: 'These belts safely listen to your baby’s heartbeat and track your contractions so we know you and your baby are both doing well.', ok: true, fb: 'Warm, reassuring, and easy to visualize.' },
+            { text: 'It is mandatory cardiotocography telemetry.', ok: false, fb: 'Accurate jargon, but misses emotional reassurance.' },
+            { text: 'Do not worry about what the monitor does.', ok: false, fb: 'Fails to keep the patient informed and involved.' }
+          ]
+        },
+        {
+          id: 'ob_enc_4', step: 4,
+          label: 'Urgent Obstetric Red Flags', labelZh: '产科红旗警示交代',
+          patientLine: 'Before finishing triage, remind her which symptoms need urgent help straight away.',
+          prompt: 'Choose the clearest red-flag guidance:',
+          options: [
+            { text: 'Please alert us immediately if you notice heavy bleeding, sudden severe headache, blurred vision, or fewer baby movements.', ok: true, fb: 'Highlights essential obstetric safety-netting clearly.' },
+            { text: 'Wait until morning even if you feel heavy bleeding.', ok: false, fb: 'Heavy vaginal bleeding in pregnancy requires immediate assessment.' },
+            { text: 'Stop monitoring fetal movements altogether.', ok: false, fb: 'Reduced fetal movement is a key warning sign.' }
+          ]
+        }
+      ]
+    },
+    'ac-reviewer': {
+      npcId: 'ac-reviewer',
+      title: 'Prof. Adams · Academic Q&A Defense',
+      titleZh: 'Prof. Adams · 国际会议答辩与审稿回应',
+      subtitle: 'Practice 4 formal British academic English stages defending study design.',
+      nextRoom: 'town',
+      nextLabel: '← Back to Campus Plaza',
+      stages: [
+        {
+          id: 'ac_enc_1', step: 1,
+          label: 'Address Modest Sample Size', labelZh: '礼貌回应样本量局限性',
+          patientLine: 'Thank you for your presentation. Your sample size appears rather modest. How do you defend your findings?',
+          prompt: 'Choose the most balanced, scholarly response:',
+          options: [
+            { text: 'Thank you for that thoughtful point. We acknowledge the modest sample size as a limitation, and larger multicenter trials are warranted to confirm generalizability.', ok: true, fb: 'Exemplary academic tone: polite, transparent, and avoids overclaiming.' },
+            { text: 'You are completely wrong—small studies always prove everything.', ok: false, fb: 'Defensive and scientifically inaccurate.' },
+            { text: 'I did not check how many patients we enrolled.', ok: false, fb: 'Shows poor preparation during Q&A.' }
+          ]
+        },
+        {
+          id: 'ac_enc_2', step: 2,
+          label: 'Explain Residual Confounding', labelZh: '说明混杂因素校正',
+          patientLine: 'Could unmeasured confounding variables explain the observed association in your cohort?',
+          prompt: 'Select the strongest methodological reply:',
+          options: [
+            { text: 'We adjusted for key baseline covariates using multivariable regression, though residual confounding cannot be entirely excluded in an observational design.', ok: true, fb: 'Demonstrates rigorous understanding of observational study limitations.' },
+            { text: 'Observational studies never have confounding.', ok: false, fb: 'Factually incorrect—confounding is a central limitation of observational research.' },
+            { text: 'Let us ignore covariates to make the p-value look smaller.', ok: false, fb: 'Poor statistical practice introducing bias.' }
+          ]
+        },
+        {
+          id: 'ac_enc_3', step: 3,
+          label: 'Clinical vs. Statistical Significance', labelZh: '区分统计学意义与临床意义',
+          patientLine: 'Your p-value is 0.02, yet the absolute difference is small. Is this clinically meaningful?',
+          prompt: 'Pick the clearest evidence-based interpretation:',
+          options: [
+            { text: 'Indeed—a statistically significant p-value alone does not confirm clinical impact. We therefore report the 95% confidence interval and number needed to treat alongside it.', ok: true, fb: 'Sophisticated EBM response focusing on effect size, precision, and patient benefit.' },
+            { text: 'If p is below 0.05, nothing else matters at all.', ok: false, fb: 'Over-relies on arbitrary p-value thresholds.' },
+            { text: 'Hide the absolute risk reduction from the paper.', ok: false, fb: 'Violates transparent reporting standards.' }
+          ]
+        },
+        {
+          id: 'ac_enc_4', step: 4,
+          label: 'Close Q&A & Next Steps', labelZh: '专业致谢并展望未来研究',
+          patientLine: 'Fair answer. What will your research group prioritize next?',
+          prompt: 'Choose the strongest closing statement:',
+          options: [
+            { text: 'Thank you for your constructive feedback. Next, we plan a preregistered randomized trial with patient-centered endpoints to test these findings prospectively.', ok: true, fb: 'Confident, humble, and scientifically rigorous conference close.' },
+            { text: 'Nothing else—we are done looking at data forever.', ok: false, fb: 'Dismissive close missing the chance to build scholarly credibility.' },
+            { text: 'Skip peer review next time because it takes too long.', ok: false, fb: 'Undermines scientific integrity.' }
+          ]
+        }
+      ]
     }
   },
 
