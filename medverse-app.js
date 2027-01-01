@@ -819,12 +819,7 @@
     const reg = (lex && lex.register) ? lex.register : (vocab ? 'clinical' : '');
     const saved = state.savedVocab.includes(word);
     if (isMatched && !state.learnedVocab.includes(word)) state.learnedVocab.push(word);
-    // Sync persistent bottom-right / mobile bottom-sheet Chinese quick-gloss dock (auto online lookup if missing locally!)
-    if (isMatched) {
-      showZhGloss(word, zh);
-    } else {
-      lookupAnyWordOnline(rawTok);
-    }
+    // Keep floating dictionary modal CLOSED on casual word clicks (only open on explicit 🔍 查词 or 译 整句释义!)
     const graph = (window.MEDVILLE_LINKER && window.MEDVILLE_LINKER.getLinksForVocab) ? window.MEDVILLE_LINKER.getLinksForVocab(word) : null;
     const srsRec = state.srsData[word];
     const masteryBadge = !saved ? '' : (!srsRec || srsRec.reps === 0 ? 'NEW' : (srsRec.reps >= 2 && srsRec.intervalDays >= 6 ? 'MASTERED' : 'REVIEWING'));
@@ -845,7 +840,7 @@
         <div>
           <div class="mv-kicker">${esc(pos)}${reg ? ' · ' + esc(reg) : ''}${masteryBadge ? ' · ' + masteryBadge : ''}</div>
           <h3 style="color:var(--navy);font-size:18px">${esc(word)}</h3>
-          ${lemma && lemma !== key && isMatched ? `<div class="sm muted">Base form: ${esc(lemma)}</div>` : ''}
+          ${lemma && lemma !== key && isMatched ? `<div class="sm muted">${state.uiLang === 'zh' ? '词形原形：' : 'Base form: '}${esc(lemma)}</div>` : ''}
           ${vocab && vocab.ipa ? `<div class="sm muted">${esc(vocab.ipa)}</div>` : ''}
           ${(() => {
             const stressMap = {
@@ -896,12 +891,13 @@
         const pair = pairs[key] || pairs[lemma];
         return pair ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--ice);font-size:12px"><div>🗣️ 患者常说：<strong>${esc(pair[0])}</strong></div><div>🩺 病历写法：<strong>${esc(pair[1])}</strong></div></div>` : '';
       })()}
-      ${vocab && vocab.root ? `<p class="sm" style="margin-top:4px"><em>Formation:</em> ${esc(vocab.root)}</p>` : ''}
+      ${vocab && vocab.root ? `<p class="sm" style="margin-top:4px"><em>${state.uiLang === 'zh' ? '构词：' : 'Formation: '}</em>${esc(vocab.root)}</p>` : ''}
       ${rel && rel.length ? `<div class="chip-wrap" style="margin-top:8px">${rel.slice(0, 4).map((r) => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
-      ${linkChips.length ? `<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px"><div class="mv-kicker" style="margin-bottom:4px">LINKED MODULES</div><div class="chip-wrap">${linkChips.join('')}</div></div>` : ''}
+      ${linkChips.length ? `<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px"><div class="mv-kicker" style="margin-bottom:4px">${state.uiLang === 'zh' ? '关联模块' : 'LINKED MODULES'}</div><div class="chip-wrap">${linkChips.join('')}</div></div>` : ''}
       <div class="vc-actions" style="margin-top:10px">
         <button class="mv-btn-primary sm" id="wpListen">🔊 ${t('listen')}</button>
         <button class="mv-btn-secondary sm" id="wpSlow">🐢 ${t('slow')}</button>
+        <button class="mv-btn-ghost sm" id="wpOpenDict">🔍 ${state.uiLang === 'zh' ? '在线查' : 'Search'}</button>
         <button class="mv-btn-ghost sm" id="wpSave">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
       </div>
     `;
@@ -912,6 +908,12 @@
       navigate(b.dataset.wpGo, { tab: b.dataset.wpTab, sub: b.dataset.wpSub, unitId: b.dataset.wpUnit, room: b.dataset.wpRoom });
     }));
     document.getElementById('wpClose').addEventListener('click', () => pop.classList.add('hidden'));
+    document.getElementById('wpOpenDict')?.addEventListener('click', () => {
+      pop.classList.add('hidden');
+      const inp = document.getElementById('zgSearchInput');
+      if (inp) inp.value = word;
+      lookupAnyWordOnline(word);
+    });
     document.getElementById('wpListen').addEventListener('click', () => speak(word, 1));
     document.getElementById('wpSlow').addEventListener('click', () => speak(word, 0.75));
     document.getElementById('wpSave').addEventListener('click', () => { toggleSaveVocab(word); openWordPopup(rawTok); });
@@ -1717,11 +1719,7 @@
     if (state.autoSpeakOnClick !== false && worldMode === 'explore' && item && item.en) {
       speak(item.en, 1.0);
     }
-    if (item && (item.en || item.label)) {
-      const sentEn = (item.dialogue && item.dialogue.line) || item.example || '';
-      const sentZh = (item.dialogue && item.dialogue.zh) || item.exampleZh || '';
-      showZhGloss(item.en || item.label, item.zh || item.label || '', sentEn, sentZh);
-    }
+    // Keep the centered Dictionary Modal quiet on 3D object clicks (Right Learning Card already displays full details!)
     currentSubHidden = false;
     currentZhShown = (state.langMode === 'bilingual');
 
