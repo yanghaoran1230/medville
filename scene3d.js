@@ -1883,9 +1883,15 @@
 
   function tryLoadGlb(filename, targetGroup, opts = {}) {
     if (!gltfLoader || !filename || !targetGroup) return;
+    const reg = global.MEDVILLE_MODEL_REGISTRY;
+    const meta = reg && reg.getByFile ? reg.getByFile(filename) : null;
+    const mergedOpts = Object.assign(
+      meta ? { scale: meta.scale, positionOffset: meta.positionOffset, rotationOffset: meta.rotationOffset } : {},
+      opts
+    );
     if (glbCache.has(filename)) {
       const cached = glbCache.get(filename);
-      if (cached) applyGlbToTarget(cached, targetGroup, opts);
+      if (cached) applyGlbToTarget(cached, targetGroup, mergedOpts);
       return;
     }
     glbStatus[filename] = 'loading';
@@ -1894,19 +1900,53 @@
       (gltf) => {
         glbCache.set(filename, gltf.scene);
         glbStatus[filename] = 'loaded';
-        applyGlbToTarget(gltf.scene, targetGroup, opts);
+        applyGlbToTarget(gltf.scene, targetGroup, mergedOpts);
       },
       undefined,
-      () => {
+      (err) => {
         glbCache.set(filename, null);
         glbStatus[filename] = 'fallback_procedural';
+        if (err && typeof console !== 'undefined' && console.warn) {
+          console.warn(`[MedVille3D] Fallback to procedural model for "${filename}"`);
+        }
       }
     );
   }
 
+  function loadModelById(modelId, targetGroup, opts = {}) {
+    const reg = global.MEDVILLE_MODEL_REGISTRY;
+    const meta = reg && reg.getById ? reg.getById(modelId) : null;
+    if (!meta) return false;
+    tryLoadGlb(meta.file, targetGroup, opts);
+    return true;
+  }
+
+  function loadModelForObject(objectId, targetGroup, opts = {}) {
+    const reg = global.MEDVILLE_MODEL_REGISTRY;
+    const meta = reg && reg.getByObjectId ? reg.getByObjectId(objectId) : null;
+    if (!meta) return false;
+    tryLoadGlb(meta.file, targetGroup, opts);
+    return true;
+  }
+
+  function getAssetReport() {
+    const reg = global.MEDVILLE_MODEL_REGISTRY;
+    const totalRegistered = reg && reg.count ? reg.count() : 0;
+    const statuses = Object.values(glbStatus);
+    return {
+      totalRegistered,
+      loaded: statuses.filter((s) => s === 'loaded').length,
+      loading: statuses.filter((s) => s === 'loading').length,
+      fallback: statuses.filter((s) => s === 'fallback_procedural').length,
+      files: Object.assign({}, glbStatus)
+    };
+  }
+
   global.MedVille3D = {
     init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray,
-    setTimeOfDay, tryLoadGlb, getModelStatus: () => Object.assign({}, glbStatus),
+    setTimeOfDay, tryLoadGlb, loadModelById, loadModelForObject,
+    getModelStatus: () => Object.assign({}, glbStatus),
+    getAssetReport,
     setLangMode, focusItem, resize: onResize, getCurrentMode: () => currentMode
   };
 })(window);

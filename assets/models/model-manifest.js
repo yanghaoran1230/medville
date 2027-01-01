@@ -209,3 +209,26 @@ window.MEDVILLE_MODEL_MANIFEST = [
   { id: 'mdl-airway-cart', file: 'airway_cart.glb', targetScene: 'anesthesia', targetObjectId: 'an-airway', category: 'medical-equipment', scale: 1.0, positionOffset: { x: 0, y: 0, z: 0 }, rotationOffset: { x: 0, y: 0, z: 0 }, fallbackObjectId: 'procedural-an-airway', loadingPriority: 'high', actualSizeKb: 112, status: 'blender_exported' },
   { id: 'mdl-academic-podium', file: 'academic_podium.glb', targetScene: 'academic', targetObjectId: 'ac-mic', category: 'interior-prop', scale: 1.0, positionOffset: { x: 0, y: 0, z: 0 }, rotationOffset: { x: 0, y: 0, z: 0 }, fallbackObjectId: 'procedural-ac-mic', loadingPriority: 'low', actualSizeKb: 46, status: 'blender_exported' }
 ];
+
+// World 5.0 Task 2: Unified runtime manifest lookup API (single source of truth)
+(function (global) {
+  const list = global.MEDVILLE_MODEL_MANIFEST || [];
+  const byId = {};
+  const byFile = {};
+  const byObjectId = {};
+  list.forEach((m) => {
+    if (!m || !m.id) return;
+    byId[m.id] = m;
+    if (m.file) byFile[m.file] = m;
+    if (m.targetObjectId) byObjectId[m.targetObjectId] = m;
+  });
+
+  global.MEDVILLE_MODEL_REGISTRY = {
+    listAll: () => list.slice(),
+    getById: (id) => byId[id] || null,
+    getByFile: (file) => byFile[file] || null,
+    getByObjectId: (objId) => byObjectId[objId] || null,
+    getForScene: (sceneId) => list.filter((m) => m.targetScene === sceneId || (Array.isArray(m.sharedScenes) && m.sharedScenes.includes(sceneId))),
+    count: () => list.length
+  };
+})(window);
