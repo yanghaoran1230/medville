@@ -323,14 +323,22 @@
     return counts;
   }
 
+  function localDateKey(d) {
+    const dt = d instanceof Date ? d : new Date(d);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
   function getRecentActivityDays(days = 7) {
     const out = [];
     const now = new Date();
     const events = Array.isArray(state.learningEvents) ? state.learningEvents : [];
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
-      const count = events.filter((e) => new Date(e.timestamp).toISOString().slice(0, 10) === key).length;
+      const key = localDateKey(d);
+      const count = events.filter((e) => localDateKey(e.timestamp) === key).length;
       out.push({ key, label: key.slice(5), count });
     }
     return out;
@@ -339,12 +347,12 @@
   function getStreakDays() {
     const events = Array.isArray(state.learningEvents) ? state.learningEvents : [];
     if (!events.length) return 0;
-    const daySet = new Set(events.map((e) => new Date(e.timestamp).toISOString().slice(0, 10)));
+    const daySet = new Set(events.map((e) => localDateKey(e.timestamp)));
     let streak = 0;
     const now = new Date();
     for (let i = 0; i < 365; i++) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-      if (daySet.has(d.toISOString().slice(0, 10))) streak++;
+      if (daySet.has(localDateKey(d))) streak++;
       else if (i === 0) continue;
       else break;
     }
