@@ -955,6 +955,18 @@
 
     playerGroup = makeCharacter({ isPlayer: true, ...avatarStyle, hasSteth: true });
     playerPos.set(0, 0, 3.2); playerGroup.position.copy(playerPos);
+    // Grounded contact blob shadow (zero GPU shadow cost)
+    const bsCanvas = document.createElement('canvas'); bsCanvas.width = 64; bsCanvas.height = 64;
+    const bctx = bsCanvas.getContext('2d');
+    const bg = bctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+    bg.addColorStop(0, 'rgba(18,32,40,0.34)'); bg.addColorStop(1, 'rgba(18,32,40,0)');
+    bctx.fillStyle = bg; bctx.fillRect(0, 0, 64, 64);
+    const pShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.18, 1.18),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bsCanvas), transparent: true, depthWrite: false })
+    );
+    pShadow.rotation.x = -Math.PI / 2; pShadow.position.y = 0.025;
+    playerGroup.add(pShadow);
     activeGroup.add(playerGroup);
 
     moveRing = makeMoveRing(); activeGroup.add(moveRing);
@@ -988,7 +1000,10 @@
       roomId === 'academic' ? makeTileTexture('#e9edf2', 'rgba(30,91,91,0.12)', 5) :
       makeTileTexture('#f2ece1', 'rgba(150,136,112,0.18)', 5);
 
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.28, D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.84 }));
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(W, 0.28, D),
+      new THREE.MeshStandardMaterial({ map: floorTex, roughness: roomId === 'ward' || roomId === 'cafe' || roomId === 'apartment' ? 0.62 : 0.48, metalness: 0.04 })
+    );
     floor.position.y = -0.14; floor.receiveShadow = true;
     activeGroup.add(floor);
     groundMesh = floor;
@@ -1016,6 +1031,20 @@
     // 阳光格子窗 + 窗帘 + 斜射阳光光束
     const winMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.85, 2.6), new THREE.MeshBasicMaterial({ map: makeWindowTexture() }));
     winMesh.position.set(-W / 2 + 0.04, 2.25, 0.9); activeGroup.add(winMesh);
+    // Soft exterior courtyard foliage backdrop outside window (eliminates white fog void)
+    const extCanvas = document.createElement('canvas'); extCanvas.width = 128; extCanvas.height = 96;
+    const ectx = extCanvas.getContext('2d');
+    const eg = ectx.createLinearGradient(0, 0, 0, 96);
+    eg.addColorStop(0, '#9fcbe0'); eg.addColorStop(0.62, '#d8ebf2'); eg.addColorStop(1, '#8db47b');
+    ectx.fillStyle = eg; ectx.fillRect(0, 0, 128, 96);
+    ectx.fillStyle = '#6c9662'; ectx.beginPath(); ectx.arc(32, 68, 22, 0, Math.PI * 2); ectx.arc(96, 62, 26, 0, Math.PI * 2); ectx.fill();
+    const extBackdrop = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 2.9),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(extCanvas), side: THREE.DoubleSide })
+    );
+    extBackdrop.rotation.y = Math.PI / 2;
+    extBackdrop.position.set(-W / 2 - 1.15, 2.25, 0.9);
+    activeGroup.add(extBackdrop);
     addBox(activeGroup, 0.18, 2.3, 0.38, -W / 2 + 0.24, 2.1, -0.55, 0xfaf7f0, false);
     addBox(activeGroup, 0.18, 2.3, 0.38, -W / 2 + 0.24, 2.1, 2.35, 0xfaf7f0, false);
     const sunBeam = new THREE.Mesh(
@@ -1661,6 +1690,18 @@
 
     playerGroup = makeCharacter({ isPlayer: true, ...avatarStyle, hasSteth: true });
     playerPos.set(0, 0, 3.2); playerGroup.position.copy(playerPos);
+    // Grounded contact blob shadow (zero GPU shadow cost)
+    const bsCanvas = document.createElement('canvas'); bsCanvas.width = 64; bsCanvas.height = 64;
+    const bctx = bsCanvas.getContext('2d');
+    const bg = bctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+    bg.addColorStop(0, 'rgba(18,32,40,0.34)'); bg.addColorStop(1, 'rgba(18,32,40,0)');
+    bctx.fillStyle = bg; bctx.fillRect(0, 0, 64, 64);
+    const pShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.18, 1.18),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bsCanvas), transparent: true, depthWrite: false })
+    );
+    pShadow.rotation.x = -Math.PI / 2; pShadow.position.y = 0.025;
+    playerGroup.add(pShadow);
     activeGroup.add(playerGroup);
 
     moveRing = makeMoveRing(); activeGroup.add(moveRing);
@@ -1975,9 +2016,9 @@
     if (envTex) scene.environment = envTex;
     container.appendChild(renderer.domElement);
 
-    hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xc8b493, 0.88);
+    hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xb8a384, 0.58);
     scene.add(hemiLight);
-    sunLight = new THREE.DirectionalLight(0xfff0cc, 0.98);
+    sunLight = new THREE.DirectionalLight(0xffecc2, 1.24);
     sunLight.position.set(18, 30, 20); sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
     sunLight.shadow.camera.near = 2; sunLight.shadow.camera.far = 85;
@@ -1985,7 +2026,7 @@
     sunLight.shadow.camera.top = 30; sunLight.shadow.camera.bottom = -30;
     scene.add(sunLight);
 
-    fillLight = new THREE.DirectionalLight(0xcfe8f5, 0.34);
+    fillLight = new THREE.DirectionalLight(0xc2e2f5, 0.30);
     fillLight.position.set(-18, 12, -16); scene.add(fillLight);
 
     raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2();
@@ -2003,6 +2044,8 @@
         const hit = hitInteractable(e.clientX, e.clientY);
         dom.style.cursor = hit ? 'pointer' : 'crosshair';
         if (hoveredEntry !== hit) {
+          if (hoveredEntry && hoveredEntry.mesh) hoveredEntry.mesh.scale.setScalar(1.0);
+          if (hit && hit.mesh && hit.type === 'item') hit.mesh.scale.setScalar(1.03);
           if (hoveredEntry && hoveredEntry.labelEl) hoveredEntry.labelEl.classList.remove('hovered');
           hoveredEntry = hit;
           if (hoveredEntry && hoveredEntry.labelEl) hoveredEntry.labelEl.classList.add('hovered');
