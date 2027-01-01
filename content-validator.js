@@ -86,22 +86,134 @@ readings.forEach((rd) => {
   if (rd.ans < 0 || rd.ans >= rd.opts.length) errors.push(`[READING ${rd.id}] invalid ans index`);
 });
 
-// 4. Clinical Communication & NPC Cross-Refs
+// 4. Clinical Communication, Role Play & NPC Cross-Refs
 const seenCommIds = new Set();
 comms.forEach((c) => {
   if (seenCommIds.has(c.id)) errors.push(`[COMM ${c.id}] duplicate ID`);
   seenCommIds.add(c.id);
   if (!allRoomItemIds.has(c.npcId)) errors.push(`[COMM ${c.id}] missing npcId "${c.npcId}"`);
   (c.keyVocabIds || []).forEach((vid) => { if (!db.byId[vid]) errors.push(`[COMM ${c.id}] missing vocab ref "${vid}"`); });
-  if (c.practice.ans < 0 || c.practice.ans >= c.practice.opts.length) errors.push(`[COMM ${c.id}] invalid ans index`);
+  if (!c.practice || c.practice.ans < 0 || c.practice.ans >= c.practice.opts.length) errors.push(`[COMM ${c.id}] invalid ans index`);
+  if (!c.roleplay) {
+    errors.push(`[COMM ${c.id}] missing roleplay definition`);
+  } else {
+    if (!c.roleplay.npcPrompt || !c.roleplay.task || !c.roleplay.modelReply || !c.roleplay.npcFollowup) {
+      errors.push(`[COMM ${c.id}] incomplete roleplay text fields`);
+    }
+    if (!Array.isArray(c.roleplay.keywords) || c.roleplay.keywords.length === 0) {
+      errors.push(`[COMM ${c.id}] empty roleplay keywords`);
+    }
+  }
 });
 
 Object.keys(world.npcProfiles).forEach((id) => {
   if (!allRoomItemIds.has(id)) errors.push(`[NPC_PROFILE ${id}] missing in data.js rooms`);
 });
 
-console.log('=== MedVille Multi-Domain Content Validator ===');
-console.log(`Vocab: ${db.entries.length} | Roots: ${rootsData.roots.length} (${rootsData.exercises.length} ex) | Readings: ${readings.length} graded + ${global.MEDVERSE_DATA.readings.length} classic | Comms: ${comms.length} | NPCs: ${Object.keys(world.npcProfiles).length}`);
+// 5. Academy Courses (12 Units)
+const courses = Array.isArray(global.MEDVERSE_DATA.courses) ? global.MEDVERSE_DATA.courses : [];
+const validRooms = new Set(['town', ...Object.keys(legacy.rooms)]);
+const seenCourseIds = new Set();
+courses.forEach((u, i) => {
+  if (!u.id || seenCourseIds.has(u.id)) errors.push(`[COURSE #${i} ${u.id || 'NO_ID'}] missing or duplicate ID`);
+  seenCourseIds.add(u.id);
+  if (!u.title) errors.push(`[COURSE ${u.id}] missing title`);
+  if (u.scene && !validRooms.has(u.scene)) warnings.push(`[COURSE ${u.id}] unmapped scene "${u.scene}"`);
+});
+
+// 6. Clinical Cases / Simulations
+const simCases = Array.isArray(global.MEDVERSE_DATA.simulations) ? global.MEDVERSE_DATA.simulations : [];
+const seenCaseIds = new Set();
+simCases.forEach((sc, i) => {
+  if (!sc.id || seenCaseIds.has(sc.id)) errors.push(`[SIM #${i} ${sc.id || 'NO_ID'}] missing or duplicate ID`);
+  seenCaseIds.add(sc.id);
+  if (!Array.isArray(sc.stages) || sc.stages.length === 0) errors.push(`[SIM ${sc.id}] missing stages`);
+});
+
+// 7. All 9 Clinical Encounters (ER + 8 Department NPC Encounters)
+const allEncounters = [];
+if (world.erEncounter) allEncounters.push(world.erEncounter);
+if (world.npcEncounters) Object.values(world.npcEncounters).forEach((e) => { if (e) allEncounters.push(e); });
+const seenStageIds = new Set();
+const seenEncNpcs = new Set();
+allEncounters.forEach((enc) => {
+  const tag = `[ENCOUNTER ${enc.npcId || 'NO_NPC'}]`;
+  if (!enc.npcId || !allRoomItemIds.has(enc.npcId)) errors.push(`${tag} npcId missing in data.js rooms`);
+  if (seenEncNpcs.has(enc.npcId)) errors.push(`${tag} duplicate encounter for npcId`);
+  seenEncNpcs.add(enc.npcId);
+  if (enc.nextRoom && !validRooms.has(enc.nextRoom)) errors.push(`${tag} invalid nextRoom "${enc.nextRoom}"`);
+  if (!Array.isArray(enc.stages) || enc.stages.length === 0) errors.push(`${tag} empty stages`);
+  else {
+    enc.stages.forEach((st) => {
+      if (!st.id || seenStageIds.has(st.id)) errors.push(`${tag} missing or duplicate stage ID "${st.id}"`);
+      seenStageIds.add(st.id);
+      if (!st.patientLine || !st.prompt) errors.push(`${tag} stage "${st.id}" missing patientLine or prompt`);
+      if (!Array.isArray(st.options) || st.options.length < 2) {
+        errors.push(`${tag} stage "${st.id}" must have >= 2 options`);
+      } else {
+        const okCount = st.options.filter((o) => o && o.ok === true).length;
+        if (okCount !== 1) errors.push(`${tag} stage "${st.id}" must have exactly 1 correct option (found ${okCount})`);
+        st.options.forEach((o, oi) => {
+          if (!o || !o.text || !o.fb) errors.push(`${tag} stage "${st.id}" option #${oi} missing text or fb`);
+        });
+      }
+    });
+  }
+});
+
+// 8. Audio Manifest & MP3 File Verification
+eval(fs.readFileSync(path.join(root, 'audioManifest.js'), 'utf8') + '; global.MEDVILLE_AUDIO = MEDVILLE_AUDIO;');
+const audioMap = global.MEDVILLE_AUDIO || {};
+const audioEntries = Object.entries(audioMap);
+const fileToKeys = new Map();
+let audioMissing = 0;
+let audioBytes = 0;
+audioEntries.forEach(([key, rel]) => {
+  const full = path.join(root, rel);
+  if (!fs.existsSync(full)) {
+    errors.push(`[AUDIO "${key}"] missing file "${rel}"`);
+    audioMissing++;
+    return;
+  }
+  const sz = fs.statSync(full).size;
+  if (sz === 0) {
+    errors.push(`[AUDIO "${key}"] empty 0-byte file "${rel}"`);
+    audioMissing++;
+    return;
+  }
+  audioBytes += sz;
+  if (!fileToKeys.has(rel)) fileToKeys.set(rel, []);
+  fileToKeys.get(rel).push(key);
+});
+let dupAudioFiles = 0;
+fileToKeys.forEach((keys, rel) => {
+  if (keys.length > 1) {
+    dupAudioFiles++;
+    warnings.push(`[AUDIO ${rel}] shared by ${keys.length} keys: ${keys.join(' | ')}`);
+  }
+});
+const vocabMissingAudio = db.entries.filter((e) => !audioMap[e.word.trim().toLowerCase()]).length;
+if (vocabMissingAudio > 0) warnings.push(`[AUDIO] ${vocabMissingAudio} vocab terms missing direct local MP3`);
+
+// 9. State Schema & Persistence Integrity Check
+const appSrc = fs.readFileSync(path.join(root, 'medverse-app.js'), 'utf8');
+const requiredStateTokens = [
+  'CURRENT_SCHEMA_VERSION = 3',
+  'completedRolePlays',
+  'completedCommunication',
+  'completedEncounters',
+  'xpRewardLedger',
+  'awardOnce',
+  'validateStateShape'
+];
+requiredStateTokens.forEach((tok) => {
+  if (!appSrc.includes(tok)) errors.push(`[STATE] medverse-app.js missing required token "${tok}"`);
+});
+
+console.log('=== MedVille Multi-Domain Content Validator (Phase 4.6) ===');
+console.log(`Vocab: ${db.entries.length} (missing MP3: ${vocabMissingAudio}) | Roots: ${rootsData.roots.length} (${rootsData.exercises.length} ex) | Readings: ${readings.length} graded + ${global.MEDVERSE_DATA.readings.length} classic`);
+console.log(`Comms: ${comms.length} (with Role Play) | Courses: ${courses.length} | Sim Cases: ${simCases.length} | NPCs: ${Object.keys(world.npcProfiles).length} | Encounters: ${allEncounters.length} (${seenStageIds.size} stages)`);
+console.log(`Audio: ${audioEntries.length} mappings | Missing/empty: ${audioMissing} | Shared files: ${dupAudioFiles} | Size: ${(audioBytes / 1024 / 1024).toFixed(2)} MB`);
 console.log(`Structural Errors: ${errors.length} | Warnings (pending review / future refs): ${warnings.length}`);
 console.log(`Medical Review Status (Vocab):`, reviewCounts);
 console.log('NOTE: Structural pass (Errors: 0) does NOT equal formal medical approval.');

@@ -411,8 +411,21 @@ button { cursor: pointer; border: none; background: none; }
 }
 @media (max-width: 800px) {
   .vh-layout { grid-template-columns: 1fr !important; height: auto; }
-  .vh-center { height: 58vh; min-height: 360px; }
+  .vh-center { height: 58vh; min-height: 360px; overflow-x: hidden; }
   .vh-left, .vh-right { border: none; border-top: 1px solid var(--border); }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .world-welcome { left: 10px; bottom: 54px; width: calc(100% - 20px); }
+}
+@media (max-width: 600px) {
+  .mv-nav-inner { padding: 0 8px; gap: 6px; }
+  .mv-brand-sub { display: none; }
+  .mv-brand-mark { width: 28px; height: 28px; font-size: 14px; }
+  .mv-brand-name { font-size: 14px; }
+  .mv-nav-right { gap: 4px; max-width: calc(100vw - 110px); }
+  .mv-xp-pill { display: none; }
+  .mv-nav-right .mv-btn-ghost, .mv-nav-right select { font-size: 11px; padding: 4px 6px; }
+  .vh-stage-top { flex-wrap: wrap; gap: 4px; left: 6px; right: 6px; top: 6px; }
+  .vh-stage-top > div { flex-wrap: wrap; gap: 4px !important; }
+  .vh-stage-top .vh-pill-btn { font-size: 11px; padding: 4px 8px; }
+  .vh-fallback { overflow-x: hidden; padding: 90px 12px 64px; }
 }
