@@ -20,6 +20,7 @@ window.MEDVERSE_DATA = {
     { id: 'or', code: '06', name: 'Operating Theatre', zh: '手术室', icon: '🩺', type: '3d', desc: 'WHO surgical timeout, sterile technique, and anesthesia communication.' },
     { id: 'peds', code: '13', name: 'Pediatrics Clinic', zh: '儿科诊室', icon: '🧸', type: '3d', desc: 'Parent communication, weight-based dosing, and fever red flags.' },
     { id: 'obgyn', code: '14', name: 'OB/GYN Suite', zh: '妇产科', icon: '🤰', type: '3d', desc: 'Contractions, rupture of membranes, fetal heart rate monitoring.' },
+    { id: 'anesthesia', code: '15', name: 'Anesthesia Suite', zh: '麻醉室', icon: '🫁', type: '3d', desc: 'Machine & vaporizer check, airway assessment, capnography.' },
     { id: 'cafe', code: '15', name: 'Clinician Lounge', zh: '医生咖啡厅', icon: '☕', type: '3d', desc: 'Shift swap, collegial small talk, and cross-cultural teamwork.' },
     { id: 'academic', code: '12', name: 'Academic Hall', zh: '学术会议厅', icon: '🎓', type: '3d', desc: 'IMRaD presentations, conference Q&A, and peer-review responses.' },
     { id: 'anatomy', code: '10', name: 'Anatomy Laboratory', zh: '解剖实验室', icon: '🫀', type: 'route', route: 'anatomy', desc: '3D layered human body, organs, substructures, and audio definitions.' },

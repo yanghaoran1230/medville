@@ -820,6 +820,60 @@ window.MEDVILLE_WORLD = {
           ]
         }
       ]
+    },
+    'an-drliu': {
+      npcId: 'an-drliu',
+      title: 'Dr. Liu · Pre-Induction & Airway Safety',
+      titleZh: 'Dr. Liu · 麻醉诱导与困难气道评估',
+      subtitle: 'Complete 4 critical anesthesia-suite safety checks before rolling into the OR.',
+      nextRoom: 'or',
+      nextLabel: '→ Operating Theatre',
+      stages: [
+        {
+          id: 'an_enc_1', step: 1,
+          label: 'NPO Fasting & Aspiration Check', labelZh: '禁食核查与防误吸',
+          patientLine: 'Welcome to the Anesthesia Suite! Before we pre-oxygenate our patient, what key safety history must we verify first?',
+          prompt: 'Choose the safest pre-induction screening question:',
+          options: [
+            { text: 'When was the last time you had anything to eat or drink, and do you have any history of reflux or prior anesthesia reactions?', ok: true, fb: 'Covers NPO fasting status, aspiration risk, and prior anesthesia complications cleanly.' },
+            { text: 'Do you prefer apple or orange juice right before induction?', ok: false, fb: 'Never offer drinks immediately before general anesthesia.' },
+            { text: 'Skip the fasting history to save time.', ok: false, fb: 'Fasting verification prevents life-threatening perioperative aspiration.' }
+          ]
+        },
+        {
+          id: 'an_enc_2', step: 2,
+          label: 'Anesthesia Machine & Vaporizer Check', labelZh: '麻醉机与挥发罐自检',
+          patientLine: 'Good. Now check our anesthesia machine and vaporizers on the left before we connect the circuit.',
+          prompt: 'Select the clearest machine-check confirmation:',
+          options: [
+            { text: 'Leak test passed, oxygen supply and backup cylinder verified, sevoflurane vaporizer level checked, and suction tested.', ok: true, fb: 'Crisp closed-loop machine check following anesthesia safety standards.' },
+            { text: 'It looks plugged in, so everything is probably fine.', ok: false, fb: 'Visual checks alone never replace functional leak and oxygen tests.' },
+            { text: 'Disconnect the oxygen tank to make more space.', ok: false, fb: 'Backup oxygen must always remain available and verified.' }
+          ]
+        },
+        {
+          id: 'an_enc_3', step: 3,
+          label: 'Airway Assessment & Backup Plan', labelZh: '气道分级与困难气道预案',
+          patientLine: 'I see a limited mouth opening on exam. What should we prepare before giving induction drugs?',
+          prompt: 'Pick the safest difficult-airway plan:',
+          options: [
+            { text: 'Keep the airway cart at the bedside with video laryngoscope, supraglottic airway, and bag-valve-mask ready, and call for backup help early.', ok: true, fb: 'Proactive preparation ensures immediate rescue options for a difficult airway.' },
+            { text: 'Give high-dose paralytics immediately and improvise later.', ok: false, fb: 'Dangerous—never remove spontaneous breathing without a backup airway plan.' },
+            { text: 'Move the airway cart down the hall.', ok: false, fb: 'Rescue equipment must stay immediately reachable.' }
+          ]
+        },
+        {
+          id: 'an_enc_4', step: 4,
+          label: 'Capnography Confirmation', labelZh: '呼气末 CO₂ 确认插管位置',
+          patientLine: 'Intubation is complete. How do we confirm correct endotracheal tube placement objectively?',
+          prompt: 'Choose the gold-standard confirmation statement:',
+          options: [
+            { text: 'We have sustained waveform capnography along with bilateral chest rise and equal breath sounds—tube position is confirmed.', ok: true, fb: 'Waveform capnography is the gold-standard objective confirmation.' },
+            { text: 'No waveform needed; just tape the tube and walk out.', ok: false, fb: 'Unsafe—unrecognized esophageal intubation is catastrophic.' },
+            { text: 'Check the clock instead of the monitor.', ok: false, fb: 'Does not assess ventilation or tube placement.' }
+          ]
+        }
+      ]
     }
   },
 
@@ -909,6 +963,13 @@ window.MEDVILLE_WORLD = {
       bg: 'Asks sharp methodological questions during conference Q&A and manuscript defense.',
       ambient: '“Your sample size seems modest. Are further multicenter trials warranted?”',
       voiceStyle: 'Male formal · British academic'
+    },
+    'an-drliu': {
+      name: 'Dr. Kevin Liu', role: 'Lead Anesthesiologist', dept: 'Anesthesia Suite',
+      age: 39, accent: 'en-US', personality: 'Calm, meticulous, airway-safety focused',
+      bg: 'Oversees pre-induction machine checks, airway assessments, and smooth handovers to the operating room.',
+      ambient: '“Always confirm fasting status and backup oxygen before touching induction medications.”',
+      voiceStyle: 'Male calm · clear American'
     }
   },
 

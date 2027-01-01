@@ -488,10 +488,15 @@
         cone.position.y = y; cone.castShadow = true; g.add(cone);
       });
     } else {
+      const oakVis = new THREE.Group();
+      g.userData.visualGroup = oakVis;
+      g.add(oakVis);
       [[0, 1.75, 0, 0.98, 0x5c9163], [0.45, 2.2, 0.25, 0.66, 0x72ab77], [-0.42, 2.05, -0.22, 0.62, 0x4e8056]].forEach(([lx, ly, lz, r, col]) => {
         const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), mat(col, 0.86));
-        puff.position.set(lx, ly, lz); puff.castShadow = true; g.add(puff);
+        puff.position.set(lx, ly, lz); puff.castShadow = true; oakVis.add(puff);
       });
+      trunk.userData.keepOnGlbReplace = false;
+      tryLoadGlb('tree_oak.glb', g, { scale: 1.0 });
     }
     g.position.set(x, 0, z); g.scale.setScalar(scale);
     animatedItems.push({ obj: g, type: 'sway', offset: Math.random() * 6 });
@@ -776,7 +781,8 @@
       { id: 'er', name: '急诊抢救室', sign: 'EMERGENCY', x: -10.5, z: -8.8, w: 5.5, h: 4.2, d: 4.3, wall: 0xf7efe4, roof: 0xb44437, pitched: false },
       { id: 'lab', name: '检验与影像室', sign: 'LAB & CT', x: 0, z: -9.2, w: 5.5, h: 4.0, d: 4.3, wall: 0xeef3f6, roof: 0x3b6e8a, pitched: false },
       { id: 'pharmacy', name: '分诊与药房', sign: 'PHARMACY', x: 10.5, z: -8.8, w: 5.3, h: 3.9, d: 4.3, wall: 0xebf3ef, roof: 0x2c6e53, pitched: true },
-      { id: 'or', name: '手术室', sign: 'SURGERY OR', x: -14.4, z: 0, w: 4.8, h: 4.4, d: 5.4, wall: 0xe8eff2, roof: 0x2e6478, pitched: false },
+      { id: 'or', name: '手术室', sign: 'SURGERY OR', x: -14.4, z: -3.0, w: 4.8, h: 4.4, d: 4.3, wall: 0xe8eff2, roof: 0x2e6478, pitched: false },
+      { id: 'anesthesia', name: '麻醉室', sign: 'ANESTHESIA', x: -14.4, z: 3.2, w: 4.8, h: 4.1, d: 4.1, wall: 0xe8f3f4, roof: 0x1e5b5b, pitched: false },
       { id: 'peds', name: '儿科诊室', sign: 'PEDIATRICS', x: 14.4, z: -3.0, w: 4.7, h: 3.7, d: 4.1, wall: 0xfbf2e8, roof: 0xd98643, pitched: true },
       { id: 'obgyn', name: '妇产科', sign: 'OB / GYN', x: 14.4, z: 3.2, w: 4.7, h: 3.8, d: 4.1, wall: 0xfaeff0, roof: 0xb85f6d, pitched: true },
       { id: 'ward', name: '心内科病房', sign: 'CARDIOLOGY', x: -10.5, z: 8.8, w: 5.6, h: 5.4, d: 4.3, wall: 0xf4ede3, roof: 0x1e5b5b, pitched: false },
@@ -1395,22 +1401,78 @@
         return { mesh: g, yOffset: 1.45 };
       }
 
+      if (id === 'an-machine') {
+        const anVis = new THREE.Group();
+        g.userData.visualGroup = anVis;
+        g.add(anVis);
+        addBox(anVis, 1.2, 1.7, 0.85, 0, 0.85, 0, 0xe8edf0);
+        g.position.set(-3.2, 0, -0.4);
+        tryLoadGlb('anesthesia_machine.glb', g, { scale: 1.0 });
+        return { mesh: g, yOffset: 2.5 };
+      }
+
+      if (id === 'an-airway') {
+        const awVis = new THREE.Group();
+        g.userData.visualGroup = awVis;
+        g.add(awVis);
+        addBox(awVis, 1.0, 1.15, 0.8, 0, 0.58, 0, 0x3b6e8a);
+        g.position.set(3.2, 0, -0.4);
+        tryLoadGlb('airway_cart.glb', g, { scale: 1.0 });
+        return { mesh: g, yOffset: 1.95 };
+      }
+
+      if (id === 'an-capno') {
+        const capVis = new THREE.Group();
+        g.userData.visualGroup = capVis;
+        g.add(capVis);
+        addBox(capVis, 1.2, 1.7, 0.6, 0, 0.85, 0, 0xeef2f3);
+        const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.66), new THREE.MeshBasicMaterial({ map: createEcgTexture() }));
+        scr.position.set(0, 1.81, 0.21);
+        scr.userData.keepOnGlbReplace = true;
+        g.add(scr);
+        g.position.set(0.4, 0, -2.4);
+        tryLoadGlb('cardiac_monitor.glb', g, { scale: 1.0 });
+        return { mesh: g, yOffset: 2.75 };
+      }
+
+      if (id === 'ac-mic') {
+        const podVis = new THREE.Group();
+        g.userData.visualGroup = podVis;
+        g.add(podVis);
+        addBox(podVis, 0.96, 1.22, 0.72, 0, 0.61, 0, 0x806046);
+        g.position.set(-3.2, 0, 0.6);
+        tryLoadGlb('academic_podium.glb', g, { scale: 1.0 });
+        return { mesh: g, yOffset: 2.0 };
+      }
+
       if (item.kind === 'npc') {
-        const coat = id === 'ph-pharmacist' || id === 'lab-drwu' ? 0xffffff : id === 'wd-nurse' || id === 'ob-elena' ? 0x5d9ab0 : id === 'cf-barista' ? 0x6c4c34 : id === 'or-drpark' ? 0x2e6478 : id === 'pd-drmaya' ? 0xd98643 : 0x506173;
+        const coat = id === 'ph-pharmacist' || id === 'lab-drwu' || id === 'an-drliu' ? 0xffffff : id === 'wd-nurse' || id === 'ob-elena' ? 0x5d9ab0 : id === 'cf-barista' ? 0x6c4c34 : id === 'or-drpark' ? 0x2e6478 : id === 'pd-drmaya' ? 0xd98643 : 0x506173;
         const npc = makeCharacter({ coat, scrubs: 0x1e5b5b, hasSteth: id !== 'cf-barista' });
-        g.add(npc);
+        const npcVis = new THREE.Group();
+        npcVis.add(npc);
+        g.userData.visualGroup = npcVis;
+        g.add(npcVis);
+        if (id === 'wd-nurse' || id === 'ob-elena') {
+          tryLoadGlb('nurse_avatar.glb', g, { scale: 1.08 });
+        } else if (id === 'lab-drwu' || id === 'ph-pharmacist' || id === 'or-drpark' || id === 'an-drliu' || id === 'pd-drmaya') {
+          tryLoadGlb('doctor_avatar.glb', g, { scale: 1.08 });
+        }
         if (id === 'ph-pharmacist' || id === 'cf-barista') {
           const slatMat = new THREE.MeshStandardMaterial({ map: makeSlatTexture(), roughness: 0.78 });
-          addBox(g, 3.55, 1.02, 0.98, 0, 0.51, 0.98, id === 'cf-barista' ? 0xa37850 : slatMat);
-          addBox(g, 3.65, 0.09, 1.12, 0, 1.04, 0.98, 0xf6f1e6, false);
+          const desk = addBox(g, 3.55, 1.02, 0.98, 0, 0.51, 0.98, id === 'cf-barista' ? 0xa37850 : slatMat);
+          desk.userData.keepOnGlbReplace = true;
+          const top = addBox(g, 3.65, 0.09, 1.12, 0, 1.04, 0.98, 0xf6f1e6, false);
+          top.userData.keepOnGlbReplace = true;
           if (id === 'ph-pharmacist') {
             const posStand = new THREE.Group();
+            posStand.userData.keepOnGlbReplace = true;
             addBox(posStand, 0.14, 0.26, 0.14, 0, 1.18, 0.85, 0x3b4442, false);
             const posScr = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.62), new THREE.MeshBasicMaterial({ map: createPosTexture() }));
             posScr.position.set(0, 1.56, 0.95); posStand.add(posScr);
             posStand.position.set(1.05, 0, 0.1); g.add(posStand);
 
             pharmacyTrayGroup = new THREE.Group();
+            pharmacyTrayGroup.userData.keepOnGlbReplace = true;
             pharmacyTrayGroup.position.set(-0.45, 1.08, 1.02); g.add(pharmacyTrayGroup);
             updatePharmacyTray(0, false);
           }

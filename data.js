@@ -268,6 +268,30 @@ const MEDVILLE_DATA = {
       ]
     },
 
+    anesthesia: {
+      id: 'anesthesia', name: '麻醉室', en: 'Anesthesia Suite',
+      subtitle: '麻醉机自检 · 气道评估 · 挥发罐与监测',
+      summary: '掌握术前气道评估、麻醉诱导与困难气道应急沟通表达。',
+      items: [
+        { id: 'an-poster', kind: 'poster', icon: '🫁', label: '气道安全清单', en: 'airway checklist', ipa: '/ˈɛərweɪ ˈtʃɛklɪst/', plain: 'breathing safety check', zh: '困难气道安全核查表', root: 'air + way', example: 'Complete the airway checklist prior to induction.', exampleZh: '麻醉诱导前完成气道安全核查。', posterType: 'timeout' },
+        {
+          id: 'an-drliu', kind: 'npc', icon: '🧑‍⚕️', label: '麻醉师 Dr. Liu', en: 'anesthesiologist', ipa: '/ˌænɪsˌθiːziˈɒlədʒɪst/', plain: 'anesthesia doctor', zh: '麻醉科主治医师', root: 'an- (无) + esthesia (感觉)', example: 'Please open your mouth wide so I can check your airway.', exampleZh: '请张大嘴让我评估您的气道情况。',
+          dialogue: {
+            speaker: 'Dr. Liu（麻醉室）', vitals: 'Anesthesia Bay 1 · Pre-Induction',
+            line: 'Before induction, let us confirm fasting status, airway grade, and backup oxygen.',
+            zh: '“诱导前请确认禁食时间、气道分级以及备用供氧是否就绪。”',
+            choices: [
+              { text: '“NPO for 8 hours, Mallampati class II, backup bag-valve-mask and oxygen verified.”', ok: true, reply: '“Excellent—safe to proceed with pre-oxygenation.”', tip: '完整、清晰的麻醉诱导前核查！' },
+              { text: '“Skip fasting check, we are in a rush.”', ok: false, reply: '“Never skip aspiration risk screening before induction.”', tip: '禁食核查是预防误吸的关键底线。' }
+            ]
+          }
+        },
+        { id: 'an-machine', kind: 'prop', icon: '🫁', label: '麻醉机', en: 'anesthesia machine', ipa: '/ˌænɪsˈθiːʒə məˈʃiːn/', plain: 'breathing & sleep machine', zh: '麻醉工作站', root: 'vaporizer + ventilator', example: 'Verify oxygen flow and vaporizer levels on the anesthesia machine.', exampleZh: '核查麻醉机氧流量与挥发罐药液余量。' },
+        { id: 'an-airway', kind: 'prop', icon: '🧰', label: '气道车', en: 'airway cart', ipa: '/ˈɛərweɪ kɑːrt/', plain: 'breathing rescue cart', zh: '困难气道车', root: 'laryngoscope + BVM', example: 'Keep the airway cart stocked and immediately reachable.', exampleZh: '保持困难气道车物资齐全并触手可及。' },
+        { id: 'an-capno', kind: 'prop', icon: '📈', label: '呼气末 CO₂', en: 'capnography', ipa: '/kæpˈnɒɡrəfi/', plain: 'breath carbon dioxide check', zh: '呼气末二氧化碳监测', root: 'capno- (CO₂) + -graphy', example: 'Continuous capnography confirms endotracheal tube placement.', exampleZh: '持续呼气末二氧化碳监测可确认气管插管位置正确。' }
+      ]
+    },
+
     peds: {
       id: 'peds', name: '儿科诊室', en: 'Pediatrics Clinic',
       subtitle: '家长安抚 · 按体重算剂量 · 发热红旗',
