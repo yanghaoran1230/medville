@@ -806,7 +806,7 @@
       { id: 'lab', name: '检验与影像室', sign: 'LAB & CT', x: 0, z: -9.2, w: 5.5, h: 4.0, d: 4.3, wall: 0xeef3f6, roof: 0x3b6e8a, pitched: false },
       { id: 'pharmacy', name: '分诊与药房', sign: 'PHARMACY', x: 10.5, z: -8.8, w: 5.3, h: 3.9, d: 4.3, wall: 0xebf3ef, roof: 0x2c6e53, pitched: true },
       { id: 'or', name: '手术室', sign: 'SURGERY OR', x: -14.4, z: -3.0, w: 4.8, h: 4.4, d: 4.3, wall: 0xe8eff2, roof: 0x2e6478, pitched: false },
-      { id: 'anesthesia', name: '麻醉室', sign: 'ANESTHESIA', x: -14.4, z: 3.2, w: 4.8, h: 4.1, d: 4.1, wall: 0xe8f3f4, roof: 0x1e5b5b, pitched: false },
+      { id: 'anesthesia', name: 'Anesthesia · 麻醉室', sign: 'ANESTHESIA', x: -14.4, z: 3.2, w: 4.8, h: 4.1, d: 4.1, wall: 0xe8f3f4, roof: 0x1e5b5b, pitched: false },
       { id: 'peds', name: '儿科诊室', sign: 'PEDIATRICS', x: 14.4, z: -3.0, w: 4.7, h: 3.7, d: 4.1, wall: 0xfbf2e8, roof: 0xd98643, pitched: true },
       { id: 'obgyn', name: '妇产科', sign: 'OB / GYN', x: 14.4, z: 3.2, w: 4.7, h: 3.8, d: 4.1, wall: 0xfaeff0, roof: 0xb85f6d, pitched: true },
       { id: 'ward', name: '心内科病房', sign: 'CARDIOLOGY', x: -10.5, z: 8.8, w: 5.6, h: 5.4, d: 4.3, wall: 0xf4ede3, roof: 0x1e5b5b, pitched: false },
@@ -1308,8 +1308,12 @@
         addBox(monVis, 0.92, 0.14, 0.82, 0, 0.07, 0, 0x455052);
         addBox(monVis, 0.14, 1.48, 0.14, 0, 0.8, 0, 0xb8c2c4);
         addBox(monVis, 1.32, 0.94, 0.35, 0, 1.78, 0, 0xeef2f3);
-        const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.70), new THREE.MeshBasicMaterial({ map: createEcgTexture() }));
-        scr.position.set(0, 1.81, 0.21);
+        const scr = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.12, 0.70),
+          new THREE.MeshBasicMaterial({ map: createEcgTexture(), polygonOffset: true, polygonOffsetFactor: -2 })
+        );
+        scr.position.set(0, 1.81, 0.255);
+        scr.renderOrder = 2;
         scr.userData.keepOnGlbReplace = true;
         g.add(scr);
         g.position.set(2.5, 0, -1.6);
