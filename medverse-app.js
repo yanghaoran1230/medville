@@ -2169,6 +2169,25 @@
       const rp = state.rootProgress || {};
       body = `
         <div class="card" style="margin-bottom:16px">
+          <div class="mv-kicker">WORD ROOTS LAB · 词根拼装工坊</div>
+          <h3 style="color:var(--navy);margin:2px 0 8px">🧩 点选前缀/词根 + 后缀，实时拼出医学单词！</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+            <div>
+              <div class="sm muted" style="margin-bottom:4px">1. 选择前缀 / 词根</div>
+              <div class="chip-wrap" id="rootLabPrefixes">
+                ${[['hyper-','高/过度'],['hypo-','低/不足'],['brady-','慢'],['tachy-','快'],['dys-','困难/异常'],['nephr/o','肾'],['cardi/o','心'],['hepat/o','肝']].map(([p, zh]) => `<button class="chip ${p === (window._rlPre || 'hyper-') ? 'active' : ''}" data-rl-pre="${p}">${p} <small>(${zh})</small></button>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="sm muted" style="margin-bottom:4px">2. 选择后缀</div>
+              <div class="chip-wrap" id="rootLabSuffixes">
+                ${[['-tension','张力/血压'],['-glycemia','血糖'],['-cardia','心率/心'],['-pnea','呼吸'],['-logy','学科'],['-ectomy','切除术'],['-itis','炎症'],['-pathy','病变']].map(([s, zh]) => `<button class="chip ${s === (window._rlSuf || '-tension') ? 'active' : ''}" data-rl-suf="${s}">${s} <small>(${zh})</small></button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div id="rootLabResult" class="findit-target" style="margin-top:12px"></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
             <div>
               <div class="mv-kicker">INTERACTIVE WORD FORMATION</div>
@@ -2260,6 +2279,56 @@
     el.querySelectorAll('[data-ltab]').forEach((b) => b.addEventListener('click', () => { state.libraryTab = b.dataset.ltab; renderLibrary(); }));
     el.querySelectorAll('[data-af]').forEach((b) => b.addEventListener('click', () => { state.abbrFilter = b.dataset.af; renderLibrary(); }));
     el.querySelectorAll('[data-rf]').forEach((b) => b.addEventListener('click', () => { state.readingFilter = b.dataset.rf; renderLibrary(); }));
+    // Interactive Word Roots Lab event wiring
+    const rlRes = document.getElementById('rootLabResult');
+    if (rlRes) {
+      const combos = {
+        'hyper-+-tension': { word: 'Hypertension', zh: '高血压', desc: 'hyper-(高) + -tension(张力/血压)' },
+        'hypo-+-tension': { word: 'Hypotension', zh: '低血压', desc: 'hypo-(低) + -tension(张力/血压)' },
+        'hyper-+-glycemia': { word: 'Hyperglycemia', zh: '高血糖', desc: 'hyper-(高) + -glycemia(血糖)' },
+        'hypo-+-glycemia': { word: 'Hypoglycemia', zh: '低血糖', desc: 'hypo-(低) + -glycemia(血糖)' },
+        'brady-+-cardia': { word: 'Bradycardia', zh: '心动过缓', desc: 'brady-(慢) + -cardia(心)' },
+        'tachy-+-cardia': { word: 'Tachycardia', zh: '心动过速', desc: 'tachy-(快) + -cardia(心)' },
+        'dys-+-pnea': { word: 'Dyspnea', zh: '呼吸困难', desc: 'dys-(困难) + -pnea(呼吸)' },
+        'tachy-+-pnea': { word: 'Tachypnea', zh: '呼吸急促', desc: 'tachy-(快) + -pnea(呼吸)' },
+        'nephr/o+-logy': { word: 'Nephrology', zh: '肾脏病学', desc: 'nephr/o(肾) + -logy(学科)' },
+        'nephr/o+-ectomy': { word: 'Nephrectomy', zh: '肾切除术', desc: 'nephr/o(肾) + -ectomy(切除)' },
+        'nephr/o+-pathy': { word: 'Nephropathy', zh: '肾病', desc: 'nephr/o(肾) + -pathy(病变)' },
+        'cardi/o+-logy': { word: 'Cardiology', zh: '心脏病学', desc: 'cardi/o(心) + -logy(学科)' },
+        'cardi/o+-pathy': { word: 'Cardiomyopathy', zh: '心肌病变', desc: 'cardi/o(心) + -pathy(病变)' },
+        'hepat/o+-itis': { word: 'Hepatitis', zh: '肝炎', desc: 'hepat/o(肝) + -itis(炎症)' },
+        'hepat/o+-logy': { word: 'Hepatology', zh: '肝病学', desc: 'hepat/o(肝) + -logy(学科)' }
+      };
+      const updateRl = () => {
+        const pre = window._rlPre || 'hyper-';
+        const suf = window._rlSuf || '-tension';
+        const hit = combos[`${pre}+${suf}`];
+        if (hit) {
+          rlRes.innerHTML = `<div style="font-size:18px;font-weight:800;color:var(--navy)">✅ ${hit.word} · ${hit.zh}</div>
+            <div class="sm muted" style="margin:4px 0 8px">${hit.desc}</div>
+            <div class="vc-actions" style="justify-content:center">
+              <button class="mv-btn-primary sm" id="rlSpeak">🔊 朗读</button>
+              <button class="mv-btn-secondary sm" id="rlSave">＋ 加入复习</button>
+            </div>`;
+          document.getElementById('rlSpeak')?.addEventListener('click', () => speak(hit.word, 1.0));
+          document.getElementById('rlSave')?.addEventListener('click', () => { toggleSaveVocab(hit.word.toLowerCase()); toast(`已加入复习：${hit.word}`); });
+        } else {
+          rlRes.innerHTML = `<div class="sm muted">🧩 <strong>${pre}</strong> + <strong>${suf}</strong> 暂无常见标准医学组合 — 试试 <code>hyper- + -tension</code>、<code>tachy- + -cardia</code>、<code>nephr/o + -ectomy</code> 或 <code>hepat/o + -itis</code>！</div>`;
+        }
+      };
+      el.querySelectorAll('[data-rl-pre]').forEach((b) => b.addEventListener('click', () => {
+        window._rlPre = b.dataset.rlPre;
+        el.querySelectorAll('[data-rl-pre]').forEach((x) => x.classList.toggle('active', x === b));
+        updateRl();
+      }));
+      el.querySelectorAll('[data-rl-suf]').forEach((b) => b.addEventListener('click', () => {
+        window._rlSuf = b.dataset.rlSuf;
+        el.querySelectorAll('[data-rl-suf]').forEach((x) => x.classList.toggle('active', x === b));
+        updateRl();
+      }));
+      updateRl();
+    }
+
     el.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say, b.dataset.slow ? 0.75 : 1.0)));
     el.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', () => { toggleSaveVocab(b.dataset.save); renderLibrary(); }));
     el.querySelectorAll('[data-cscene]').forEach((b) => b.addEventListener('click', () => navigate('world', { room: b.dataset.cscene })));
