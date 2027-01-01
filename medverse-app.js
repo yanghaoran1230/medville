@@ -50,6 +50,8 @@
     organsVisited: [],
     practiceHistory: [],     // honest completed checklists
     readingsDone: [],
+    learningEvents: [],      // unified learning event log (Phase 2)
+    anatomyQuizBest: 0,
     srsReviewedToday: 0,
     roomsVisited: ['town'],
     dictQuery: '',
@@ -95,7 +97,7 @@
       'vhFoundIds', 'completedStorySteps', 'completedSideMissions', 'inventory',
       'savedVocab', 'learnedVocab', 'practicedVocab', 'retainedVocab',
       'erActionsDone', 'completedUnits', 'organsVisited', 'practiceHistory',
-      'readingsDone', 'roomsVisited'
+      'readingsDone', 'roomsVisited', 'learningEvents'
     ];
     for (const k of arrayKeys) {
       if (obj[k] !== undefined && !Array.isArray(obj[k])) {
@@ -287,13 +289,76 @@
     window.speechSynthesis.speak(u);
   }
 
+  function logLearningEvent(eventType, contentId, module, result = 'completed', duration = 0) {
+    if (!Array.isArray(state.learningEvents)) state.learningEvents = [];
+    state.learningEvents.push({
+      eventId: 'ev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      eventType,
+      contentId: String(contentId || ''),
+      module: module || 'world',
+      result,
+      timestamp: Date.now(),
+      duration: Math.max(0, Math.round(duration || 0))
+    });
+    if (state.learningEvents.length > 500) {
+      state.learningEvents = state.learningEvents.slice(-500);
+    }
+  }
+
+  function getVocabMasteryCounts() {
+    const counts = { New: 0, Learning: 0, Reviewing: 0, Mastered: 0 };
+    state.savedVocab.forEach((w) => {
+      const rec = state.srsData[w];
+      if (!rec || rec.reps === 0) {
+        if (state.learnedVocab.includes(w)) counts.Learning++;
+        else counts.New++;
+      } else if (rec.reps >= 2 && rec.intervalDays >= 6) {
+        counts.Mastered++;
+      } else if (rec.reps >= 1) {
+        counts.Reviewing++;
+      } else {
+        counts.Learning++;
+      }
+    });
+    return counts;
+  }
+
+  function getRecentActivityDays(days = 7) {
+    const out = [];
+    const now = new Date();
+    const events = Array.isArray(state.learningEvents) ? state.learningEvents : [];
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const count = events.filter((e) => new Date(e.timestamp).toISOString().slice(0, 10) === key).length;
+      out.push({ key, label: key.slice(5), count });
+    }
+    return out;
+  }
+
+  function getStreakDays() {
+    const events = Array.isArray(state.learningEvents) ? state.learningEvents : [];
+    if (!events.length) return 0;
+    const daySet = new Set(events.map((e) => new Date(e.timestamp).toISOString().slice(0, 10)));
+    let streak = 0;
+    const now = new Date();
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      if (daySet.has(d.toISOString().slice(0, 10))) streak++;
+      else if (i === 0) continue;
+      else break;
+    }
+    return streak;
+  }
+
   function toggleSaveVocab(word) {
     const clean = (word || '').trim();
     if (!clean) return;
     const idx = state.savedVocab.indexOf(clean);
     if (idx === -1) {
       state.savedVocab.push(clean);
-      state.srsData[clean] = { intervalDays: 1, ease: 2.5, reps: 0, nextDue: Date.now() };
+      state.srsData[clean] = { intervalDays: 0, ease: 2.5, reps: 0, nextDue: Date.now() };
+      logLearningEvent('vocabulary_saved', clean, state.activeRoute || 'library', 'saved');
       addXp(3, `Saved “${clean}”`);
     } else {
       state.savedVocab.splice(idx, 1);
@@ -646,6 +711,7 @@
     // Deduplicated XP for discovering new object
     if (item && item.id && !state.vhFoundIds.includes(item.id)) {
       state.vhFoundIds.push(item.id);
+      logLearningEvent('world_object_discovered', item.id, 'world', 'discovered');
       addXp(2, `Discovered ${item.en || item.label || item.id}`);
     }
 
@@ -782,6 +848,7 @@
     if (actBtn) actBtn.addEventListener('click', () => {
       if (!state.erActionsDone.includes(item.id)) {
         state.erActionsDone.push(item.id);
+        logLearningEvent('er_action_completed', item.id, 'world', 'completed');
         addXp(4, erAct.actionLabel);
       }
       const res = document.getElementById('rcErResult');
@@ -797,7 +864,11 @@
       if (hits >= 2) {
         fb.style.color = 'var(--success)';
         fb.textContent = `✅ Clear! Model: “${erAct.produceModel}”`;
-        if (!state.practicedVocab.includes(term)) { state.practicedVocab.push(term); addXp(5, 'Expression Practiced'); }
+        if (!state.practicedVocab.includes(term)) {
+          state.practicedVocab.push(term);
+          logLearningEvent('expression_practiced', term, 'world', 'correct');
+          addXp(5, 'Expression Practiced');
+        }
       } else {
         fb.style.color = 'var(--warn)';
         fb.textContent = `💡 Good try! Compare with model: “${erAct.produceModel}”`;
@@ -881,7 +952,12 @@
           toast('Please answer the Quick Check quiz correctly first.');
           return;
         }
-        if (!state.completedUnits.includes(selected.id)) { state.completedUnits.push(selected.id); addXp(10, `Completed ${selected.code}`); renderAcademyInsideLearn(); }
+        if (!state.completedUnits.includes(selected.id)) {
+          state.completedUnits.push(selected.id);
+          logLearningEvent('course_completed', selected.id, 'academy', 'completed');
+          addXp(10, `Completed ${selected.code}`);
+          renderAcademyInsideLearn();
+        }
       });
       body.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say)));
       body.querySelectorAll('[data-uq]').forEach((b) => b.addEventListener('click', () => {
@@ -972,7 +1048,9 @@
     let idx = 0, correct = 0;
     const renderQ = () => {
       if (idx >= DATA.anatomyQuiz.length) {
-        box.innerHTML = `<h3 style="color:var(--navy)">Anatomy Quiz Complete</h3><p class="sm" style="margin:6px 0">Score: <strong>${correct} / ${DATA.anatomyQuiz.length}</strong></p><button class="mv-btn-primary sm" id="aqClose">Close</button>`;
+        state.anatomyQuizBest = Math.max(state.anatomyQuizBest || 0, correct);
+        logLearningEvent('anatomy_quiz_completed', 'anatomy_quiz', 'library', `${correct}/${DATA.anatomyQuiz.length}`);
+        box.innerHTML = `<h3 style="color:var(--navy)">Anatomy Quiz Complete</h3><p class="sm" style="margin:6px 0">Score: <strong>${correct} / ${DATA.anatomyQuiz.length}</strong> (Best: ${state.anatomyQuizBest}/${DATA.anatomyQuiz.length})</p><button class="mv-btn-primary sm" id="aqClose">Close</button>`;
         if (correct > 0) addXp(correct * 3, 'Anatomy Quiz');
         document.getElementById('aqClose').addEventListener('click', () => box.classList.add('hidden'));
         return;
@@ -1161,12 +1239,14 @@
     state.simStageIdx++;
     if (state.simStageIdx >= c.stages.length) {
       state.simDone = true;
+      const clearedCount = state.simChecklist.filter((x) => x.matched).length;
       state.practiceHistory.unshift({
         caseName: `${c.code} — ${c.name}`,
         date: new Date().toLocaleDateString(),
-        cleared: state.simChecklist.filter((x) => x.matched).length,
+        cleared: clearedCount,
         total: c.stages.length
       });
+      logLearningEvent('clinical_simulation_completed', c.id, 'practice', `${clearedCount}/${c.stages.length}`);
       addXp(20, 'Completed Practice Case');
     } else {
       const next = c.stages[state.simStageIdx].patient;
@@ -1268,7 +1348,11 @@
       const fb = document.getElementById(`rfb-${b.dataset.rq}`);
       fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
       fb.textContent = ok ? '✓ Correct!' : 'Try again.';
-      if (ok && !state.readingsDone.includes(b.dataset.rq)) { state.readingsDone.push(b.dataset.rq); addXp(10, 'Reading Completed'); }
+      if (ok && !state.readingsDone.includes(b.dataset.rq)) {
+        state.readingsDone.push(b.dataset.rq);
+        logLearningEvent('reading_completed', b.dataset.rq, 'library', 'correct');
+        addXp(10, 'Reading Completed');
+      }
     }));
     const ds = document.getElementById('dictSearch');
     if (ds) ds.addEventListener('input', () => { state.dictQuery = ds.value; renderLibrary(); const n = document.getElementById('dictSearch'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
@@ -1288,6 +1372,12 @@
     const currentWord = queue.length ? queue[srsIdx % queue.length] : null;
     const curSrs = currentWord ? (state.srsData[currentWord] || { intervalDays: 0, ease: 2.5, reps: 0 }) : null;
     const cardData = currentWord ? DATA.vocabulary.find((v) => v.word.toLowerCase() === currentWord.toLowerCase()) : null;
+    const mastery = getVocabMasteryCounts();
+    const activityDays = getRecentActivityDays(7);
+    const maxDay = Math.max(1, ...activityDays.map((d) => d.count));
+    const streak = getStreakDays();
+    const nextUnit = DATA.courses.find((u) => !state.completedUnits.includes(u.id)) || DATA.courses[0];
+    const recentEvents = (state.learningEvents || []).slice(-6).reverse();
 
     el.innerHTML = `
       <div class="mv-page">
@@ -1307,8 +1397,30 @@
 
         <div class="grid-3" style="margin-bottom:16px">
           <div class="card"><div class="mv-kicker">${t('realStudyTime')}</div><h2 id="liveStudyTime" style="color:var(--navy);margin:6px 0">${mins}m ${secs}s</h2><p class="sm muted"><span id="liveTimerStatus">Active learning</span> · <span id="liveSessionTime">Session: ${sMins}m ${sSecs}s</span></p><div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${pct}%"></div></div></div>
-          <div class="card"><div class="mv-kicker">ER FLAGSHIP & STORY</div><h2 style="color:var(--navy);margin:6px 0">${state.erActionsDone.length}/6 · ${state.completedStorySteps.length}/7</h2><p class="sm muted">ER interactive actions · Storyline steps</p></div>
-          <div class="card"><div class="mv-kicker">4-STAGE MASTERY</div><p class="sm" style="margin-top:8px;color:var(--navy)"><strong>${state.vhFoundIds.length}</strong> Encountered · <strong>${state.learnedVocab.length}</strong> Learned<br><strong>${state.practicedVocab.length}</strong> Practiced · <strong>${state.retainedVocab.length}</strong> Retained</p></div>
+          <div class="card"><div class="mv-kicker">STREAK & EVENTS</div><h2 style="color:var(--navy);margin:6px 0">${streak}d · ${(state.learningEvents || []).length}</h2><p class="sm muted">Units: ${state.completedUnits.length}/${DATA.courses.length} · Anatomy Quiz Best: ${state.anatomyQuizBest || 0}/${DATA.anatomyQuiz.length}</p></div>
+          <div class="card"><div class="mv-kicker">VOCABULARY MASTERY</div><p class="sm" style="margin-top:8px;color:var(--navy)"><strong>${mastery.New}</strong> New · <strong>${mastery.Learning}</strong> Learning<br><strong>${mastery.Reviewing}</strong> Reviewing · <strong>${mastery.Mastered}</strong> Mastered</p></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card">
+            <h3 style="color:var(--navy);margin-bottom:10px">Daily Learning Plan</h3>
+            <button class="mission-item" data-plan-go="progress" style="width:100%"><span>🔁</span><div><strong>Review due vocabulary</strong><span>${dueCount} due now</span></div></button>
+            <button class="mission-item" data-plan-unit="${nextUnit.id}" style="width:100%"><span>🎓</span><div><strong>Next Academy Unit: ${esc(nextUnit.code)}</strong><span>${esc(nextUnit.title)}</span></div></button>
+            <button class="mission-item" data-plan-go="practice" style="width:100%"><span>🩺</span><div><strong>Clinical Practice Case</strong><span>${state.practiceHistory.length} completed</span></div></button>
+          </div>
+
+          <div class="card">
+            <h3 style="color:var(--navy);margin-bottom:10px">7-Day Learning Activity (Real Events)</h3>
+            <div class="act-chart">
+              ${activityDays.map((d) => `
+                <div class="act-col">
+                  <div class="act-bar-wrap"><div class="act-bar" style="height:${Math.round((d.count / maxDay) * 100)}%" title="${d.count} events"></div></div>
+                  <span class="act-num">${d.count}</span>
+                  <span class="act-lbl">${d.label}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -1353,8 +1465,21 @@
             }).join('')}
           </div>
         </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3 style="color:var(--navy);margin-bottom:10px">Recent Learning Events</h3>
+          ${recentEvents.length ? recentEvents.map((e) => `
+            <div class="skill-box" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-top:6px">
+              <span class="sm"><strong>${esc(e.eventType)}</strong> · ${esc(e.contentId)} <span class="muted">(${esc(e.module)})</span></span>
+              <span class="badge">${esc(e.result)}</span>
+            </div>
+          `).join('') : `<p class="sm muted">${t('progressEmpty')}</p>`}
+        </div>
       </div>
     `;
+
+    el.querySelectorAll('[data-plan-go]').forEach((b) => b.addEventListener('click', () => navigate(b.dataset.planGo)));
+    el.querySelectorAll('[data-plan-unit]').forEach((b) => b.addEventListener('click', () => navigate('learn', { sub: 'academy', unitId: b.dataset.planUnit })));
 
     const sc = document.getElementById('srsCard');
     if (sc) sc.addEventListener('click', () => { srsFlipped = !srsFlipped; renderProgress(); });
@@ -1385,6 +1510,7 @@
       }
       rec.lastReviewed = Date.now();
       state.srsData[w] = rec;
+      logLearningEvent('vocabulary_reviewed', w, 'progress', q < 3 ? 'again' : q === 3 ? 'hard' : q === 4 ? 'good' : 'easy');
       srsIdx++; srsFlipped = false; state.srsReviewedToday++;
       if (q === 5) addXp(5, `Next review in ${rec.intervalDays}d`);
       else { saveState(); toast(`Scheduled next review in ${q < 3 ? '10m' : rec.intervalDays + 'd'}`); }

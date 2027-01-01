@@ -362,6 +362,14 @@ button { cursor: pointer; border: none; background: none; }
 .ach-card.unlocked { opacity: 1; background: var(--surface); border-color: var(--teal); }
 .ach-card .ic { font-size: 22px; }
 
+/* 7-Day Real Activity Bar Chart */
+.act-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 120px; padding-top: 8px; }
+.act-col { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; }
+.act-bar-wrap { flex: 1; width: 100%; max-width: 28px; background: var(--ice); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
+.act-bar { width: 100%; background: linear-gradient(180deg, var(--teal), var(--navy)); border-radius: 6px 6px 0 0; min-height: 2px; transition: height 0.25s ease; }
+.act-num { font-size: 11px; font-weight: 700; color: var(--navy); }
+.act-lbl { font-size: 10px; color: var(--muted); }
+
 /* Modals / Toast / Footer */
 .mv-modal-mask { position: fixed; inset: 0; background: rgba(16,42,56,0.48); display: grid; place-items: center; z-index: 150; padding: 16px; }
 .mv-modal { background: var(--surface); border-radius: 16px; padding: 22px; max-width: 560px; width: 100%; box-shadow: var(--shadow); max-height: 88vh; overflow-y: auto; }
