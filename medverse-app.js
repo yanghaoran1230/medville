@@ -387,8 +387,12 @@
       .trim();
   }
 
+  function normalizeAudioKey(text) {
+    return String(text || '').replace(/^[“”"'\s]+|[“”"'\s]+$/g, '').trim().toLowerCase();
+  }
+
   function resolveAudioSource(text, forceAccent = null) {
-    const key = String(text || '').trim().toLowerCase();
+    const key = normalizeAudioKey(text);
     const rawAcc = forceAccent || state.accent || 'US';
     const wantUk = rawAcc === 'UK' || rawAcc === 'en-GB';
     const manifest = (typeof MEDVILLE_AUDIO !== 'undefined') ? MEDVILLE_AUDIO : {};
@@ -413,7 +417,7 @@
     if (activeAudio) { try { activeAudio.pause(); } catch {} activeAudio = null; }
     if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch {}
 
-    const key = String(text || '').trim().toLowerCase();
+    const key = normalizeAudioKey(text);
     const manifest = (typeof MEDVILLE_AUDIO !== 'undefined') ? MEDVILLE_AUDIO : {};
     const resolved = (allowManifestOverride && manifest[key])
       ? { src: manifest[key], voice: forceAccent || 'en-GB', type: 'neural' }
@@ -1040,7 +1044,7 @@
       ` : ''}
 
       <div class="vc-layer">
-        <label>1 · Recognition</label>
+        <label>${state.uiLang === 'zh' ? '1 · 认识词条' : '1 · Recognition'}</label>
         <p><strong>${esc(term)}</strong> ${showZhAlways && zh ? `· ${esc(zh)}` : ''}</p>
       </div>
 
@@ -1086,7 +1090,7 @@
 
       ${erAct ? `
         <div class="vc-layer" style="background:var(--ice);border:1px solid #b7d7db">
-          <label>Interactive Action ${erDone ? '· ✅ Done' : ''}</label>
+          <label>${state.uiLang === 'zh' ? '互动操作' : 'Interactive Action'} ${erDone ? '· ✅' : ''}</label>
           <button class="mv-btn-primary sm" id="rcErAction" style="width:100%;margin-top:4px">${esc(erAct.actionLabel)}</button>
           <p class="sm ${erDone ? '' : 'hidden'}" id="rcErResult" style="margin-top:6px;color:var(--navy)">${esc(erAct.actionResult)}</p>
         </div>
@@ -1094,14 +1098,14 @@
 
       ${line ? `
         <div class="vc-layer">
-          <label>2 · Dialogue (Click any word!)</label>
-          ${currentSubHidden ? `<p class="sm muted"><em>Subtitles hidden — listen first!</em></p>` : `<p style="line-height:1.75">${tokenizeSentence(line)}</p>`}
+          <label>${state.uiLang === 'zh' ? '2 · 场景例句（点击任意单词查词）' : '2 · Dialogue (Click any word!)'}</label>
+          ${currentSubHidden ? `<p class="sm muted"><em>${state.uiLang === 'zh' ? '字幕已隐藏 — 先盲听试试！' : 'Subtitles hidden — listen first!'}</em></p>` : `<p style="line-height:1.75">${tokenizeSentence(line)}</p>`}
           ${showZhAlways && item.tip ? `<p class="sm muted" style="margin-top:6px">${esc(item.tip)}</p>` : ''}
         </div>
       ` : ''}
 
       <div class="vc-layer">
-        <label>3 · Audio Controls</label>
+        <label>${state.uiLang === 'zh' ? '3 · 发音与倍速' : '3 · Audio Controls'}</label>
         <div class="vc-actions" style="margin-top:4px">
           <button class="mv-btn-primary sm" id="rcPlay">🔊 1.0×</button>
           <button class="mv-btn-secondary sm" id="rcSlow">0.75×</button>
@@ -1115,11 +1119,11 @@
 
       ${erAct ? `
         <div class="vc-layer">
-          <label>4 · Produce & Feedback</label>
+          <label>${state.uiLang === 'zh' ? '4 · 开口表达与反馈' : '4 · Produce & Feedback'}</label>
           <p class="sm muted">${esc(erAct.producePrompt)}</p>
-          <input id="rcProduceInput" type="text" placeholder="Type your English line..." style="width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px" />
+          <input id="rcProduceInput" type="text" placeholder="${state.uiLang === 'zh' ? '输入你的英文表达...' : 'Type your English line...'}" style="width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px" />
           <div class="vc-actions">
-            <button class="mv-btn-primary sm" id="rcProduceCheck">Check Expression</button>
+            <button class="mv-btn-primary sm" id="rcProduceCheck">${state.uiLang === 'zh' ? '检查表达' : 'Check Expression'}</button>
             <button class="mv-btn-ghost sm" id="rcSave">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
           </div>
           <div id="rcProduceFb" class="sm" style="margin-top:6px"></div>
@@ -2309,7 +2313,7 @@
     if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
     body.innerHTML = `
       <div class="vc-head">
-        <div class="mv-kicker">AMBIENT CONVERSATION</div>
+        <div class="mv-kicker">${state.uiLang === 'zh' ? '偷听现场对话' : 'AMBIENT CONVERSATION'}</div>
         <div class="vc-word">${esc(amb.loc)}</div>
         <div class="vc-meta">${amb.speakers.map(esc).join(' & ')}</div>
       </div>
@@ -2317,12 +2321,12 @@
         <div class="vc-layer">
           <label>${esc(l.sp)}</label>
           <p style="line-height:1.7">${tokenizeSentence(l.text)}</p>
-          <button class="mv-btn-ghost sm" style="margin-top:6px" data-amb-say="${i}">🔊 Listen</button>
+          <button class="mv-btn-ghost sm" style="margin-top:6px" data-amb-say="${i}">🔊 ${state.uiLang === 'zh' ? '朗读本句' : 'Listen'}</button>
         </div>
       `).join('')}
       <div class="vc-actions" style="margin-top:10px">
-        <button class="mv-btn-primary sm" id="ambPlayAll">▶ Play Both</button>
-        <button class="mv-btn-ghost sm" id="ambSlow">0.75× Slow</button>
+        <button class="mv-btn-primary sm" id="ambPlayAll">▶ ${state.uiLang === 'zh' ? '连播对话' : 'Play Both'}</button>
+        <button class="mv-btn-ghost sm" id="ambSlow">${state.uiLang === 'zh' ? '0.75× 慢速' : '0.75× Slow'}</button>
       </div>
     `;
     body.querySelectorAll('[data-amb-say]').forEach((b) => {
