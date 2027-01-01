@@ -766,6 +766,60 @@ window.MEDVILLE_WORLD = {
           ]
         }
       ]
+    },
+    'cf-barista': {
+      npcId: 'cf-barista',
+      title: 'Leo Navarro · Shift Chat & Coffee Break',
+      titleZh: 'Leo Navarro · 医生咖啡厅职场寒暄',
+      subtitle: 'Practice 4 natural, everyday hospital workplace English moments between shifts.',
+      nextRoom: 'er',
+      nextLabel: '→ Back to Emergency Dept.',
+      stages: [
+        {
+          id: 'cf_enc_1', step: 1,
+          label: 'Order Coffee Naturally', labelZh: '自然地点一杯咖啡',
+          patientLine: 'Hey! Rough morning on the wards? What can I get started for you today?',
+          prompt: 'Pick the most natural, polite cafe response:',
+          options: [
+            { text: 'Morning, Leo! Busy night—could I grab a medium iced latte with oat milk, please?', ok: true, fb: 'Friendly, natural everyday English for a hospital coffee break.' },
+            { text: 'Administer one unit of caffeinated beverage STAT.', ok: false, fb: 'Funny inside joke, though overly clinical for casual conversation.' },
+            { text: 'Coffee. Now.', ok: false, fb: 'Too abrupt—polite phrasing keeps campus relationships warm.' }
+          ]
+        },
+        {
+          id: 'cf_enc_2', step: 2,
+          label: 'Talk About Shift Schedules', labelZh: '聊值班表与换班',
+          patientLine: 'Coming right up! Are you on call again tonight, or did you manage to swap shifts?',
+          prompt: 'Choose the clearest workplace English reply:',
+          options: [
+            { text: 'Thankfully I managed to swap shifts with Dr. Lin, so I am off duty tonight and back on Monday morning.', ok: true, fb: 'Uses authentic hospital life idioms: “swap shifts” and “off duty.”' },
+            { text: 'I am permanently attached to Bed three forever.', ok: false, fb: 'Exaggerated—misses clear schedule phrasing.' },
+            { text: 'What does on call mean?', ok: false, fb: 'Try practicing the real workplace schedule phrase instead.' }
+          ]
+        },
+        {
+          id: 'cf_enc_3', step: 3,
+          label: 'Check In on Colleague Well-Being', labelZh: '关心同事状态与减压',
+          patientLine: 'Glad you get some rest! The ER looked packed when I walked past.',
+          prompt: 'Select the most supportive response:',
+          options: [
+            { text: 'It really was busy—the whole team worked well together, and taking a short breather helps everyone stay sharp.', ok: true, fb: 'Positive team mindset and natural reflection on pacing during long shifts.' },
+            { text: 'Nobody should ever take breaks during a shift.', ok: false, fb: 'Fatigue increases clinical errors—short breaks support patient safety.' },
+            { text: 'I never talk to coworkers.', ok: false, fb: 'Strong team rapport improves communication under pressure.' }
+          ]
+        },
+        {
+          id: 'cf_enc_4', step: 4,
+          label: 'Wrap Up & Head Back', labelZh: '礼貌告别返回科室',
+          patientLine: 'Here is your iced latte—hope the rest of your shift goes smoothly!',
+          prompt: 'Choose a warm closing line:',
+          options: [
+            { text: 'Thanks so much, Leo! Have a great afternoon—I will catch you tomorrow morning.', ok: true, fb: 'Natural, warm workplace sign-off.' },
+            { text: 'Handover complete. End of interaction.', ok: false, fb: 'Too robotic for everyday social English.' },
+            { text: 'Walk away without saying anything.', ok: false, fb: 'A quick thank-you builds friendly campus community.' }
+          ]
+        }
+      ]
     }
   },
 
