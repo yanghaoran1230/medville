@@ -1549,5 +1549,24 @@
     animate();
   }
 
-  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray, setTimeOfDay };
+  // GLB 自定义精致模型加载钩子（若 assets/models/<name>.glb 存在则自动替换程序化模型）
+  const gltfLoader = (typeof THREE !== 'undefined' && THREE.GLTFLoader) ? new THREE.GLTFLoader() : null;
+  function tryLoadGlb(filename, targetGroup, opts = {}) {
+    if (!gltfLoader) return;
+    gltfLoader.load(
+      `assets/models/${filename}`,
+      (gltf) => {
+        const model = gltf.scene;
+        if (opts.scale) model.scale.setScalar(opts.scale);
+        if (opts.y) model.position.y = opts.y;
+        model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+        while (targetGroup.children.length > 0) targetGroup.remove(targetGroup.children[0]);
+        targetGroup.add(model);
+      },
+      undefined,
+      () => { /* 模型未放置时静默保留内置程序化 3D 模型 */ }
+    );
+  }
+
+  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray, setTimeOfDay, tryLoadGlb };
 })(window);
