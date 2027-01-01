@@ -938,6 +938,14 @@
     if (state.deck[deckIdx]) speak(state.deck[deckIdx].word, 1.0);
   };
 
+  document.getElementById('btnTimeOfDay').onclick = () => {
+    const m = MedVille3D.setTimeOfDay();
+    const icon = m === 'day' ? '☀️' : m === 'sunset' ? '🌅' : '🌙';
+    const label = m === 'day' ? '晴昼模式' : m === 'sunset' ? '黄昏模式' : '夜班模式';
+    document.getElementById('btnTimeOfDay').textContent = icon;
+    showToast(`已切换：${label}`);
+  };
+
   document.getElementById('btnToggleCam').onclick = () => {
     const cam = MedVille3D.toggleCameraMode();
     showToast(cam === 'top' ? '已切换：俯视图' : (cam === 'follow' ? '已切换：跟随漫游' : '已切换：自由视角'));

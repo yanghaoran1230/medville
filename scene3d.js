@@ -8,6 +8,8 @@
 
 (function (global) {
   let scene, camera, renderer, raycaster, mouse;
+  let hemiLight, sunLight, fillLight;
+  let timeOfDay = 'day'; // day | sunset | night
   let containerEl, labelLayerEl;
   let activeGroup = null;
   let groundMesh = null;
@@ -171,6 +173,31 @@
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 124px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', 128, 134);
     return new THREE.CanvasTexture(c);
+  }
+
+  function setTimeOfDay(mode) {
+    timeOfDay = mode || (timeOfDay === 'day' ? 'sunset' : timeOfDay === 'sunset' ? 'night' : 'day');
+    if (!hemiLight || !sunLight || !fillLight) return timeOfDay;
+    if (timeOfDay === 'day') {
+      hemiLight.color.setHex(0xfffaf0); hemiLight.groundColor.setHex(0xc8b493); hemiLight.intensity = 0.88;
+      sunLight.color.setHex(0xfff0cc); sunLight.intensity = 0.98;
+      fillLight.intensity = 0.34;
+      if (scene.fog) scene.fog.color.setHex(currentMode === 'town' ? 0xdbeaf0 : 0xefe9dd);
+      if (renderer) renderer.toneMappingExposure = 0.96;
+    } else if (timeOfDay === 'sunset') {
+      hemiLight.color.setHex(0xffd7b5); hemiLight.groundColor.setHex(0x8c644d); hemiLight.intensity = 0.72;
+      sunLight.color.setHex(0xffa96b); sunLight.intensity = 1.15;
+      fillLight.intensity = 0.28;
+      if (scene.fog) scene.fog.color.setHex(0xe8c7b0);
+      if (renderer) renderer.toneMappingExposure = 0.92;
+    } else {
+      hemiLight.color.setHex(0x4b6a82); hemiLight.groundColor.setHex(0x212c30); hemiLight.intensity = 0.58;
+      sunLight.color.setHex(0x8cb5d6); sunLight.intensity = 0.55;
+      fillLight.intensity = 0.26;
+      if (scene.fog) scene.fog.color.setHex(0x1e2c33);
+      if (renderer) renderer.toneMappingExposure = 0.86;
+    }
+    return timeOfDay;
   }
 
   function makeSlatTexture() {
@@ -829,10 +856,20 @@
     const wallColor = roomId === 'pharmacy' ? 0xe5efe9 : roomId === 'cafe' ? 0xf6e9d7 : roomId === 'lab' || roomId === 'or' ? 0xe2ebf0 : roomId === 'peds' ? 0xfcf2e5 : roomId === 'obgyn' ? 0xf8ebec : roomId === 'academic' ? 0xe4e8ed : 0xf4ede1;
     addBox(activeGroup, W, 3.9, 0.3, 0, 1.95, -D / 2, wallColor);
     addBox(activeGroup, 0.3, 3.9, D, -W / 2, 1.95, 0, wallColor);
-    // 护墙板腰线 & 踢脚线 & 顶线
-    addBox(activeGroup, W, 0.24, 0.36, 0, 0.12, -D / 2 + 0.03, 0xcabfaa, false);
-    addBox(activeGroup, 0.36, 0.24, D, -W / 2 + 0.03, 0.12, 0, 0xcabfaa, false);
-    addBox(activeGroup, W, 0.08, 0.34, 0, 1.05, -D / 2 + 0.03, 0xd8cfc0, false);
+    // 护墙板腰线（Murmur Falls 经典鼠尾草绿 / 临床灰蓝分区墙面）
+    const wainscotColor =
+      roomId === 'pharmacy' ? 0xcad8cf :
+      roomId === 'ward' ? 0xc7d7d9 :
+      roomId === 'cafe' ? 0xdcc3a6 :
+      roomId === 'peds' ? 0xf0d5ba :
+      roomId === 'obgyn' ? 0xe8cdd2 :
+      0xcfd8d6;
+    addBox(activeGroup, W, 1.05, 0.32, 0, 0.525, -D / 2 + 0.01, wainscotColor, false);
+    addBox(activeGroup, 0.32, 1.05, D, -W / 2 + 0.01, 0.525, 0, wainscotColor, false);
+    addBox(activeGroup, W, 0.24, 0.36, 0, 0.12, -D / 2 + 0.03, 0xb8aa92, false);
+    addBox(activeGroup, 0.36, 0.24, D, -W / 2 + 0.03, 0.12, 0, 0xb8aa92, false);
+    addBox(activeGroup, W, 0.09, 0.36, 0, 1.06, -D / 2 + 0.03, 0xfaf7f0, false);
+    addBox(activeGroup, 0.36, 0.09, D, -W / 2 + 0.03, 1.06, 0, 0xfaf7f0, false);
     addBox(activeGroup, W + 0.1, 0.12, 0.36, 0, 3.94, -D / 2, 0xb8aa92, false);
     addBox(activeGroup, 0.36, 0.12, D + 0.1, -W / 2, 3.94, 0, 0xb8aa92, false);
 
@@ -1417,17 +1454,18 @@
     }
     container.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xc8b493, 0.88));
-    const sun = new THREE.DirectionalLight(0xfff0cc, 0.98);
-    sun.position.set(18, 30, 20); sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.near = 2; sun.shadow.camera.far = 85;
-    sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
-    sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
-    scene.add(sun);
+    hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xc8b493, 0.88);
+    scene.add(hemiLight);
+    sunLight = new THREE.DirectionalLight(0xfff0cc, 0.98);
+    sunLight.position.set(18, 30, 20); sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 2; sunLight.shadow.camera.far = 85;
+    sunLight.shadow.camera.left = -30; sunLight.shadow.camera.right = 30;
+    sunLight.shadow.camera.top = 30; sunLight.shadow.camera.bottom = -30;
+    scene.add(sunLight);
 
-    const fill = new THREE.DirectionalLight(0xcfe8f5, 0.34);
-    fill.position.set(-18, 12, -16); scene.add(fill);
+    fillLight = new THREE.DirectionalLight(0xcfe8f5, 0.34);
+    fillLight.position.set(-18, 12, -16); scene.add(fillLight);
 
     raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2();
 
@@ -1470,5 +1508,5 @@
     animate();
   }
 
-  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray };
+  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray, setTimeOfDay };
 })(window);
