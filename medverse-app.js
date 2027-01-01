@@ -1124,6 +1124,55 @@
     render();
   }
 
+  let opqrstState = { score: 7, onset: 'sudden', quality: 'heavy pressure', region: 'chest', rad: 'left arm' };
+
+  function openOpqrstWorkshop() {
+    const body = document.getElementById('vhRightBody');
+    if (!body) return;
+    if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
+    const faces = ['😊', '🙂', '🙂', '😐', '😕', '😟', '😣', '😖', '😫', '😭', '😱'];
+    const sevLabel = (n) => n === 0 ? '无痛 No pain' : n <= 3 ? '轻度 Mild' : n <= 6 ? '中度 Moderate' : '重度 Severe';
+    const render = () => {
+      const o = opqrstState;
+      const line = `The patient reports ${o.onset} ${o.quality} pain in the ${o.region}, radiating to the ${o.rad}, rated ${o.score} out of 10.`;
+      const stCls = o.score >= 7 ? 'critical' : o.score >= 4 ? 'warning' : 'normal';
+      body.innerHTML = `
+        <div class="vc-layer">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <label style="margin:0">🩹 疼痛与 OPQRST 工坊</label>
+            <span class="vitals-status ${stCls}">${faces[o.score]} ${o.score}/10 · ${sevLabel(o.score)}</span>
+          </div>
+          <div class="vitals-row" style="margin-top:8px">
+            <label><span>S · 疼痛评分 (0–10)</span><strong>${o.score}</strong></label>
+            <input type="range" id="opScore" min="0" max="10" value="${o.score}">
+          </div>
+          <div class="sm muted" style="margin:6px 0 3px">O · 起病速度 (Onset)</div>
+          <div class="chip-wrap">${[['sudden','突然'],['gradual','逐渐'],['intermittent','间歇']].map(([k,z])=>`<button class="chip ${o.onset===k?'active':''}" data-op-on="${k}">${k} (${z})</button>`).join('')}</div>
+          <div class="sm muted" style="margin:8px 0 3px">Q · 疼痛性质 (Quality)</div>
+          <div class="chip-wrap">${[['heavy pressure','压榨感'],['sharp','刺痛'],['burning','烧灼感'],['dull aching','钝痛']].map(([k,z])=>`<button class="chip ${o.quality===k?'active':''}" data-op-q="${k}">${k} (${z})</button>`).join('')}</div>
+          <div class="sm muted" style="margin:8px 0 3px">R · 放射部位 (Radiation)</div>
+          <div class="chip-wrap">${[['left arm','左臂'],['jaw','下颌'],['back','后背'],['no radiation','无放射']].map(([k,z])=>`<button class="chip ${o.rad===k?'active':''}" data-op-r="${k}">${k} (${z})</button>`).join('')}</div>
+          <div class="findit-target" style="text-align:left;font-size:12.5px;line-height:1.55;margin-top:10px">${esc(line)}</div>
+          <div class="vc-actions">
+            <button class="mv-btn-primary sm" id="opSpeak">🔊 1.0× 朗读</button>
+            <button class="mv-btn-secondary sm" id="opSlow">0.75×</button>
+            <button class="mv-btn-ghost sm" id="opBack">← 返回</button>
+          </div>
+        </div>`;
+      document.getElementById('opScore')?.addEventListener('input', (e) => { opqrstState.score = parseInt(e.target.value, 10); render(); });
+      body.querySelectorAll('[data-op-on]').forEach((b) => b.addEventListener('click', () => { opqrstState.onset = b.dataset.opOn; render(); }));
+      body.querySelectorAll('[data-op-q]').forEach((b) => b.addEventListener('click', () => { opqrstState.quality = b.dataset.opQ; render(); }));
+      body.querySelectorAll('[data-op-r]').forEach((b) => b.addEventListener('click', () => { opqrstState.rad = b.dataset.opR; render(); }));
+      document.getElementById('opSpeak')?.addEventListener('click', () => { speak(line, 1.0); awardOnce('workshop:opqrst', 5, 'Completed OPQRST Workshop'); });
+      document.getElementById('opSlow')?.addEventListener('click', () => speak(line, 0.75));
+      document.getElementById('opBack')?.addEventListener('click', () => {
+        if (currentRightItem) renderObjectOrNpcCard(currentRightItem);
+        else renderWorldRightEmpty();
+      });
+    };
+    render();
+  }
+
   function renderMissionCard() {
     const body = document.getElementById('vhRightBody');
     if (!body) return;
@@ -1191,6 +1240,21 @@
           wb.style.marginTop = '6px';
           wb.textContent = state.uiLang === 'zh' ? '📈 打开体征播报工坊 (Vitals Reader)' : '📈 Open Vitals Reader Workshop';
           wb.addEventListener('click', openVitalsWorkshop);
+          box.appendChild(wb);
+        }
+      }, 60);
+    }
+    if (item && item.id === 'er-painchart') {
+      setTimeout(() => {
+        const box = document.getElementById('vhRightBody');
+        if (box && !document.getElementById('btnOpenOpqrstWs')) {
+          const wb = document.createElement('button');
+          wb.id = 'btnOpenOpqrstWs';
+          wb.className = 'mv-btn-primary sm';
+          wb.style.width = '100%';
+          wb.style.marginTop = '8px';
+          wb.textContent = state.uiLang === 'zh' ? '🩹 打开疼痛与 OPQRST 问诊工坊' : '🩹 Open Pain & OPQRST Workshop';
+          wb.addEventListener('click', openOpqrstWorkshop);
           box.appendChild(wb);
         }
       }, 60);
