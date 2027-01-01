@@ -972,6 +972,9 @@
       erEncLastFeedback = null;
     }
     currentRightItem = item;
+    if (window.MedVille3D && window.MedVille3D.playCharacterAnimation && item && item.id) {
+      window.MedVille3D.playCharacterAnimation(item.id, 'Wave');
+    }
     currentSubHidden = false;
     currentZhShown = (state.langMode === 'bilingual');
 
@@ -1149,6 +1152,9 @@
     document.getElementById('rcPlay').addEventListener('click', () => {
       if (!state.learnedVocab.includes(term)) state.learnedVocab.push(term);
       speak(line || term, 1.0, accent);
+      if (window.MedVille3D && window.MedVille3D.playCharacterAnimation && item && item.id) {
+        window.MedVille3D.playCharacterAnimation(item.id, 'Talk');
+      }
     });
     document.getElementById('rcSlow').addEventListener('click', () => speak(line || term, 0.75, accent));
     document.getElementById('rcFast').addEventListener('click', () => speak(line || term, 1.15, accent));
