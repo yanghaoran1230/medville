@@ -953,6 +953,10 @@
 
   function handleWorldSelect(entry) {
     if (!entry) return;
+    if (entry.type === 'exit' || entry.id === 'room-exit') {
+      enterWorld('town');
+      return;
+    }
     if (entry.type === 'building') {
       const targetRoom = entry.roomId || entry.id;
       if (targetRoom) {

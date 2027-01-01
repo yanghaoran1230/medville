@@ -1,6 +1,6 @@
 # MedVille 3D Asset Licenses Register
 
-> Track every external or original `.glb` model placed into `assets/models/`. **No external models are currently bundled** (only procedural Three.js geometry). Do not add unverified downloads without recording their exact license terms.
+> Track every original or external `.glb` model placed into `assets/models/`. **Current Status (Verified):** `33` original **Blender 4.2.9 LTS** `.glb` models (`2.92 MB` total) are bundled and registered in `assets/models/model-manifest.js`, with matching `.blend` sources stored outside the web root in `f:\MedVille-3D\blender\`. No unverified external downloads are bundled.
 
 | Asset File | Model ID | Source / Author | Original URL | License | Modifications | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
