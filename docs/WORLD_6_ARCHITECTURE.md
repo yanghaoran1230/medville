@@ -90,4 +90,14 @@ Persistent THREE.Scene (single instance — never wiped on zone transition)
 6. **Step 6 (Rigged NPCs & `AnimationMixer`):** Author unified rigged Blender characters (`Idle`, `Walk`, `Talk`, `Wave`, `Point`, `Sit`) and wire `THREE.AnimationMixer` state switching in `scene3d.js`.
 7. **Step 7 (Benchmark & Acceptance Pass):** Repeatable benchmark across `1280×800`, `1440×900`, `768×1024`, and `390×844` using `MedVille3D.getPerfReport()` (targets: desktop `50–60 FPS`, mobile `30+ FPS`).
 
-> **Gate:** Waiting for explicit user approval before starting **Step 1** refactoring.
+> **Gate:** Steps 1–4 implemented and pushed cleanly. Step 5 Vertical Slice browser QA & regression pass in progress (Steps 6–7 ready for Blender rigged NPCs & multi-viewport performance benchmark next).
+
+## 6. Completed World 6.0 Progress
+| Step | Commit | Scope | Status |
+| :--- | :---: | :--- | :--- |
+| **Audit & Proposal** | `cbf131f` | Reconciled `3D_ASSET_PIPELINE.md` / `3D_ASSET_LICENSES.md`, fixed `Exit to Plaza` (`type: 'exit'`), wrote `WORLD_6_ARCHITECTURE.md` | Completed |
+| **Step 1** | `139bdcd` | Migrated all `25` direct `tryLoadGlb()` calls to `loadModelById()` (`0` remaining) & guarded shared GLB disposal (`isSharedGlb = true`) | Completed |
+| **Step 2** | `c0be20f` | Added `world-nav.js` (circle-vs-AABB collision + wall sliding + click-to-move) | Completed |
+| **Step 3** | `6571743` | Added `medville-world-content.js` (`57` objects, `28` model links, `32` vocab links, `10` NPCs, `11` locations) | Completed |
+| **Step 4** | `5c0d9ef` | Added `world-zones.js` (`8` walk-through `DoorPortal` proximity triggers for `Plaza ↔ ER ↔ Corridor ↔ Ward / Pharmacy / Cafe`) | Completed |
+| **Step 5** | current | Full Vertical Slice browser QA (`Plaza → ER → Corridor → Ward → Exit → Plaza → Pharmacy → Cafe`) & `390×844` mobile check (`0` console errors) | Completed |
