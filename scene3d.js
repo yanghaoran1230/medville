@@ -21,6 +21,9 @@
   let ecgCanvasCtx = null;
   let ecgTexture = null;
   let ecgPhase = 0;
+  let posCanvasCtx = null;
+  let posTexture = null;
+  let pharmacyTrayGroup = null;
 
   let currentMode = 'town';
   let cameraMode = 'orbit'; // 'orbit' | 'top' | 'follow'
@@ -168,6 +171,101 @@
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 124px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', 128, 134);
     return new THREE.CanvasTexture(c);
+  }
+
+  function makeSlatTexture() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#c4a47c'; ctx.fillRect(0, 0, 128, 128);
+    for (let x = 0; x < 128; x += 12) {
+      ctx.fillStyle = '#9c7d56'; ctx.fillRect(x, 0, 3, 128);
+      ctx.fillStyle = '#d4b892'; ctx.fillRect(x + 3, 0, 4, 128);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1);
+    return t;
+  }
+
+  function makeSnellenTexture() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 384;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 384);
+    ctx.strokeStyle = '#1e5b5b'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 248, 376);
+    ctx.fillStyle = '#1f2421'; ctx.textAlign = 'center';
+    [
+      ['E', 72, 82], ['F P', 48, 142], ['T O Z', 36, 194],
+      ['L P E D', 28, 240], ['P E C F D', 22, 282], ['E D F C Z P', 16, 320]
+    ].forEach(([txt, sz, y]) => {
+      ctx.font = `bold ${sz}px Georgia, serif`; ctx.fillText(txt, 128, y);
+    });
+    ctx.fillStyle = '#2c6e53'; ctx.fillRect(36, 156, 184, 5);
+    ctx.fillStyle = '#b44437'; ctx.fillRect(36, 254, 184, 5);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function createPosTexture() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 170;
+    posCanvasCtx = c.getContext('2d');
+    posTexture = new THREE.CanvasTexture(c);
+    updatePosScreen({ items: [], total: '0.00', allergy: 'CHECK ALLERGY' });
+    return posTexture;
+  }
+
+  function updatePosScreen(info) {
+    if (!posCanvasCtx || !posTexture) return;
+    const ctx = posCanvasCtx;
+    ctx.fillStyle = '#122120'; ctx.fillRect(0, 0, 256, 170);
+    ctx.fillStyle = '#1e5b5b'; ctx.fillRect(0, 0, 256, 30);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px monospace'; ctx.fillText('MEDVILLE POS / MAR', 10, 20);
+    ctx.fillStyle = (info.allergy || '').includes('SAFE') ? '#6cf0aa' : '#ffd166';
+    ctx.font = 'bold 12px monospace'; ctx.fillText(info.allergy || 'CHECK ALLERGY', 10, 50);
+    ctx.fillStyle = '#dce8e6'; ctx.font = '12px monospace';
+    (info.items || []).slice(0, 3).forEach((ln, i) => ctx.fillText(ln, 10, 74 + i * 20));
+    ctx.fillStyle = '#58c7f3'; ctx.font = 'bold 20px monospace';
+    ctx.fillText('TOTAL $' + (info.total || '0.00'), 10, 152);
+    posTexture.needsUpdate = true;
+  }
+
+  function updatePharmacyTray(count, allergySafe) {
+    if (pharmacyTrayGroup) {
+      while (pharmacyTrayGroup.children.length > 0) pharmacyTrayGroup.remove(pharmacyTrayGroup.children[0]);
+      addBox(pharmacyTrayGroup, 1.35, 0.08, 0.78, 0, 0.04, 0, 0x2c6e53, false);
+      if (count >= 1) addBox(pharmacyTrayGroup, 0.42, 0.03, 0.52, -0.36, 0.1, 0, 0xffffff, false);
+      if (count >= 2) addBox(pharmacyTrayGroup, 0.28, 0.03, 0.18, -0.36, 0.12, 0.22, 0x5aa3a1, false);
+      if (count >= 3) addBox(pharmacyTrayGroup, 0.28, 0.34, 0.24, 0.06, 0.25, -0.05, 0x457b9d);
+      if (count >= 4) addBox(pharmacyTrayGroup, 0.24, 0.28, 0.24, 0.38, 0.22, 0.04, 0xb44437);
+    }
+    const items = [];
+    if (count >= 1) items.push('1. Rx Sheet Verified');
+    if (count >= 3) items.push('2. Atorvastatin  $9.99');
+    if (count >= 4) items.push('3. Acetaminophen $5.49');
+    const total = count >= 4 ? '15.48' : count >= 3 ? '9.99' : '0.00';
+    updatePosScreen({
+      items, total,
+      allergy: allergySafe ? 'ALLERGY SAFE: NO PEN.' : 'CHECK ALLERGY FLAG'
+    });
+  }
+
+  function makeFireExtinguisher(x, z) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.78, 12), mat(0xc0392b, 0.45, 0.2));
+    body.position.y = 0.45; body.castShadow = true; g.add(body);
+    addBox(g, 0.12, 0.16, 0.2, 0, 0.9, 0.06, 0x222625, false);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  function makePendantLamp(x, y, z) {
+    const g = new THREE.Group();
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.3, 6), mat(0x2d3332));
+    cord.position.y = y + 0.65; g.add(cord);
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xffd166, emissiveIntensity: 0.95 })
+    );
+    bulb.position.y = y; g.add(bulb);
+    g.position.set(x, 0, z);
+    return g;
   }
 
   function makePosterTexture(title, lines, accent = '#1e5b5b', bg = '#faf7f0') {
@@ -766,6 +864,26 @@
     const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 0.5, 10), mat(0xb8c2c4));
     stoolLeg.position.set(-1.6, 0.25, 2.1); activeGroup.add(stoolLeg);
 
+    // 建筑细节：红灭火器、暖色吊灯、Snellen 视力表、药房满墙药瓶
+    activeGroup.add(makeFireExtinguisher(5.5, -4.1));
+    if (roomId === 'pharmacy' || roomId === 'cafe') {
+      activeGroup.add(makePendantLamp(-1.2, 3.1, 0.2));
+      activeGroup.add(makePendantLamp(1.2, 3.1, 0.2));
+    }
+    if (roomId === 'er' || roomId === 'peds') {
+      const snellen = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 1.45, 0.08),
+        [mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), new THREE.MeshBasicMaterial({ map: makeSnellenTexture() }), mat(0xe0d8c8)]
+      );
+      snellen.position.set(4.5, 2.15, -D / 2 + 0.24);
+      activeGroup.add(snellen);
+      registerInteractable(snellen, {
+        type: 'eyetest', id: 'snellen-chart',
+        labelText: 'Snellen 视力表', subText: '点击开始测视力',
+        found: false, isTarget: false, yOffset: 1.05
+      });
+    }
+
     // 药房专属：满墙 18 个彩色药瓶木架！
     if (roomId === 'pharmacy') {
       const shelf = new THREE.Group();
@@ -998,7 +1116,22 @@
         const coat = id === 'ph-pharmacist' || id === 'lab-drwu' ? 0xffffff : id === 'wd-nurse' || id === 'ob-elena' ? 0x5d9ab0 : id === 'cf-barista' ? 0x6c4c34 : id === 'or-drpark' ? 0x2e6478 : id === 'pd-drmaya' ? 0xd98643 : 0x506173;
         const npc = makeCharacter({ coat, scrubs: 0x1e5b5b, hasSteth: id !== 'cf-barista' });
         g.add(npc);
-        if (id === 'ph-pharmacist' || id === 'cf-barista') addBox(g, 3.5, 1.0, 0.98, 0, 0.5, 0.98, id === 'cf-barista' ? 0xa37850 : 0xdcc5a4);
+        if (id === 'ph-pharmacist' || id === 'cf-barista') {
+          const slatMat = new THREE.MeshStandardMaterial({ map: makeSlatTexture(), roughness: 0.78 });
+          addBox(g, 3.55, 1.02, 0.98, 0, 0.51, 0.98, id === 'cf-barista' ? 0xa37850 : slatMat);
+          addBox(g, 3.65, 0.09, 1.12, 0, 1.04, 0.98, 0xf6f1e6, false);
+          if (id === 'ph-pharmacist') {
+            const posStand = new THREE.Group();
+            addBox(posStand, 0.14, 0.26, 0.14, 0, 1.18, 0.85, 0x3b4442, false);
+            const posScr = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.62), new THREE.MeshBasicMaterial({ map: createPosTexture() }));
+            posScr.position.set(0, 1.56, 0.95); posStand.add(posScr);
+            posStand.position.set(1.05, 0, 0.1); g.add(posStand);
+
+            pharmacyTrayGroup = new THREE.Group();
+            pharmacyTrayGroup.position.set(-0.45, 1.08, 1.02); g.add(pharmacyTrayGroup);
+            updatePharmacyTray(0, false);
+          }
+        }
         g.position.set(0, 0, -0.8);
         return { mesh: g, yOffset: 2.38 };
       }
@@ -1334,5 +1467,5 @@
     animate();
   }
 
-  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar };
+  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray };
 })(window);

@@ -260,6 +260,11 @@
       enterView(entry.id);
       return;
     }
+    if (entry.type === 'eyetest') {
+      gameTab = 'eyetest';
+      openGames();
+      return;
+    }
 
     const item = entry.item;
     speak(item.en, 1.0);
@@ -299,6 +304,12 @@
       playChime('tap');
     }
 
+    // 药房物理托盘 & 实时 3D POS 联动！
+    if (state.currentView === 'pharmacy' && MedVille3D.updatePharmacyTray) {
+      const hasAllergy = state.inventory.some((x) => x.id === 'inv-allergy');
+      const count = Math.min(4, state.inventory.length + (item.id === 'ph-poster' ? 2 : 1));
+      MedVille3D.updatePharmacyTray(count, hasAllergy);
+    }
     renderDock();
     renderObjective();
     MedVille3D.refreshState(state.foundIds, getCurrentQuest());
@@ -706,6 +717,45 @@
       };
       document.getElementById('dNext').onclick = () => { gIdx += 1; renderGame(); };
       speak(cur.text, 1.0);
+      return;
+    }
+
+    // 视力表测验 (Snellen Eye Test — 致敬 Murmur Falls 诊室互动！)
+    if (gameTab === 'eyetest') {
+      const letters = ['E', 'F', 'P', 'T', 'O', 'Z', 'L', 'D', 'C'];
+      const target = letters[gIdx % letters.length];
+      body.innerHTML = `
+        <div class="game-box" style="text-align:center">
+          <span class="badge-soft">Snellen 视力表测验 · 20/200 → 20/30</span>
+          <div style="font-size:13px;color:#545d58;margin:10px 0">听发音，在视力表上指认听到的字母！</div>
+          <button class="btn-primary" id="eyePlay">🔊 朗读字母</button>
+          <div style="background:#fff;border:3px solid #1e5b5b;border-radius:12px;padding:16px;margin:14px auto;max-width:260px">
+            <div id="eyeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+          </div>
+          <div id="eyeResult" style="font-size:13px"></div>
+          <div class="modal-actions" style="justify-content:center"><button class="btn-outline" id="eyeNext">下一个字母 →</button></div>
+        </div>
+      `;
+      const grid = document.getElementById('eyeGrid');
+      letters.forEach((lt) => {
+        const b = document.createElement('button');
+        b.className = 'g-tile serif';
+        b.style.fontSize = '24px';
+        b.style.fontWeight = '700';
+        b.textContent = lt;
+        b.onclick = () => {
+          const ok = lt === target;
+          playChime(ok ? 'ok' : 'bad');
+          if (ok) addXp(10);
+          document.getElementById('eyeResult').innerHTML = ok
+            ? `<span style="color:#2c6e53;font-weight:700">✓ 正确！就是字母 ${target} (+10 XP)</span>`
+            : `<span style="color:#b44437">听起来像 ${lt}，再听一次试试！</span>`;
+        };
+        grid.appendChild(b);
+      });
+      document.getElementById('eyePlay').onclick = () => speak(target, 0.85);
+      document.getElementById('eyeNext').onclick = () => { gIdx += 1; renderGame(); };
+      speak(target, 0.85);
       return;
     }
 
