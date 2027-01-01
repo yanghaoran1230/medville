@@ -71,7 +71,8 @@ window.MEDVILLE_WORLD = {
       progressEmpty: '暂无记录 — 先去 3D 医院完成你的第一次探索或病例练习吧！',
       realStudyTime: '真实活跃时长',
       todaysGoal: '今日目标',
-      unassessed: '未测定'
+      unassessed: '未测定',
+      learningCardKicker: '学习卡片'
     },
     en: {
       brandSub: 'Medical English World',

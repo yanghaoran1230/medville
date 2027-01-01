@@ -670,11 +670,13 @@
     const lemma = lemmatize(key);
     const lex = WORLD.phraseLexicon[key] || WORLD.phraseLexicon[lemma];
     const vocab = resolveVocabEntry(key) || resolveVocabEntry(lemma);
-    const isMatched = !!(lex || vocab);
+    const basicHit = (!vocab && !lex && window.MEDVILLE_BASIC_LEXICON) ? window.MEDVILLE_BASIC_LEXICON.lookup(key) : null;
+    const rootHint = (!vocab && !lex && !basicHit && window.MEDVILLE_BASIC_LEXICON) ? window.MEDVILLE_BASIC_LEXICON.guessRoot(key) : null;
+    const isMatched = !!(lex || vocab || basicHit);
     const word = vocab ? vocab.word : rawTok;
-    const zh = vocab ? vocab.zh : (lex ? lex.zh : '暂未收录完整医学释义（可朗读跟读）');
-    const pos = vocab ? vocab.pos : (lex ? lex.pos : 'unlisted word');
-    const def = vocab ? vocab.definition : (lex ? lex.def : `Not yet in our curated medical glossary. Tap Listen to hear “${rawTok}”.`);
+    const zh = vocab ? vocab.zh : (lex ? lex.zh : (basicHit ? basicHit.zh : (rootHint ? `词根提示：${rootHint}` : '暂未收录词典 · 可先听发音记住语境')));
+    const pos = vocab ? vocab.pos : (lex ? lex.pos : (basicHit ? '基础高频词' : (rootHint ? '词根推测' : '扩展词汇')));
+    const def = vocab ? vocab.definition : (lex ? lex.def : (basicHit ? `高频日常/问诊基础词（原形：${basicHit.base}）` : (rootHint ? `${rootHint}。点击朗读记住发音！` : `暂未收录词典，点击「朗读」听取 “${rawTok}” 的标准英文发音。`)));
     const rel = vocab ? vocab.related : (lex ? lex.rel : []);
     const reg = (lex && lex.register) ? lex.register : (vocab ? 'clinical' : '');
     const saved = state.savedVocab.includes(word);
@@ -1399,11 +1401,11 @@
       <h3 style="color:var(--navy);font-size:16px">${t('interactionTitle')}</h3>
       <p class="sm muted" style="margin-top:6px">${t('interactionDesc')}</p>
       <div class="vc-layer" style="margin-top:14px">
-        <label>Try Clicking a Phrase</label>
+        <label>${state.uiLang === 'zh' ? '试试点击句子里的单词' : 'Try Clicking a Phrase'}</label>
         <p style="line-height:1.8">${tokenizeSentence("I've been having severe chest pain and feel short of breath.")}</p>
       </div>
       <div class="vc-layer" style="margin-top:12px">
-        <label>Campus Tip</label>
+        <label>${state.uiLang === 'zh' ? '新手小贴士' : 'Campus Tip'}</label>
         <p class="sm muted">${state.uiLang === 'zh' ? '进入急诊科后，点击患者 Mr. Chen、监护仪或过敏腕带即可推动主线并收集物品。' : 'Enter the Emergency Department and click Mr. Chen, the monitor, or the allergy band to advance the storyline.'}</p>
       </div>
     `;
@@ -1545,7 +1547,7 @@
       if (!state.completedStorySteps.includes(s.id)) {
         const prevDone = stepIdx === 0 || state.completedStorySteps.includes(steps[stepIdx - 1].id);
         if (!prevDone) {
-          toast(`Complete previous step first: ${steps[stepIdx - 1].title}`);
+          toast(state.uiLang === 'zh' ? `先去完成上一步：${steps[stepIdx - 1].zh || steps[stepIdx - 1].title}` : `Complete previous step first: ${steps[stepIdx - 1].title}`);
         } else {
           state.completedStorySteps.push(s.id);
           addXp(10, `Storyline: ${s.title}`);
@@ -1742,7 +1744,7 @@
         }
       } else {
         fb.style.color = 'var(--warn)';
-        fb.textContent = `💡 Good try! Compare with model: “${erAct.produceModel}”`;
+        fb.textContent = state.uiLang === 'zh' ? `💡 很棒的尝试！参考地道说法：“${erAct.produceModel}”` : `💡 Good try! Compare with model: “${erAct.produceModel}”`;
       }
     });
 
