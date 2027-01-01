@@ -6,6 +6,9 @@
   const WORLD = window.MEDVILLE_WORLD;
   const LEGACY = window.MEDVILLE_DATA || { rooms: {}, quests: [] };
   const STORAGE_KEY = 'medville_world_v2';
+  const BACKUP_KEY = 'medville_world_v2_backup';
+  const LEGACY_KEYS = ['medverse_state_v1'];
+  const CURRENT_SCHEMA_VERSION = 2;
 
   // Clean real initial state — ZERO fake demo data!
   const defaultState = {
@@ -73,28 +76,105 @@
   let isRecording = false;
   let currentRightItem = null;
 
-  function loadState() {
+  function backupRaw(rawStr, reason) {
+    if (!rawStr) return;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed, { schemaVersion: 2 });
-      }
-      // Safe non-destructive migration from v1 if present
-      const legacyRaw = localStorage.getItem('medverse_state_v1');
-      if (legacyRaw) {
-        const old = JSON.parse(legacyRaw);
-        const migrated = JSON.parse(JSON.stringify(defaultState));
-        if (Array.isArray(old.savedVocab)) migrated.savedVocab = old.savedVocab;
-        if (Array.isArray(old.completedUnits)) migrated.completedUnits = old.completedUnits;
-        if (Array.isArray(old.readingsDone)) migrated.readingsDone = old.readingsDone;
-        if (old.accent) migrated.accent = old.accent;
-        return migrated;
-      }
-      return JSON.parse(JSON.stringify(defaultState));
-    } catch {
-      return JSON.parse(JSON.stringify(defaultState));
+      localStorage.setItem(BACKUP_KEY, JSON.stringify({
+        reason: reason || 'auto',
+        backedUpAt: new Date().toISOString(),
+        raw: rawStr
+      }));
+    } catch {}
+  }
+
+  function validateStateShape(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      return { ok: false, error: 'Root payload must be a JSON object.' };
     }
+    const arrayKeys = [
+      'vhFoundIds', 'completedStorySteps', 'completedSideMissions', 'inventory',
+      'savedVocab', 'learnedVocab', 'practicedVocab', 'retainedVocab',
+      'erActionsDone', 'completedUnits', 'organsVisited', 'practiceHistory',
+      'readingsDone', 'roomsVisited'
+    ];
+    for (const k of arrayKeys) {
+      if (obj[k] !== undefined && !Array.isArray(obj[k])) {
+        return { ok: false, error: `Field "${k}" must be an array.` };
+      }
+    }
+    const numKeys = ['xp', 'activeSeconds', 'sessionSeconds', 'srsReviewedToday'];
+    for (const k of numKeys) {
+      if (obj[k] !== undefined && (typeof obj[k] !== 'number' || !Number.isFinite(obj[k]) || obj[k] < 0)) {
+        return { ok: false, error: `Field "${k}" must be a non-negative number.` };
+      }
+    }
+    if (obj.srsData !== undefined && (typeof obj.srsData !== 'object' || obj.srsData === null || Array.isArray(obj.srsData))) {
+      return { ok: false, error: 'Field "srsData" must be an object.' };
+    }
+    return { ok: true };
+  }
+
+  function migrateState(parsed) {
+    const base = JSON.parse(JSON.stringify(defaultState));
+    // Preserve ALL existing and unknown legacy fields
+    const merged = Object.assign({}, base, parsed);
+    // Ensure required collections stay valid
+    if (!Array.isArray(merged.savedVocab)) merged.savedVocab = [];
+    if (!Array.isArray(merged.completedUnits)) merged.completedUnits = [];
+    if (!Array.isArray(merged.readingsDone)) merged.readingsDone = [];
+    if (!Array.isArray(merged.practiceHistory)) {
+      merged.practiceHistory = Array.isArray(merged.simReports) ? merged.simReports : [];
+    }
+    if (!merged.srsData || typeof merged.srsData !== 'object' || Array.isArray(merged.srsData)) {
+      merged.srsData = {};
+    }
+    if (typeof merged.xp !== 'number' || !Number.isFinite(merged.xp) || merged.xp < 0) merged.xp = 0;
+    if (typeof merged.activeSeconds !== 'number' || !Number.isFinite(merged.activeSeconds) || merged.activeSeconds < 0) merged.activeSeconds = 0;
+    merged.schemaVersion = CURRENT_SCHEMA_VERSION;
+    return merged;
+  }
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.schemaVersion || parsed.schemaVersion < CURRENT_SCHEMA_VERSION) {
+          backupRaw(raw, 'pre-migration');
+          const migrated = migrateState(parsed);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+        const check = validateStateShape(parsed);
+        if (!check.ok) throw new Error(check.error);
+        return migrateState(parsed);
+      } catch {
+        // Attempt recovery from backup without deleting original raw data
+        try {
+          const bkRaw = localStorage.getItem(BACKUP_KEY);
+          if (bkRaw) {
+            const bk = JSON.parse(bkRaw);
+            const recovered = migrateState(JSON.parse(bk.raw));
+            return recovered;
+          }
+        } catch {}
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    // Safe non-destructive migration from legacy keys (never removes legacy key!)
+    for (const legacyKey of LEGACY_KEYS) {
+      const legacyRaw = localStorage.getItem(legacyKey);
+      if (!legacyRaw) continue;
+      try {
+        backupRaw(legacyRaw, `pre-migrate-${legacyKey}`);
+        const old = JSON.parse(legacyRaw);
+        return migrateState(old);
+      } catch {
+        // Keep legacy data untouched and fall back cleanly
+      }
+    }
+    return JSON.parse(JSON.stringify(defaultState));
   }
 
   function saveState() {
@@ -1311,28 +1391,54 @@
       renderProgress();
     }));
     document.getElementById('btnExport').addEventListener('click', () => {
+      const payload = Object.assign({}, state, {
+        schemaVersion: CURRENT_SCHEMA_VERSION,
+        app: 'MedVille',
+        exportedAt: new Date().toISOString()
+      });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = 'medville-world-progress.json';
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      a.download = `medville-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+      toast('JSON backup exported');
     });
     document.getElementById('btnImport').addEventListener('click', () => {
       document.getElementById('importFileInput').click();
     });
     document.getElementById('importFileInput').addEventListener('change', (ev) => {
       const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || ''));
-          if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid JSON');
-          state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed, { schemaVersion: 2 });
+          const check = validateStateShape(parsed);
+          if (!check.ok) throw new Error(check.error);
+
+          const previewXp = typeof parsed.xp === 'number' ? parsed.xp : 0;
+          const previewVocab = Array.isArray(parsed.savedVocab) ? parsed.savedVocab.length : 0;
+          const previewDate = parsed.exportedAt ? `\nExported: ${parsed.exportedAt}` : '';
+          const ok = confirm(
+            `Restore this MedVille backup?\n\n` +
+            `XP: ${previewXp} · Saved terms: ${previewVocab}${previewDate}\n\n` +
+            `Your current data will be automatically backed up to local storage first.`
+          );
+          if (!ok) return;
+
+          const currentRaw = localStorage.getItem(STORAGE_KEY);
+          if (currentRaw) backupRaw(currentRaw, 'pre-import');
+
+          const nextState = migrateState(parsed);
+          const postCheck = validateStateShape(nextState);
+          if (!postCheck.ok) throw new Error(postCheck.error);
+
+          state = nextState;
           saveState();
           renderProgress();
           toast('Progress restored from JSON backup');
-        } catch {
-          toast('Invalid backup file — please select a valid MedVille JSON export.');
+        } catch (err) {
+          toast(`Import failed: ${err && err.message ? err.message : 'Invalid JSON backup file.'}`);
         }
       };
       reader.readAsText(file);
