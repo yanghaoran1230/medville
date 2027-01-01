@@ -297,7 +297,7 @@ window.MEDVILLE_WORLD = {
       ambient: '“High-sensitivity troponin is elevated—please read back the exact number.”',
       voiceStyle: 'Male calm · crisp pace'
     },
-    'ph-pharm': {
+    'ph-pharmacist': {
       name: 'Dr. Hannah Park', role: 'Clinical Pharmacist', dept: 'Hospital Pharmacy',
       age: 35, accent: 'en-US', personality: 'Detail-oriented, supportive',
       bg: 'Prevents tenfold dosing errors and coaches clinicians away from unsafe abbreviations.',

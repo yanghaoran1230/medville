@@ -591,7 +591,7 @@ window.MEDVERSE_DATA = {
     { id: 'u12', code: 'UNIT 12', title: 'Clinical Handover & Academic Q&A', zh: 'SBAR 交接班与学术答辩', level: 'C1', minutes: 20, scene: 'academic', vocab: ['SBAR', 'IMRaD', 'Sample size'], listening: 'Your sample size seems modest. Are further multicenter trials warranted?', speaking: 'That is a very thoughtful question. We acknowledge the modest sample size.', reading: 'SBAR keeps interprofessional handovers concise and actionable; academic Q&A stays polite and data-driven.', writing: 'Write a 4-line SBAR handover for a chest pain patient.', quiz: { q: 'Best response to a tough reviewer comment?', opts: ['You are wrong.', 'Thank you for this thoughtful point; we acknowledge the modest sample size.', 'Ignore it.'], ans: 1 } }
   ],
 
-  // 12 Anatomy Systems + Clickable 3D Organs & Sub-structures
+  // 7 Conceptual Anatomy Systems + Clickable 3D Organs & Sub-structures
   anatomySystems: [
     { id: 'body', name: 'Body Shell', zh: '体表轮廓', color: '#8FB6C4', layer: true },
     { id: 'skeletal', name: 'Skeletal', zh: '骨骼系统', color: '#E2DCC8', layer: true },
@@ -989,7 +989,7 @@ window.MEDVERSE_DATA = {
   achievements: [
     { id: 'first_word', icon: '📘', name: 'First Saved Term', zh: '收藏首个医学词汇', req: (s) => s.savedVocab.length >= 1 },
     { id: 'anatomy_exp', icon: '🫀', name: 'Anatomy Explorer', zh: '探索 3 个解剖器官', req: (s) => s.organsVisited.length >= 3 },
-    { id: 'first_sim', icon: '🩺', name: 'First Simulation', zh: '完成 1 次 AI 问诊模拟', req: (s) => s.simReports.length >= 1 },
+    { id: 'first_sim', icon: '🩺', name: 'First Simulation', zh: '完成 1 次临床对话练习', req: (s) => ((s.practiceHistory || s.simReports || []).length) >= 1 },
     { id: 'academy_start', icon: '🎓', name: 'Academy Scholar', zh: '完成 2 个课程单元', req: (s) => s.completedUnits.length >= 2 },
     { id: 'reader', icon: '📰', name: 'Medical Reader', zh: '完成 1 篇文献精读', req: (s) => s.readingsDone.length >= 1 },
     { id: 'streak_xp', icon: '⭐', name: 'Rising Clinician', zh: '累计达到 150 XP', req: (s) => s.xp >= 150 }

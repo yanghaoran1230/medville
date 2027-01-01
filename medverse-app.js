@@ -9,6 +9,7 @@
 
   // Clean real initial state — ZERO fake demo data!
   const defaultState = {
+    schemaVersion: 2,
     onboarded: false,
     uiLang: 'zh',            // 'zh' | 'en' (website basic UI language)
     langMode: 'guided',      // 'immersion' | 'guided' | 'bilingual'
@@ -65,6 +66,7 @@
   let activeAudio = null;
   let srsIdx = 0;
   let srsFlipped = false;
+  let srsShowAll = false;
   let currentSubHidden = false;
   let currentZhShown = false;
   let activeRecognition = null;
@@ -74,8 +76,22 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(defaultState));
-      return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed, { schemaVersion: 2 });
+      }
+      // Safe non-destructive migration from v1 if present
+      const legacyRaw = localStorage.getItem('medverse_state_v1');
+      if (legacyRaw) {
+        const old = JSON.parse(legacyRaw);
+        const migrated = JSON.parse(JSON.stringify(defaultState));
+        if (Array.isArray(old.savedVocab)) migrated.savedVocab = old.savedVocab;
+        if (Array.isArray(old.completedUnits)) migrated.completedUnits = old.completedUnits;
+        if (Array.isArray(old.readingsDone)) migrated.readingsDone = old.readingsDone;
+        if (old.accent) migrated.accent = old.accent;
+        return migrated;
+      }
+      return JSON.parse(JSON.stringify(defaultState));
     } catch {
       return JSON.parse(JSON.stringify(defaultState));
     }
@@ -818,11 +834,13 @@
     body.innerHTML = `
       <div class="an-grid">
         <div class="card">
-          <h3 style="color:var(--navy);font-size:15px">System Layers</h3>
+          <h3 style="color:var(--navy);font-size:15px">System Layers (7)</h3>
+          <p class="sm muted" style="margin-top:2px">7 conceptual procedural layers</p>
           <div class="an-layer-list" id="anLayers"></div>
-          <div class="mv-kicker" style="margin:14px 0 6px">ORGANS</div>
+          <div class="mv-kicker" style="margin:14px 0 6px">ORGANS (7)</div>
           <div class="chip-wrap" id="anChips"></div>
-          <button class="mv-btn-secondary sm" style="width:100%;margin-top:14px" id="anReset">Reset View</button>
+          <button class="mv-btn-secondary sm" style="width:100%;margin-top:12px" id="anReset">Reset View</button>
+          <button class="mv-btn-primary sm" style="width:100%;margin-top:8px" id="anQuizBtn">Anatomy Quiz (${DATA.anatomyQuiz.length})</button>
         </div>
         <div class="card an-stage">
           <div id="anatomy3d"></div>
@@ -830,6 +848,7 @@
         </div>
         <div class="card" id="anDetail"></div>
       </div>
+      <div class="card hidden" id="anQuizBox" style="margin-top:16px"></div>
     `;
     const layers = document.getElementById('anLayers');
     layers.innerHTML = DATA.anatomySystems.map((s) => `<label class="an-layer-toggle"><span><span class="an-layer-dot" style="background:${s.color}"></span>${esc(s.name)}</span><input type="checkbox" checked data-layer="${s.id}" /></label>`).join('');
@@ -840,6 +859,7 @@
     chips.querySelectorAll('[data-organ]').forEach((b) => b.addEventListener('click', () => selectOrgan(b.dataset.organ)));
 
     document.getElementById('anReset').addEventListener('click', () => { if (window.Anatomy3D) window.Anatomy3D.resetCamera(); });
+    document.getElementById('anQuizBtn').addEventListener('click', openAnatomyQuizInLearn);
 
     const container = document.getElementById('anatomy3d');
     setTimeout(() => {
@@ -863,6 +883,35 @@
       b.classList.toggle('active', b.dataset.organ === id);
     });
     renderOrganDetail(id);
+  }
+
+  function openAnatomyQuizInLearn() {
+    const box = document.getElementById('anQuizBox');
+    if (!box) return;
+    box.classList.remove('hidden');
+    let idx = 0, correct = 0;
+    const renderQ = () => {
+      if (idx >= DATA.anatomyQuiz.length) {
+        box.innerHTML = `<h3 style="color:var(--navy)">Anatomy Quiz Complete</h3><p class="sm" style="margin:6px 0">Score: <strong>${correct} / ${DATA.anatomyQuiz.length}</strong></p><button class="mv-btn-primary sm" id="aqClose">Close</button>`;
+        if (correct > 0) addXp(correct * 3, 'Anatomy Quiz');
+        document.getElementById('aqClose').addEventListener('click', () => box.classList.add('hidden'));
+        return;
+      }
+      const q = DATA.anatomyQuiz[idx];
+      box.innerHTML = `<div class="mv-kicker">ANATOMY QUIZ · ${idx + 1}/${DATA.anatomyQuiz.length}</div><h3 style="color:var(--navy);margin:6px 0">${esc(q.q)}</h3>${q.opts.map((o, i) => `<button class="dlg-opt" data-aq="${i}">${esc(o)}</button>`).join('')}<div id="aqFb" class="sm" style="margin-top:6px"></div>`;
+      box.querySelectorAll('[data-aq]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const ok = +b.dataset.aq === q.ans;
+          if (ok) correct++;
+          const fb = document.getElementById('aqFb');
+          fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+          fb.textContent = (ok ? '✓ Correct! ' : 'Not quite. ') + q.exp;
+          setTimeout(() => { idx++; renderQ(); }, 1000);
+        });
+      });
+    };
+    renderQ();
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function renderOrganDetail(id) {
@@ -1153,8 +1202,10 @@
     const sMins = Math.floor((state.sessionSeconds || 0) / 60);
     const sSecs = (state.sessionSeconds || 0) % 60;
     const pct = Math.min(100, Math.round((mins / 20) * 100));
-    const dueCount = state.savedVocab.filter((w) => !state.srsData[w] || (state.srsData[w].nextDue || 0) <= Date.now()).length;
-    const currentWord = state.savedVocab[srsIdx % (state.savedVocab.length || 1)];
+    const dueWords = state.savedVocab.filter((w) => !state.srsData[w] || (state.srsData[w].nextDue || 0) <= Date.now());
+    const dueCount = dueWords.length;
+    const queue = srsShowAll ? state.savedVocab : dueWords;
+    const currentWord = queue.length ? queue[srsIdx % queue.length] : null;
     const curSrs = currentWord ? (state.srsData[currentWord] || { intervalDays: 0, ease: 2.5, reps: 0 }) : null;
     const cardData = currentWord ? DATA.vocabulary.find((v) => v.word.toLowerCase() === currentWord.toLowerCase()) : null;
 
@@ -1168,6 +1219,8 @@
           </div>
           <div class="mv-head-actions">
             <button class="mv-btn-secondary sm" id="btnExport">Export JSON</button>
+            <button class="mv-btn-secondary sm" id="btnImport">Import JSON</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
             <button class="mv-btn-ghost sm" id="btnReset">Reset</button>
           </div>
         </div>
@@ -1180,12 +1233,15 @@
 
         <div class="grid-2">
           <div class="card">
-            <h3 style="color:var(--navy);margin-bottom:10px">SM-2 Spaced Repetition (${state.savedVocab.length} · Due: ${dueCount})</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+              <h3 style="color:var(--navy)">SM-2 Spaced Repetition (${state.savedVocab.length} · Due: ${dueCount})</h3>
+              ${state.savedVocab.length > 0 && dueCount === 0 ? `<button class="mv-btn-ghost sm" id="srsToggleAll">${srsShowAll ? 'Due Only' : 'Review Ahead'}</button>` : ''}
+            </div>
             ${currentWord ? `
               <div class="flashcard" id="srsCard">
                 <div class="mv-kicker">${srsFlipped ? 'DEFINITION' : 'TAP TO FLIP'}</div>
                 <h2 style="margin:10px 0">${esc(currentWord)}</h2>
-                <div class="sm muted">Interval: ${curSrs.intervalDays}d · Ease: ${curSrs.ease} · Reps: ${curSrs.reps}</div>
+                <div class="sm muted">Interval: ${curSrs.intervalDays === 0 ? '10m' : curSrs.intervalDays + 'd'} · Ease: ${curSrs.ease} · Reps: ${curSrs.reps}</div>
                 ${srsFlipped ? `<p style="margin-top:6px"><strong>${esc(cardData ? cardData.zh : 'Saved term')}</strong></p><p class="sm muted" style="margin-top:4px">${esc(cardData ? cardData.definition : '')}</p>` : ''}
               </div>
               <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap">
@@ -1194,7 +1250,7 @@
                 <button class="mv-btn-secondary sm" data-srs="good">Good</button>
                 <button class="mv-btn-primary sm" data-srs="easy">Easy (+5 XP)</button>
               </div>
-            ` : `<p class="sm muted">${t('progressEmpty')}</p>`}
+            ` : `<p class="sm muted">${state.savedVocab.length > 0 ? '🎉 All due cards reviewed! Click “Review Ahead” to practice early.' : t('progressEmpty')}</p>`}
           </div>
 
           <div class="card">
@@ -1207,11 +1263,23 @@
             `).join('') : `<p class="sm muted">${t('progressEmpty')}</p>`}
           </div>
         </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3 style="color:var(--navy);margin-bottom:10px">Achievements</h3>
+          <div class="grid-3">
+            ${DATA.achievements.map((a) => {
+              const unlocked = a.req(state);
+              return `<div class="ach-card ${unlocked ? 'unlocked' : ''}"><span class="ic">${a.icon}</span><div><strong style="font-size:13px;color:var(--navy)">${esc(a.name)}</strong><p class="sm muted">${esc(a.zh)}</p></div></div>`;
+            }).join('')}
+          </div>
+        </div>
       </div>
     `;
 
     const sc = document.getElementById('srsCard');
     if (sc) sc.addEventListener('click', () => { srsFlipped = !srsFlipped; renderProgress(); });
+    const srsToggle = document.getElementById('srsToggleAll');
+    if (srsToggle) srsToggle.addEventListener('click', () => { srsShowAll = !srsShowAll; srsIdx = 0; srsFlipped = false; renderProgress(); });
     el.querySelectorAll('[data-srs]').forEach((b) => b.addEventListener('click', () => {
       const w = currentWord;
       if (!w) return;
@@ -1219,7 +1287,7 @@
       const q = qMap[b.dataset.srs] || 4;
       const rec = state.srsData[w] || { intervalDays: 0, ease: 2.5, reps: 0, nextDue: Date.now() };
       if (q < 3) {
-        rec.reps = 0; rec.intervalDays = 1; rec.ease = Math.max(1.3, +(rec.ease - 0.2).toFixed(2));
+        rec.reps = 0; rec.intervalDays = 0; rec.ease = Math.max(1.3, +(rec.ease - 0.2).toFixed(2));
         rec.nextDue = Date.now() + 10 * 60 * 1000;
       } else {
         if (q === 3) {
@@ -1247,6 +1315,27 @@
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
       a.download = 'medville-world-progress.json';
       a.click();
+    });
+    document.getElementById('btnImport').addEventListener('click', () => {
+      document.getElementById('importFileInput').click();
+    });
+    document.getElementById('importFileInput').addEventListener('change', (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid JSON');
+          state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed, { schemaVersion: 2 });
+          saveState();
+          renderProgress();
+          toast('Progress restored from JSON backup');
+        } catch {
+          toast('Invalid backup file — please select a valid MedVille JSON export.');
+        }
+      };
+      reader.readAsText(file);
     });
     document.getElementById('btnReset').addEventListener('click', () => {
       if (!confirm('Reset all local progress?')) return;
