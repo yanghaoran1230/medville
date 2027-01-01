@@ -45,6 +45,7 @@
     unitQuizPassed: {},
     unitDrafts: {},
     abbrFilter: 'ALL',
+    readingFilter: 'all',
     srsData: {},
     completedUnits: [],
     organsVisited: [],
@@ -1406,29 +1407,50 @@
     } else if (state.libraryTab === 'cases') {
       body = `<div class="grid-2">${DATA.cases.map((cs) => `<div class="card"><span class="badge teal">${esc(cs.dept)}</span><h3 style="color:var(--navy);margin-top:6px">${esc(cs.title)} · ${esc(cs.zh)}</h3><p class="sm muted">${esc(cs.complaint)}</p><div class="vc-actions"><button class="mv-btn-secondary sm" data-cscene="${cs.scene}">Visit 3D Scene</button>${cs.sim ? `<button class="mv-btn-primary sm" data-csim="${cs.sim}">Practice</button>` : ''}</div></div>`).join('')}</div>`;
     } else {
-      body = DATA.readings.map((r) => {
-        const done = state.readingsDone.includes(r.id);
-        return `<div class="card" style="margin-bottom:14px">
-          <div class="mv-kicker">${esc(r.section)}${done ? ' · ✅ Completed' : ''}</div>
-          <h3 style="color:var(--navy);margin:4px 0">${esc(r.title)}</h3>
-          <p class="sm muted">${esc(r.source)}</p>
-          <p style="line-height:1.75;margin-top:8px">${tokenizeSentence(r.text)}</p>
-          <div class="vc-actions"><button class="mv-btn-primary sm" data-say="${esc(r.text)}">🔊 ${t('listen')}</button></div>
-          <div class="skill-box">
-            <h4>Comprehension Check</h4>
-            <p class="sm"><strong>${esc(r.q)}</strong></p>
-            ${r.opts.map((o, i) => `<button class="dlg-opt" data-rq="${r.id}" data-ri="${i}" data-ra="${r.ans}">${esc(o)}</button>`).join('')}
-            <div id="rfb-${r.id}" class="sm" style="margin-top:6px">${done ? '<span style="color:var(--success)">✓ Completed</span>' : ''}</div>
-          </div>
-        </div>`;
-      }).join('');
+      const f = state.readingFilter || 'all';
+      const graded = Array.isArray(window.MEDVILLE_READINGS) ? window.MEDVILLE_READINGS : [];
+      const classic = (DATA.readings || []).map((r) => Object.assign({}, r, { level: 'classic', minutes: 3, translation: r.zh, keyVocabIds: [], exp: '' }));
+      const allReads = [...graded, ...classic];
+      const shown = f === 'all' ? allReads : allReads.filter((r) => r.level === f);
+      body = `
+        <div class="chip-wrap" style="margin-bottom:12px">
+          ${[['all', `All (${allReads.length})`], ['beginner', 'Beginner (4)'], ['intermediate', 'Intermediate (4)'], ['advanced', 'Advanced (4)'], ['classic', `Classic (${classic.length})`]].map(([k, lbl]) => `<button class="chip ${f === k ? 'active' : ''}" data-rf="${k}">${lbl}</button>`).join('')}
+        </div>
+        ${shown.map((r) => {
+          const done = state.readingsDone.includes(r.id);
+          const vocabChips = (r.keyVocabIds || []).map((vid) => {
+            const ve = window.MEDVILLE_VOCAB_DB && window.MEDVILLE_VOCAB_DB.byId[vid];
+            return ve ? `<button class="chip" data-tok="${esc(ve.word.toLowerCase())}">🔍 ${esc(ve.word)}</button>` : '';
+          }).filter(Boolean).join('');
+          return `<div class="card" style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="mv-kicker">${esc((r.section || r.level).toUpperCase())} · ${r.minutes || 3} min${done ? ' · ✅ Completed' : ''}</div>
+              <span class="badge ${done ? 'ok' : 'teal'}">${esc(r.level)}</span>
+            </div>
+            <h3 style="color:var(--navy);margin:4px 0">${esc(r.title)}${state.langMode !== 'immersion' && r.zh ? ' · ' + esc(r.zh) : ''}</h3>
+            <p class="sm muted">${esc(r.source || '')}</p>
+            <p style="line-height:1.75;margin-top:8px">${tokenizeSentence(r.text)}</p>
+            ${state.langMode !== 'immersion' && r.translation ? `<p class="sm muted" style="margin-top:8px;padding:8px 10px;background:var(--gray-bg);border-radius:8px">${esc(r.translation)}</p>` : ''}
+            ${vocabChips ? `<div class="skill-box"><h4>Reading Vocabulary Extraction</h4><div class="chip-wrap">${vocabChips}</div></div>` : ''}
+            ${r.sentenceNote ? `<p class="sm muted" style="margin-top:8px"><strong>Sentence Tip:</strong> ${esc(r.sentenceNote)}</p>` : ''}
+            <div class="vc-actions"><button class="mv-btn-primary sm" data-say="${esc(r.text)}">🔊 ${t('listen')}</button><button class="mv-btn-ghost sm" data-say="${esc(r.text)}" data-slow="1">0.75×</button></div>
+            <div class="skill-box">
+              <h4>Comprehension Check</h4>
+              <p class="sm"><strong>${esc(r.q)}</strong></p>
+              ${r.opts.map((o, i) => `<button class="dlg-opt" data-rq="${r.id}" data-ri="${i}" data-ra="${r.ans}" data-rexp="${esc(r.exp || '')}">${esc(o)}</button>`).join('')}
+              <div id="rfb-${r.id}" class="sm" style="margin-top:6px">${done ? '<span style="color:var(--success)">✓ Completed</span>' : ''}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      `;
     }
 
     el.innerHTML = `<div class="mv-page"><div class="mv-page-head"><div><div class="mv-kicker">UNIFIED REFERENCE</div><h1>${state.uiLang === 'zh' ? '医学词库与文献' : 'Medical Library'}</h1></div></div><div class="tabs">${tabs.map(([id, lbl]) => `<button class="tab-btn ${state.libraryTab === id ? 'active' : ''}" data-ltab="${id}">${lbl}</button>`).join('')}</div>${body}</div>`;
 
     el.querySelectorAll('[data-ltab]').forEach((b) => b.addEventListener('click', () => { state.libraryTab = b.dataset.ltab; renderLibrary(); }));
     el.querySelectorAll('[data-af]').forEach((b) => b.addEventListener('click', () => { state.abbrFilter = b.dataset.af; renderLibrary(); }));
-    el.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say)));
+    el.querySelectorAll('[data-rf]').forEach((b) => b.addEventListener('click', () => { state.readingFilter = b.dataset.rf; renderLibrary(); }));
+    el.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say, b.dataset.slow ? 0.75 : 1.0)));
     el.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', () => { toggleSaveVocab(b.dataset.save); renderLibrary(); }));
     el.querySelectorAll('[data-cscene]').forEach((b) => b.addEventListener('click', () => navigate('world', { room: b.dataset.cscene })));
     el.querySelectorAll('[data-csim]').forEach((b) => b.addEventListener('click', () => navigate('practice', { simId: b.dataset.csim })));
@@ -1436,7 +1458,7 @@
       const ok = +b.dataset.ri === +b.dataset.ra;
       const fb = document.getElementById(`rfb-${b.dataset.rq}`);
       fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
-      fb.textContent = ok ? '✓ Correct!' : 'Try again.';
+      fb.textContent = (ok ? '✓ Correct! ' : 'Try again. ') + (b.dataset.rexp || '');
       if (ok && !state.readingsDone.includes(b.dataset.rq)) {
         state.readingsDone.push(b.dataset.rq);
         logLearningEvent('reading_completed', b.dataset.rq, 'library', 'correct');
