@@ -4,9 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MedVille World 6.0 — 沉浸式医学英语世界 | MEDVERSE</title>
-  <link rel="stylesheet" href="styles.css?v=20270102g" />
+  <link rel="stylesheet" href="styles.css?v=20270102h" />
 </head>
 <body>
+  <!-- Murmur Falls-Inspired Hero Landing Overlay (floats over the live 3D town!) -->
+  <div class="mv-landing hidden" id="mvLanding" role="dialog" aria-label="MedVille 欢迎主页">
+    <div class="ml-card">
+      <div class="ml-badge">🏥 MEDVERSE · 沉浸式 3D 医学英语世界</div>
+      <h1 class="ml-title">MedVille <span>默医镇</span></h1>
+      <p class="ml-sub">用正在学习的英语，在 3D 医院小镇里真实值班一天。</p>
+      <p class="ml-en">Live a shift in the language you’re learning.</p>
+      <div class="ml-stats">
+        <span>🏛️ 11 大 3D 科室与公寓</span>
+        <span>🎧 1,312 条微软神经语音</span>
+        <span>🧩 5 大临床互动工坊</span>
+        <span>📚 1,490+ 医学与基础词</span>
+      </div>
+      <div class="ml-actions">
+        <button class="ml-btn-main" id="mlEnterTown">进入 3D 医学小镇 →</button>
+        <button class="ml-btn-sub" id="mlEnterEr">🚑 直达急诊科体验</button>
+      </div>
+      <p class="ml-foot">零基础友好 · 点击任意单词即查中文 · 手机/电脑流畅运行</p>
+    </div>
+  </div>
   <!-- Streamlined 5-Tab Global Navigation -->
   <header class="mv-nav" id="mvNav">
     <div class="mv-nav-inner">
@@ -206,6 +226,7 @@
   </div>
 
   <!-- Toast -->
+  <button class="dict-fab" id="dictFab" title="打开在线英语查词悬浮窗" aria-label="查词">🔍 查词</button>
   <div class="zh-gloss-dock hidden" id="zhGlossDock" role="status" aria-live="polite">
     <div class="zg-head">
       <span class="mv-kicker" style="margin:0">中文速查 · 在线词典</span>
@@ -268,6 +289,6 @@
   <script src="medville-world-content.js?v=20270101i"></script>
   <script src="basic-lexicon.js?v=20270102c"></script>
   <script src="anatomy3d.js"></script>
-  <script src="medverse-app.js?v=20270102g"></script>
+  <script src="medverse-app.js?v=20270102h"></script>
 </body>
 </html>

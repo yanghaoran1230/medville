@@ -742,7 +742,14 @@
   }
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#zgClose')) {
+    if (e.target.closest('#dictFab')) {
+      const dock = document.getElementById('zhGlossDock');
+      if (!dock) return;
+      dock.classList.toggle('hidden');
+      if (!dock.classList.contains('hidden')) {
+        setTimeout(() => document.getElementById('zgSearchInput')?.focus(), 60);
+      }
+    } else if (e.target.closest('#zgClose')) {
       document.getElementById('zhGlossDock')?.classList.add('hidden');
     } else if (e.target.closest('#zgPlay')) {
       if (lastGlossAudioUrl) {
@@ -1189,7 +1196,7 @@
             ${!hideText && state.langMode !== 'immersion' ? `<div class="sm muted" style="margin-top:2px">${esc(target.label || target.zh || '')}</div>` : ''}
           </div>
           <div class="vc-actions">
-            <button class="mv-btn-primary sm" id="fiListen">🔊 1.0×</button>
+            <button class="mv-btn-primary sm" id="fiListen">🔊 朗读</button>
             <button class="mv-btn-secondary sm" id="fiSlow">0.75×</button>
             <button class="mv-btn-ghost sm" id="fiHint">💡 ${state.uiLang === 'zh' ? '看提示' : 'Hint'}</button>
           </div>
@@ -1255,7 +1262,7 @@
             ${esc(sentence)}
           </div>
           <div class="vc-actions">
-            <button class="mv-btn-primary sm" id="vrSpeak">🔊 1.0× ${state.uiLang === 'zh' ? '播报' : 'Read'}</button>
+            <button class="mv-btn-primary sm" id="vrSpeak">🔊 ${state.uiLang === 'zh' ? '朗读' : 'Read'}</button>
             <button class="mv-btn-secondary sm" id="vrSlow">0.75×</button>
             <button class="mv-btn-ghost sm" id="vrBack">← ${state.uiLang === 'zh' ? '返回' : 'Back'}</button>
           </div>
@@ -1321,7 +1328,7 @@
           <div class="chip-wrap">${[['left arm','左臂'],['jaw','下颌'],['back','后背'],['no radiation','无放射']].map(([k,z])=>`<button class="chip ${o.rad===k?'active':''}" data-op-r="${k}">${k} (${z})</button>`).join('')}</div>
           <div class="findit-target" style="text-align:left;font-size:12.5px;line-height:1.55;margin-top:10px">${esc(line)}</div>
           <div class="vc-actions">
-            <button class="mv-btn-primary sm" id="opSpeak">🔊 1.0× 朗读</button>
+            <button class="mv-btn-primary sm" id="opSpeak">🔊 朗读</button>
             <button class="mv-btn-secondary sm" id="opSlow">0.75×</button>
             <button class="mv-btn-ghost sm" id="opBack">← 返回</button>
           </div>
@@ -1374,7 +1381,7 @@
             <div class="sm muted" style="margin-top:4px">${esc(sentence)}</div>
           </div>
           <div class="vc-actions">
-            <button class="mv-btn-primary sm" id="dsSpeak">🔊 1.0× 朗读</button>
+            <button class="mv-btn-primary sm" id="dsSpeak">🔊 朗读</button>
             <button class="mv-btn-secondary sm" id="dsSlow">0.75×</button>
             <button class="mv-btn-ghost sm" id="dsBack">← 返回</button>
           </div>
@@ -1449,7 +1456,7 @@
           </div>
           <div class="findit-target" style="text-align:left;font-size:12.5px;margin-top:8px">${esc(sentence)}</div>
           <div class="vc-actions">
-            <button class="mv-btn-primary sm" id="tsSpeak">🔊 1.0× 朗读</button>
+            <button class="mv-btn-primary sm" id="tsSpeak">🔊 朗读</button>
             <button class="mv-btn-ghost sm" id="tsBack">← 返回</button>
           </div>
           <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)">
@@ -1831,7 +1838,7 @@
       <div class="vc-layer">
         <label>${state.uiLang === 'zh' ? '3 · 发音与倍速' : '3 · Audio Controls'}</label>
         <div class="vc-actions" style="margin-top:4px">
-          <button class="mv-btn-primary sm" id="rcPlay">🔊 1.0×</button>
+          <button class="mv-btn-primary sm" id="rcPlay">🔊 朗读</button>
           <button class="mv-btn-secondary sm" id="rcSlow">0.75×</button>
           <button class="mv-btn-secondary sm" id="rcFast">1.15×</button>
         </div>
@@ -3353,6 +3360,20 @@
 
     // Start directly inside the 3D World!
     enterWorld(state.vhRoom || 'town');
+    const landing = document.getElementById('mvLanding');
+    if (landing && !state.landingDismissed) {
+      landing.classList.remove('hidden');
+      document.getElementById('mlEnterTown')?.addEventListener('click', () => {
+        state.landingDismissed = true; saveState();
+        landing.classList.add('hidden');
+        enterWorld('town');
+      });
+      document.getElementById('mlEnterEr')?.addEventListener('click', () => {
+        state.landingDismissed = true; saveState();
+        landing.classList.add('hidden');
+        enterWorld('er');
+      });
+    }
     showOnboardingIfNeeded();
   }
 
