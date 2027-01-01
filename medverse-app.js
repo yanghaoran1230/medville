@@ -471,11 +471,21 @@
     const reg = (lex && lex.register) ? lex.register : (vocab ? 'clinical' : '');
     const saved = state.savedVocab.includes(word);
     if (isMatched && !state.learnedVocab.includes(word)) state.learnedVocab.push(word);
+    const graph = (window.MEDVILLE_LINKER && window.MEDVILLE_LINKER.getLinksForVocab) ? window.MEDVILLE_LINKER.getLinksForVocab(word) : null;
+    const srsRec = state.srsData[word];
+    const masteryBadge = !saved ? '' : (!srsRec || srsRec.reps === 0 ? 'NEW' : (srsRec.reps >= 2 && srsRec.intervalDays >= 6 ? 'MASTERED' : 'REVIEWING'));
+
+    const linkChips = [];
+    if (graph) {
+      if (graph.roots.length) linkChips.push(`<button class="chip" data-wp-go="library" data-wp-tab="roots">🧩 ${esc(graph.roots[0].part)}</button>`);
+      if (graph.readings.length) linkChips.push(`<button class="chip" data-wp-go="library" data-wp-tab="reading">📖 ${esc(graph.readings[0].title)}</button>`);
+      if (graph.comms.length) linkChips.push(`<button class="chip" data-wp-go="practice" data-wp-sub="comm">💬 ${esc(graph.comms[0].title)}</button>`);
+    }
 
     pop.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
         <div>
-          <div class="mv-kicker">${esc(pos)}${reg ? ' · ' + esc(reg) : ''}</div>
+          <div class="mv-kicker">${esc(pos)}${reg ? ' · ' + esc(reg) : ''}${masteryBadge ? ' · ' + masteryBadge : ''}</div>
           <h3 style="color:var(--navy);font-size:18px">${esc(word)}</h3>
           ${lemma && lemma !== key && isMatched ? `<div class="sm muted">Base form: ${esc(lemma)}</div>` : ''}
           ${vocab && vocab.ipa ? `<div class="sm muted">${esc(vocab.ipa)}</div>` : ''}
@@ -486,6 +496,7 @@
       <p class="sm muted" style="margin-top:4px">${esc(def)}</p>
       ${vocab && vocab.root ? `<p class="sm" style="margin-top:4px"><em>Formation:</em> ${esc(vocab.root)}</p>` : ''}
       ${rel && rel.length ? `<div class="chip-wrap" style="margin-top:8px">${rel.slice(0, 4).map((r) => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
+      ${linkChips.length ? `<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px"><div class="mv-kicker" style="margin-bottom:4px">LINKED MODULES</div><div class="chip-wrap">${linkChips.join('')}</div></div>` : ''}
       <div class="vc-actions" style="margin-top:10px">
         <button class="mv-btn-primary sm" id="wpListen">🔊 ${t('listen')}</button>
         <button class="mv-btn-secondary sm" id="wpSlow">🐢 ${t('slow')}</button>
@@ -493,6 +504,10 @@
       </div>
     `;
     pop.classList.remove('hidden');
+    pop.querySelectorAll('[data-wp-go]').forEach((b) => b.addEventListener('click', () => {
+      pop.classList.add('hidden');
+      navigate(b.dataset.wpGo, { tab: b.dataset.wpTab, sub: b.dataset.wpSub });
+    }));
     document.getElementById('wpClose').addEventListener('click', () => pop.classList.add('hidden'));
     document.getElementById('wpListen').addEventListener('click', () => speak(word, 1));
     document.getElementById('wpSlow').addEventListener('click', () => speak(word, 0.75));
@@ -1582,6 +1597,7 @@
     const streak = getStreakDays();
     const nextUnit = DATA.courses.find((u) => !state.completedUnits.includes(u.id)) || DATA.courses[0];
     const recentEvents = (state.learningEvents || []).slice(-6).reverse();
+    const cStats = (window.MEDVILLE_LINKER && window.MEDVILLE_LINKER.getContentStats) ? window.MEDVILLE_LINKER.getContentStats(state) : null;
 
     el.innerHTML = `
       <div class="mv-page">
@@ -1610,7 +1626,8 @@
             <h3 style="color:var(--navy);margin-bottom:10px">Daily Learning Plan</h3>
             <button class="mission-item" data-plan-go="progress" style="width:100%"><span>🔁</span><div><strong>Review due vocabulary</strong><span>${dueCount} due now</span></div></button>
             <button class="mission-item" data-plan-unit="${nextUnit.id}" style="width:100%"><span>🎓</span><div><strong>Next Academy Unit: ${esc(nextUnit.code)}</strong><span>${esc(nextUnit.title)}</span></div></button>
-            <button class="mission-item" data-plan-go="practice" style="width:100%"><span>🩺</span><div><strong>Clinical Practice Case</strong><span>${state.practiceHistory.length} completed</span></div></button>
+            ${cStats ? `<button class="mission-item" data-plan-go="library" data-plan-tab="reading" style="width:100%"><span>📖</span><div><strong>Graded Medical Reading</strong><span>${cStats.readingsDone}/${cStats.readingsTotal} completed</span></div></button>` : ''}
+            ${cStats ? `<button class="mission-item" data-plan-go="practice" data-plan-sub="comm" style="width:100%"><span>💬</span><div><strong>Clinical Communication</strong><span>${cStats.commDone}/${cStats.commTotal} scenarios practiced</span></div></button>` : ''}
           </div>
 
           <div class="card">
@@ -1670,6 +1687,13 @@
           </div>
         </div>
 
+        ${cStats ? `
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="card"><div class="mv-kicker">UNIFIED VOCAB DB</div><h2 style="color:var(--navy);margin:4px 0">${cStats.vocabSaved} / ${cStats.vocabTotal}</h2><p class="sm muted">Saved terms from unified database</p></div>
+          <div class="card"><div class="mv-kicker">MEDICAL ROOTS</div><h2 style="color:var(--navy);margin:4px 0">${cStats.rootsDone} / ${cStats.rootsTotal}</h2><p class="sm muted">Learned or mastered roots</p></div>
+          <div class="card"><div class="mv-kicker">READING & COMM</div><h2 style="color:var(--teal-dark);margin:4px 0">${cStats.readingsDone}/${cStats.readingsTotal} · ${cStats.commDone}/${cStats.commTotal}</h2><p class="sm muted">Passages · Communication scenarios</p></div>
+        </div>` : ''}
+
         <div class="card" style="margin-top:16px">
           <h3 style="color:var(--navy);margin-bottom:10px">Recent Learning Events</h3>
           ${recentEvents.length ? recentEvents.map((e) => `
@@ -1682,7 +1706,7 @@
       </div>
     `;
 
-    el.querySelectorAll('[data-plan-go]').forEach((b) => b.addEventListener('click', () => navigate(b.dataset.planGo)));
+    el.querySelectorAll('[data-plan-go]').forEach((b) => b.addEventListener('click', () => navigate(b.dataset.planGo, { tab: b.dataset.planTab, sub: b.dataset.planSub })));
     el.querySelectorAll('[data-plan-unit]').forEach((b) => b.addEventListener('click', () => navigate('learn', { sub: 'academy', unitId: b.dataset.planUnit })));
 
     const sc = document.getElementById('srsCard');
