@@ -7,62 +7,95 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- 全屏实时 3D WebGL 舞台 -->
+  <!-- 全屏 3D WebGL 舞台 -->
   <div id="world3d"></div>
   <div id="labelLayer"></div>
 
-  <!-- 顶部悬浮栏（温暖奶油透明质感） -->
-  <header class="topbar">
-    <div class="brand" id="btnHomeMap" title="前往 3D 医院小镇广场">
-      <span class="brand-mark">＋</span>
-      <div>
-        <div class="brand-title">默医镇 <span class="brand-en">MedVille 3D</span></div>
-        <div class="brand-sub">点地面走动 · WASD · 拖拽旋转</div>
-      </div>
+  <!-- 玩家头顶 3D 快捷说话气泡 -->
+  <div class="player-bubble hidden" id="playerBubble"></div>
+
+  <!-- 极简 Murmur Falls 风格顶部悬浮 HUD（把 90%+ 屏幕还给 3D 世界！） -->
+  <div class="hud-top">
+    <button class="circle-btn" id="btnHomeMap" title="返回 3D 医院广场">←</button>
+
+    <div class="mode-pill" id="modeSwitch">
+      <button class="mp-btn" data-mode="explore">🧭 探索</button>
+      <button class="mp-btn" data-mode="find">🔍 找物品</button>
+      <button class="mp-btn active" data-mode="quest">📋 任务</button>
     </div>
 
-    <div class="mode-switch" id="modeSwitch">
-      <button class="mode-btn" data-mode="explore">探索</button>
-      <button class="mode-btn" data-mode="find">找物品</button>
-      <button class="mode-btn active" data-mode="quest">值班任务</button>
-    </div>
-
-    <div class="topbar-right">
-      <div class="stat-pill"><span>XP</span><strong id="hudXp">0</strong></div>
-      <div class="stat-pill daily-pill" title="今日活跃学习分钟"><span>今日</span><strong id="hudDaily">0/15m</strong></div>
-      <button class="icon-pill" id="btnGames" title="拼句/听写/快译小游戏">小游戏</button>
-      <button class="icon-pill" id="btnAvatar" title="3D 角色换装">角色</button>
-      <button class="icon-pill" id="btnAccent" title="切换美音/英音">US</button>
-      <button class="icon-pill" id="btnCatalog">图鉴 <span id="hudFound">0/34</span></button>
-      <button class="icon-pill" id="btnDeck">复习卡 <span id="hudDeck">1</span></button>
-      <button class="icon-pill pocket-btn" id="btnPocket">
-        口袋 <span id="hudPocket">0</span>
+    <div class="hud-top-right">
+      <button class="circle-btn pocket-btn" id="btnPocket" title="白大褂口袋（随身线索）">
+        🧳
+        <span class="mini-count" id="hudPocket">0</span>
         <span class="pocket-dot hidden" id="pocketDot"></span>
       </button>
-      <button class="icon-pill" id="btnSettings" title="设置与进度备份">设置</button>
+      <button class="circle-btn" id="btnMenu" title="菜单与院区传送">☰</button>
     </div>
-  </header>
+  </div>
 
-  <!-- 左上角任务引导浮卡 -->
-  <aside class="objective-card" id="objectiveCard">
-    <div class="obj-top">
-      <span class="obj-badge" id="objBadge">值班任务 1/8</span>
-      <button class="mini-audio" id="btnObjAudio" title="朗读任务英文">🔊</button>
+  <!-- 左上角可折叠任务胶囊（不遮挡 3D 场景） -->
+  <aside class="quest-pill" id="objectiveCard">
+    <div class="qp-head" id="btnToggleQuest">
+      <span class="obj-badge" id="objBadge">任务 1/12</span>
+      <span class="qp-xp" id="hudXpWrap">XP <strong id="hudXp">0</strong></span>
+      <span class="qp-caret" id="qpCaret">▾</span>
     </div>
-    <div class="obj-en serif" id="objEn">Wear your clinician badge</div>
-    <div class="obj-zh" id="objZh">点击急诊室左侧更衣柜胸牌，确认你的值班身份。</div>
-    <div class="obj-actions">
-      <button class="link-btn" id="btnObjHint">提示</button>
-      <span class="obj-hint hidden" id="objHintText"></span>
+    <div class="qp-body" id="qpBody">
+      <div class="obj-en serif" id="objEn">Wear your clinician badge</div>
+      <div class="obj-zh" id="objZh">点击急诊室左侧更衣柜胸牌，确认你的值班身份。</div>
+      <div class="obj-actions">
+        <button class="mini-audio" id="btnObjAudio">🔊 朗读</button>
+        <button class="link-btn" id="btnObjHint">提示</button>
+      </div>
+      <div class="obj-hint hidden" id="objHintText"></div>
     </div>
   </aside>
 
-  <!-- 底部房间切换 Dock + 视角切换 -->
-  <footer class="bottom-dock">
-    <button class="dock-btn map-toggle active" id="btnToggleMap">🏥 3D 医院广场</button>
-    <div class="dock-rooms" id="dockRooms"></div>
-    <button class="dock-btn cam-toggle" id="btnToggleCam">俯视图</button>
-  </footer>
+  <!-- 底部正中情境互动胶囊（对标 Murmur Falls 的 "Talk to the waiter"） -->
+  <button class="context-pill hidden" id="contextPill">
+    <span id="cpIcon">💬</span>
+    <span id="cpText">Talk</span>
+  </button>
+
+  <!-- 右下角快捷礼貌语 & 视角圆钮（对标 Murmur Falls 右下角 Emotes/Talk） -->
+  <div class="hud-bottom-right">
+    <button class="circle-btn" id="btnToggleCam" title="切换视角：自由 / 俯视 / 跟随">🎥</button>
+    <button class="circle-btn" id="btnEmotes" title="快捷临床礼貌短语">👋</button>
+    <button class="circle-btn" id="btnQuickDeck" title="SRS 复习卡片">📚</button>
+  </div>
+
+  <!-- 快捷短语浮面板（Emotes） -->
+  <div class="emote-popover hidden" id="emotePopover">
+    <div class="em-title">快捷临床用语 · 点击即朗读</div>
+    <div class="em-grid" id="emoteGrid"></div>
+  </div>
+
+  <!-- 右侧「☰ 菜单」全功能抽屉（去哪儿？ / 图鉴 / 小游戏 / 角色 / 设置） -->
+  <div class="drawer-mask hidden" id="menuDrawer">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <div>
+          <div class="serif" style="font-size:20px;font-weight:700">默医镇 · MedVille</div>
+          <div style="font-size:12px;color:#838b86">今日活跃 <strong id="hudDaily">0/15m</strong> · 已收集 <strong id="hudFound">0/46</strong></div>
+        </div>
+        <button class="close-btn" id="btnCloseMenu">✕</button>
+      </div>
+
+      <div class="drawer-sec">快速功能</div>
+      <div class="drawer-actions">
+        <button class="dr-btn" id="btnCatalog">📖 物品图鉴</button>
+        <button class="dr-btn" id="btnGames">🎮 临床小游戏</button>
+        <button class="dr-btn" id="btnDeck">📚 复习卡 (<span id="hudDeck">1</span>)</button>
+        <button class="dr-btn" id="btnAvatar">🧑‍⚕️ 3D 换装</button>
+        <button class="dr-btn" id="btnAccent">🔊 口音：<span id="accentLabel">US</span></button>
+        <button class="dr-btn" id="btnSettings">⚙️ 设置/备份</button>
+      </div>
+
+      <div class="drawer-sec" style="margin-top:16px">去哪儿？（全院 9 大场景）</div>
+      <div class="drawer-rooms" id="drawerRooms"></div>
+    </div>
+  </div>
 
   <!-- 弹出层 1：物品 / 器械 / 术语字典卡 -->
   <div class="modal-mask hidden" id="itemModal">
@@ -104,7 +137,7 @@
     </div>
   </div>
 
-  <!-- 弹出层 2：NPC 逐词/短语点查对话 -->
+  <!-- 弹出层 2：NPC 逐词/短语点查对话 + 主动自由聊天 -->
   <div class="modal-mask hidden" id="talkModal">
     <div class="modal-card modal-wide">
       <div class="modal-head">
@@ -129,8 +162,6 @@
         <div class="fb-reply serif" id="fbReply"></div>
         <div class="fb-tip" id="fbTip"></div>
       </div>
-
-      <!-- 主动自由聊天区（可点快捷问题，或直接输入任意英文沟通） -->
       <div class="chat-divider">主动提问 · 自由与 NPC 交流</div>
       <div class="quick-chips" id="quickChatChips"></div>
       <div class="free-chat-row">
@@ -165,7 +196,7 @@
         <span class="badge-soft">白大褂口袋 · 随身线索</span>
         <button class="close-btn" data-close="pocketModal">✕</button>
       </div>
-      <p class="poster-sub">在 3D 病房中接诊、查监护仪、核对墙贴获得的线索会实时装在这里。</p>
+      <p class="poster-sub">在 3D 病房接诊、查监护仪、核对墙贴获得的线索会实时装在这里。</p>
       <div id="pocketList"></div>
     </div>
   </div>
@@ -200,19 +231,6 @@
     </div>
   </div>
 
-  <!-- 短语点查 Popover -->
-  <div class="token-popover hidden" id="tokenPopover">
-    <div class="tp-top">
-      <strong class="serif" id="tpWord"></strong>
-      <button class="mini-btn" id="tpSpeak">🔊</button>
-      <button class="mini-btn" id="tpSave">+ 卡</button>
-      <button class="tp-close" id="tpClose">✕</button>
-    </div>
-    <div class="tp-ipa" id="tpIpa"></div>
-    <div class="tp-zh" id="tpZh"></div>
-    <div class="tp-note" id="tpNote"></div>
-  </div>
-
   <!-- 弹出层 7：3D 角色换装 -->
   <div class="modal-mask hidden" id="avatarModal">
     <div class="modal-card">
@@ -232,7 +250,7 @@
     </div>
   </div>
 
-  <!-- 弹出层 8：设置与进度导出/导入 -->
+  <!-- 弹出层 8：设置与进度备份 -->
   <div class="modal-mask hidden" id="settingsModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -254,7 +272,7 @@
     </div>
   </div>
 
-  <!-- 弹出层 9：临床英语小游戏（拼句 / 听写 / 术语快译） -->
+  <!-- 弹出层 9：临床英语小游戏 -->
   <div class="modal-mask hidden" id="gamesModal">
     <div class="modal-card modal-wide">
       <div class="modal-head">
@@ -271,7 +289,19 @@
     </div>
   </div>
 
-  <!-- 轻提示 Toast -->
+  <!-- 短语点查 Popover -->
+  <div class="token-popover hidden" id="tokenPopover">
+    <div class="tp-top">
+      <strong class="serif" id="tpWord"></strong>
+      <button class="mini-btn" id="tpSpeak">🔊</button>
+      <button class="mini-btn" id="tpSave">+ 卡</button>
+      <button class="tp-close" id="tpClose">✕</button>
+    </div>
+    <div class="tp-ipa" id="tpIpa"></div>
+    <div class="tp-zh" id="tpZh"></div>
+    <div class="tp-note" id="tpNote"></div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 
   <script src="vendor/three.min.js"></script>

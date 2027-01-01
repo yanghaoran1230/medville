@@ -180,25 +180,59 @@
     document.getElementById('hudFound').textContent = `${state.foundIds.length}/${total}`;
     document.getElementById('hudDeck').textContent = state.deck.length;
     document.getElementById('hudPocket').textContent = state.inventory.length;
-    document.getElementById('btnAccent').textContent = state.accent === 'en-US' ? 'US' : 'UK';
+    const accEl = document.getElementById('accentLabel');
+    if (accEl) accEl.textContent = state.accent === 'en-US' ? 'US' : 'UK';
     document.getElementById('pocketDot').classList.toggle('hidden', !state.pocketUnread);
-    document.querySelectorAll('#modeSwitch .mode-btn').forEach((btn) => {
+    document.querySelectorAll('#modeSwitch .mp-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === state.mode);
     });
   }
 
   function renderDock() {
-    const dock = document.getElementById('dockRooms');
-    dock.innerHTML = '';
+    const box = document.getElementById('drawerRooms');
+    if (!box) return;
+    box.innerHTML = '';
+
+    const plazaRow = document.createElement('div');
+    plazaRow.className = 'dr-room' + (state.currentView === 'town' ? ' active' : '');
+    plazaRow.innerHTML = `<div><div class="dr-room-name">🏥 3D 医院广场</div><div class="dr-room-sub">户外全景 · 9 栋大楼</div></div><div class="dr-room-cnt">总览</div>`;
+    plazaRow.onclick = () => { document.getElementById('menuDrawer').classList.add('hidden'); enterView('town'); };
+    box.appendChild(plazaRow);
+
     Object.values(MEDVILLE_DATA.rooms).forEach((room) => {
       const found = room.items.filter((i) => state.foundIds.includes(i.id)).length;
-      const btn = document.createElement('button');
-      btn.className = 'dock-btn' + (state.currentView === room.id ? ' active' : '');
-      btn.textContent = `${room.name} ${found}/${room.items.length}`;
-      btn.onclick = () => enterView(room.id);
-      dock.appendChild(btn);
+      const row = document.createElement('div');
+      row.className = 'dr-room' + (state.currentView === room.id ? ' active' : '');
+      row.innerHTML = `<div><div class="dr-room-name">${room.name}</div><div class="dr-room-sub">${room.en}</div></div><div class="dr-room-cnt">${found}/${room.items.length}</div>`;
+      row.onclick = () => { document.getElementById('menuDrawer').classList.add('hidden'); enterView(room.id); };
+      box.appendChild(row);
     });
-    document.getElementById('btnToggleMap').classList.toggle('active', state.currentView === 'town');
+  }
+
+  function updateContextPill() {
+    const pill = document.getElementById('contextPill');
+    if (!pill) return;
+    const q = getCurrentQuest();
+    if (!q) { pill.classList.add('hidden'); return; }
+    if (state.currentView === 'town') {
+      const rName = MEDVILLE_DATA.rooms[q.room].name;
+      document.getElementById('cpIcon').textContent = '🚪';
+      document.getElementById('cpText').textContent = `进入 ${rName}`;
+      pill.onclick = () => enterView(q.room);
+      pill.classList.remove('hidden');
+      return;
+    }
+    if (q.room === state.currentView) {
+      const targetItem = MEDVILLE_DATA.rooms[q.room].items.find((x) => x.id === q.target);
+      if (targetItem) {
+        document.getElementById('cpIcon').textContent = targetItem.kind === 'npc' ? '💬' : targetItem.icon;
+        document.getElementById('cpText').textContent = targetItem.kind === 'npc' ? `与 ${targetItem.label} 对话` : `查看 ${targetItem.label}`;
+        pill.onclick = () => onSelect3D({ type: 'item', item: targetItem });
+        pill.classList.remove('hidden');
+        return;
+      }
+    }
+    pill.classList.add('hidden');
   }
 
   function pickNewFindTarget() {
@@ -255,6 +289,7 @@
     renderDock();
     renderObjective();
     renderHud();
+    updateContextPill();
     playChime('tap');
   }
 
@@ -316,6 +351,7 @@
     }
     renderDock();
     renderObjective();
+    updateContextPill();
     MedVille3D.refreshState(state.foundIds, getCurrentQuest());
 
     activeItem = item;
@@ -854,14 +890,60 @@
   };
 
   document.getElementById('btnHomeMap').onclick = () => enterView('town');
-  document.getElementById('btnToggleMap').onclick = () => enterView('town');
-  document.getElementById('btnToggleCam').onclick = () => {
-    const cam = MedVille3D.toggleCameraMode();
-    document.getElementById('btnToggleCam').textContent =
-      cam === 'top' ? '俯视图' : (cam === 'follow' ? '跟随漫游' : '自由视角');
+  document.getElementById('btnMenu').onclick = () => { renderDock(); document.getElementById('menuDrawer').classList.remove('hidden'); };
+  document.getElementById('btnCloseMenu').onclick = () => document.getElementById('menuDrawer').classList.add('hidden');
+  document.getElementById('menuDrawer').onclick = (e) => { if (e.target.id === 'menuDrawer') e.target.classList.add('hidden'); };
+
+  document.getElementById('btnToggleQuest').onclick = () => {
+    const body = document.getElementById('qpBody');
+    const hidden = body.classList.toggle('hidden');
+    document.getElementById('qpCaret').textContent = hidden ? '▸' : '▾';
   };
 
-  document.querySelectorAll('#modeSwitch .mode-btn').forEach((btn) => {
+  // 快捷临床礼貌短语（Emotes）+ 玩家头顶说话气泡
+  const EMOTES = [
+    'Hi, I am Dr. Lin!',
+    'Please wait here.',
+    'Any allergies?',
+    'Take a deep breath.',
+    'Could you repeat that?',
+    'We will help you right away.'
+  ];
+  let bubbleTimer = null;
+  function showPlayerBubble(txt) {
+    const b = document.getElementById('playerBubble');
+    b.textContent = txt;
+    b.classList.remove('hidden');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => b.classList.add('hidden'), 2600);
+  }
+  const emGrid = document.getElementById('emoteGrid');
+  EMOTES.forEach((txt) => {
+    const btn = document.createElement('button');
+    btn.className = 'em-btn serif';
+    btn.textContent = txt;
+    btn.onclick = () => {
+      speak(txt, 1.0);
+      showPlayerBubble(txt);
+      document.getElementById('emotePopover').classList.add('hidden');
+      addXp(2);
+    };
+    emGrid.appendChild(btn);
+  });
+  document.getElementById('btnEmotes').onclick = () => {
+    document.getElementById('emotePopover').classList.toggle('hidden');
+  };
+  document.getElementById('btnQuickDeck').onclick = () => {
+    deckFlipped = false; renderDeck(); openModal('deckModal');
+    if (state.deck[deckIdx]) speak(state.deck[deckIdx].word, 1.0);
+  };
+
+  document.getElementById('btnToggleCam').onclick = () => {
+    const cam = MedVille3D.toggleCameraMode();
+    showToast(cam === 'top' ? '已切换：俯视图' : (cam === 'follow' ? '已切换：跟随漫游' : '已切换：自由视角'));
+  };
+
+  document.querySelectorAll('#modeSwitch .mp-btn').forEach((btn) => {
     btn.onclick = () => {
       state.mode = btn.dataset.mode;
       if (state.mode === 'find') pickNewFindTarget();
@@ -869,6 +951,7 @@
       MedVille3D.refreshState(state.foundIds, getCurrentQuest());
       renderObjective();
       renderHud();
+      updateContextPill();
       playChime('tap');
     };
   });
