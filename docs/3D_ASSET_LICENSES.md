@@ -13,6 +13,9 @@
 | `operating_table.glb` | `mdl-operating-table` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\operating_table.blend` | Original / Project-Owned | Heavy steel base, telescoping column, 3-section padded mattress, armboards (107 KB) | `blender_exported` |
 | `surgical_lamp.glb` | `mdl-surgical-lamp` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\surgical_lamp.blend` | Original / Project-Owned | Ceiling stem, circular dome, sterile center grip, 6 glowing LED petal pods (59 KB) | `blender_exported` |
 | `coffee_machine.glb` | `mdl-coffee-machine` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\coffee_machine.blend` | Original / Project-Owned | Wooden barista cabinet, chrome dual-group espresso machine, portafilters, ceramic cups (94 KB) | `blender_exported` |
+| `instrument_cart.glb` | `mdl-instrument-cart` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\instrument_cart.blend` | Original / Project-Owned | Rolling stainless cart, sterile blue drape, metallic surgical instruments & kidney dish (96 KB) | `blender_exported` |
+| `ctg_monitor.glb` | `mdl-ctg-monitor` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\ctg_monitor.blend` | Original / Project-Owned | Rose-white 5-star caster stand, dual transducer probes, handle, bezel (127 KB) | `blender_exported` |
+| `otoscope_station.glb` | `mdl-otoscope-station` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\otoscope_station.blend` | Original / Project-Owned | Warm wood exam cabinet, charging cradle, otoscope head & speculum jar (70 KB) | `blender_exported` |
 
 ### Approved Sourcing Guidelines
 - **Blender Originals:** Maintain `.blend` source files separately outside the GitHub Pages web root (e.g., `MedVille-3D/blender/`).

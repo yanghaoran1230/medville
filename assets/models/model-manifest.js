@@ -147,5 +147,53 @@ window.MEDVILLE_MODEL_MANIFEST = [
     targetBudgetMb: 0.5,
     actualSizeKb: 94,
     status: 'blender_exported'
+  },
+  {
+    id: 'mdl-instrument-cart',
+    file: 'instrument_cart.glb',
+    targetScene: 'or',
+    targetObjectId: 'or-tray',
+    category: 'medical-equipment',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-instrument-cart',
+    loadingPriority: 'medium',
+    referenceDimensionsM: { length: 0.9, width: 1.36, height: 1.0 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 96,
+    status: 'blender_exported'
+  },
+  {
+    id: 'mdl-ctg-monitor',
+    file: 'ctg_monitor.glb',
+    targetScene: 'obgyn',
+    targetObjectId: 'ob-ctg',
+    category: 'medical-equipment',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-ctg-monitor',
+    loadingPriority: 'medium',
+    referenceDimensionsM: { length: 0.44, width: 1.3, height: 2.34 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 127,
+    status: 'blender_exported'
+  },
+  {
+    id: 'mdl-otoscope-station',
+    file: 'otoscope_station.glb',
+    targetScene: 'peds',
+    targetObjectId: 'pd-oto',
+    category: 'medical-equipment',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-otoscope-station',
+    loadingPriority: 'medium',
+    referenceDimensionsM: { length: 0.94, width: 1.28, height: 1.50 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 70,
+    status: 'blender_exported'
   }
 ];

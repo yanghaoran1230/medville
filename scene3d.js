@@ -1271,9 +1271,13 @@
       }
 
       if (id === 'or-tray') {
-        addBox(g, 1.32, 0.88, 0.92, 0, 0.44, 0, 0xb8c2c4);
-        addBox(g, 1.02, 0.08, 0.72, 0, 0.94, 0, 0x4b87a6);
+        const trayVis = new THREE.Group();
+        g.userData.visualGroup = trayVis;
+        g.add(trayVis);
+        addBox(trayVis, 1.32, 0.88, 0.92, 0, 0.44, 0, 0xb8c2c4);
+        addBox(trayVis, 1.02, 0.08, 0.72, 0, 0.94, 0, 0x4b87a6);
         g.position.set(3.2, 0, 0.4);
+        tryLoadGlb('instrument_cart.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.75 };
       }
 
@@ -1288,19 +1292,29 @@
       }
 
       if (id === 'pd-oto') {
-        addBox(g, 1.22, 0.88, 0.92, 0, 0.44, 0, 0xe8dfd0);
-        addBox(g, 0.28, 0.56, 0.24, 0, 1.15, 0, 0x2e6478);
+        const otoVis = new THREE.Group();
+        g.userData.visualGroup = otoVis;
+        g.add(otoVis);
+        addBox(otoVis, 1.22, 0.88, 0.92, 0, 0.44, 0, 0xe8dfd0);
+        addBox(otoVis, 0.28, 0.56, 0.24, 0, 1.15, 0, 0x2e6478);
         g.position.set(3.3, 0, 0.2);
+        tryLoadGlb('otoscope_station.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.9 };
       }
 
       if (id === 'ob-ctg') {
-        addBox(g, 0.96, 0.14, 0.86, 0, 0.07, 0, 0xb85f6d);
-        addBox(g, 0.14, 1.38, 0.14, 0, 0.76, 0, 0xcfd8da);
-        addBox(g, 1.28, 0.92, 0.32, 0, 1.7, 0, 0xfff5f6);
-        const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 0.7), new THREE.MeshBasicMaterial({ map: createEcgTexture() }));
-        scr.position.set(0, 1.7, 0.18); g.add(scr);
+        const ctgVis = new THREE.Group();
+        g.userData.visualGroup = ctgVis;
+        g.add(ctgVis);
+        addBox(ctgVis, 0.96, 0.14, 0.86, 0, 0.07, 0, 0xb85f6d);
+        addBox(ctgVis, 0.14, 1.38, 0.14, 0, 0.76, 0, 0xcfd8da);
+        addBox(ctgVis, 1.28, 0.92, 0.32, 0, 1.7, 0, 0xfff5f6);
+        const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.66), new THREE.MeshBasicMaterial({ map: createEcgTexture() }));
+        scr.position.set(0, 1.75, 0.20);
+        scr.userData.keepOnGlbReplace = true;
+        g.add(scr);
         g.position.set(3.1, 0, -0.4);
+        tryLoadGlb('ctg_monitor.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.68 };
       }
 
