@@ -430,13 +430,36 @@
     return w;
   }
 
+  function resolveVocabEntry(rawKey) {
+    if (!rawKey) return null;
+    if (window.MEDVILLE_VOCAB_DB && typeof window.MEDVILLE_VOCAB_DB.findByTerm === 'function') {
+      const hit = window.MEDVILLE_VOCAB_DB.findByTerm(rawKey);
+      if (hit) {
+        return {
+          id: hit.id,
+          word: hit.word,
+          ipa: hit.pronunciation ? hit.pronunciation.us : '',
+          pos: hit.pos,
+          zh: hit.meanings && hit.meanings[0] ? hit.meanings[0].chinese : '',
+          definition: hit.meanings && hit.meanings[0] ? hit.meanings[0].definition : '',
+          root: hit.wordParts && hit.wordParts[0] ? hit.wordParts[0].part : '',
+          related: hit.relatedLabels || [],
+          category: hit.category || [],
+          reviewStatus: hit.reviewStatus || 'draft'
+        };
+      }
+    }
+    const k = String(rawKey).trim().toLowerCase();
+    return DATA.vocabulary.find((v) => v.word.toLowerCase() === k) || null;
+  }
+
   function openWordPopup(rawTok) {
     const pop = document.getElementById('wordPop');
     if (!pop) return;
     const key = rawTok.trim().toLowerCase();
     const lemma = lemmatize(key);
     const lex = WORLD.phraseLexicon[key] || WORLD.phraseLexicon[lemma];
-    const vocab = DATA.vocabulary.find((v) => v.word.toLowerCase() === key || v.word.toLowerCase() === lemma);
+    const vocab = resolveVocabEntry(key) || resolveVocabEntry(lemma);
     const isMatched = !!(lex || vocab);
     const word = vocab ? vocab.word : rawTok;
     const zh = vocab ? vocab.zh : (lex ? lex.zh : '暂未收录完整医学释义（可朗读跟读）');
