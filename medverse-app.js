@@ -1302,9 +1302,31 @@
     let body = '';
     if (state.libraryTab === 'dictionary') {
       const q = state.dictQuery.toLowerCase().trim();
-      const list = DATA.vocabulary.filter((v) => !q || [v.word, v.zh, v.definition, v.root, v.specialty, v.uk, v.us, (v.collocations || []).join(' '), (v.synonyms || []).join(' '), (v.related || []).join(' ')].join(' ').toLowerCase().includes(q));
+      const sourceEntries = (window.MEDVILLE_VOCAB_DB && Array.isArray(window.MEDVILLE_VOCAB_DB.entries))
+        ? window.MEDVILLE_VOCAB_DB.entries.map((e) => ({
+            word: e.word,
+            ipa: e.pronunciation ? e.pronunciation.us : '',
+            pos: e.pos,
+            level: e.cefr || 'B1',
+            specialty: (e.category || []).join(', '),
+            uk: e.pronunciation ? e.pronunciation.ukSpelling : e.word,
+            us: e.pronunciation ? e.pronunciation.usSpelling : e.word,
+            zh: e.meanings && e.meanings[0] ? e.meanings[0].chinese : '',
+            definition: e.meanings && e.meanings[0] ? e.meanings[0].definition : '',
+            root: (e.wordParts || []).map((p) => `${p.part}${p.meaning ? ' (' + p.meaning + ')' : ''}`).join(' + '),
+            collocations: e.collocations || [],
+            example: e.examples && e.examples[0] ? e.examples[0].sentence : '',
+            exampleZh: e.examples && e.examples[0] ? e.examples[0].translation : '',
+            related: e.relatedLabels || [],
+            synonyms: e.synonyms || [],
+            polysemy: e.polysemy || null,
+            scene: (e.links && e.links.scenes && e.links.scenes[0]) ? e.links.scenes[0] : 'er'
+          }))
+        : DATA.vocabulary;
+      const list = sourceEntries.filter((v) => !q || [v.word, v.zh, v.definition, v.root, v.specialty, v.uk, v.us, (v.collocations || []).join(' '), (v.synonyms || []).join(' '), (v.related || []).join(' ')].join(' ').toLowerCase().includes(q));
       body = `
-        <div class="search-bar"><input id="dictSearch" value="${esc(state.dictQuery)}" placeholder="Search English, 中文, root, UK/US spelling, synonym, collocation..." /></div>
+        <div class="search-bar"><input id="dictSearch" value="${esc(state.dictQuery)}" placeholder="Search ${sourceEntries.length} terms: English, 中文, root, UK/US spelling, synonym, category..." /></div>
+        <p class="sm muted" style="margin-bottom:10px">Showing <strong>${list.length}</strong> / ${sourceEntries.length} unified medical terms</p>
         <div class="grid-2">${list.map((v) => {
           const saved = state.savedVocab.includes(v.word);
           return `<div class="card">

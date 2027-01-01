@@ -9,6 +9,7 @@ const root = __dirname;
 eval(fs.readFileSync(path.join(root, 'medverse-data.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'medical-taxonomy.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'vocabulary-data.js'), 'utf8'));
+eval(fs.readFileSync(path.join(root, 'vocabulary-batch-01.js'), 'utf8'));
 
 const tax = global.MEDVILLE_TAXONOMY;
 const db = global.MEDVILLE_VOCAB_DB;
