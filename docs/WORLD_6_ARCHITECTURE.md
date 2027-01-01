@@ -100,4 +100,5 @@ Persistent THREE.Scene (single instance — never wiped on zone transition)
 | **Step 2** | `c0be20f` | Added `world-nav.js` (circle-vs-AABB collision + wall sliding + click-to-move) | Completed |
 | **Step 3** | `6571743` | Added `medville-world-content.js` (`57` objects, `28` model links, `32` vocab links, `10` NPCs, `11` locations) | Completed |
 | **Step 4** | `5c0d9ef` | Added `world-zones.js` (`8` walk-through `DoorPortal` proximity triggers for `Plaza ↔ ER ↔ Corridor ↔ Ward / Pharmacy / Cafe`) | Completed |
-| **Step 5** | current | Full Vertical Slice browser QA (`Plaza → ER → Corridor → Ward → Exit → Plaza → Pharmacy → Cafe`) & `390×844` mobile check (`0` console errors) | Completed |
+| **Step 5** | `1d1ab56` | Full Vertical Slice browser QA (`Plaza → ER → Corridor → Ward → Exit → Plaza → Pharmacy → Cafe`) & `390×844` mobile check (`0` console errors) | Completed |
+| **Step 6** | current | Rigged Blender 4.2.9 LTS `doctor_avatar.glb` (`260 KB`) & `nurse_avatar.glb` (`264 KB`) with real `Idle / Talk / Walk / Wave` clips + `THREE.AnimationMixer` playback (`playCharacterAnimation`) | Completed |

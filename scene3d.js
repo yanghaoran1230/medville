@@ -19,6 +19,7 @@
 
   let interactables = [];
   let animatedItems = [];
+  let mixers = [];
   let npcs = [];
   let ecgCanvasCtx = null;
   let ecgTexture = null;
@@ -671,6 +672,8 @@
   function clearWorld() {
     if (activeGroup) { scene.remove(activeGroup); activeGroup = null; }
     interactables = []; animatedItems = []; npcs = [];
+    mixers.forEach((m) => { try { m.stopAllAction(); } catch {} });
+    mixers = [];
     groundMesh = null; moveTarget = null;
     pharmacyTrayGroup = null;
     if (labelLayerEl) labelLayerEl.innerHTML = '';
@@ -1777,6 +1780,10 @@
       n.mesh.userData.legR.rotation.x = -sw;
     });
 
+    if (mixers.length) {
+      for (let i = 0; i < mixers.length; i++) mixers[i].update(dt);
+    }
+
     animatedItems.forEach((a) => {
       if (a.type === 'sway') a.obj.rotation.z = Math.sin(t * 1.4 + a.offset) * 0.03;
       else if (a.type === 'blink') a.obj.material.emissiveIntensity = Math.sin(t * 7 + a.offset) > 0 ? 1.8 : 0.12;
@@ -1973,7 +1980,9 @@
     });
   }
 
-  function applyGlbToTarget(modelScene, targetGroup, opts = {}) {
+  function applyGlbToTarget(modelAsset, targetGroup, opts = {}) {
+    const modelScene = modelAsset && modelAsset.scene ? modelAsset.scene : modelAsset;
+    const animations = (modelAsset && Array.isArray(modelAsset.animations)) ? modelAsset.animations : [];
     const model = modelScene.clone(true);
     if (opts.scale) model.scale.setScalar(opts.scale);
     if (opts.positionOffset) {
@@ -2017,6 +2026,38 @@
       }
     }
     visual.add(model);
+    if (animations.length && typeof THREE !== 'undefined' && THREE.AnimationMixer) {
+      const mixer = new THREE.AnimationMixer(model);
+      const actions = {};
+      animations.forEach((clip) => {
+        if (clip && clip.name) actions[clip.name] = mixer.clipAction(clip);
+      });
+      targetGroup.userData.animState = { mixer, actions, activeName: null };
+      mixers.push(mixer);
+      const idleClip = actions.Idle || actions.idle || animations.map((c) => actions[c.name])[0];
+      if (idleClip) {
+        idleClip.reset().play();
+        targetGroup.userData.animState.activeName = idleClip.getClip ? idleClip.getClip().name : 'Idle';
+      }
+    }
+  }
+
+  function playCharacterAnimation(objectIdOrGroup, clipName = 'Idle') {
+    let target = objectIdOrGroup;
+    if (typeof objectIdOrGroup === 'string') {
+      const entry = interactables.find((e) => e.id === objectIdOrGroup);
+      target = entry ? entry.mesh : null;
+    }
+    if (!target || !target.userData || !target.userData.animState) return false;
+    const st = target.userData.animState;
+    const nextAction = st.actions[clipName] || st.actions.Idle;
+    if (!nextAction) return false;
+    if (st.activeName && st.actions[st.activeName] && st.actions[st.activeName] !== nextAction) {
+      st.actions[st.activeName].fadeOut(0.18);
+    }
+    nextAction.reset().fadeIn(0.18).play();
+    st.activeName = nextAction.getClip ? nextAction.getClip().name : clipName;
+    return true;
   }
 
   function tryLoadGlb(filename, targetGroup, opts = {}) {
@@ -2036,9 +2077,10 @@
     gltfLoader.load(
       `assets/models/${filename}`,
       (gltf) => {
-        glbCache.set(filename, gltf.scene);
+        const asset = { scene: gltf.scene, animations: gltf.animations || [] };
+        glbCache.set(filename, asset);
         glbStatus[filename] = 'loaded';
-        applyGlbToTarget(gltf.scene, targetGroup, mergedOpts);
+        applyGlbToTarget(asset, targetGroup, mergedOpts);
       },
       undefined,
       (err) => {
@@ -2101,6 +2143,7 @@
   global.MedVille3D = {
     init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray,
     setTimeOfDay, tryLoadGlb, loadModelById, loadModelForObject,
+    playCharacterAnimation,
     getModelStatus: () => Object.assign({}, glbStatus),
     getAssetReport,
     getPerfReport,
