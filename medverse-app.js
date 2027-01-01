@@ -949,6 +949,129 @@
     });
   }
 
+  let worldMode = 'explore';
+  let findItState = { active: false, roomId: null, queue: [], idx: 0, score: 0, byEar: false, revealed: false, feedback: null };
+
+  function setWorldMode(mode) {
+    worldMode = mode || 'explore';
+    document.querySelectorAll('#vhModeTabs .vm-btn').forEach((b) => b.classList.toggle('active', b.dataset.wmode === worldMode));
+    if (worldMode === 'findit') {
+      startFindIt(state.vhRoom, findItState.byEar);
+    } else if (worldMode === 'mission') {
+      renderMissionCard();
+    } else if (currentRightItem) {
+      renderObjectOrNpcCard(currentRightItem);
+    } else {
+      renderWorldRightEmpty();
+    }
+  }
+
+  function startFindIt(roomId, byEar = false) {
+    const rooms = (typeof MEDVILLE_DATA !== 'undefined' && MEDVILLE_DATA.rooms) ? MEDVILLE_DATA.rooms : {};
+    const room = rooms[roomId];
+    const pool = room && Array.isArray(room.items) ? room.items.slice() : [];
+    // Fisher-Yates shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    findItState = { active: pool.length > 0, roomId, queue: pool, idx: 0, score: 0, byEar: !!byEar, revealed: false, feedback: null };
+    renderFindItCard();
+    if (pool.length > 0 && findItState.byEar) {
+      setTimeout(() => speak(pool[0].en || pool[0].label, 1.0), 180);
+    }
+  }
+
+  function renderFindItCard() {
+    const body = document.getElementById('vhRightBody');
+    if (!body) return;
+    if (!findItState.queue.length) {
+      body.innerHTML = `
+        <div class="vc-layer">
+          <label>🎧 ${state.uiLang === 'zh' ? '寻物测验 (Find it)' : 'Find the Object'}</label>
+          <p class="sm muted">${state.uiLang === 'zh' ? '你目前在室外广场，请先进入任意科室（如急诊科 / 学生公寓 / 住院病房），即可开始听音寻物挑战！' : 'Enter any department (ER, Student Apartment, Ward) to start a Find the Object quiz!'}</p>
+          <div class="vc-actions" style="margin-top:8px">
+            <button class="mv-btn-primary sm" id="fiGoEr">🚑 ${state.uiLang === 'zh' ? '去急诊科挑战' : 'Go to ER'}</button>
+            <button class="mv-btn-secondary sm" id="fiGoApt">🏠 ${state.uiLang === 'zh' ? '去学生公寓' : 'Apartment'}</button>
+          </div>
+        </div>`;
+      const goEr = document.getElementById('fiGoEr');
+      const goApt = document.getElementById('fiGoApt');
+      if (goEr) goEr.addEventListener('click', () => { enterWorld('er'); setTimeout(() => startFindIt('er', findItState.byEar), 120); });
+      if (goApt) goApt.addEventListener('click', () => { enterWorld('apartment'); setTimeout(() => startFindIt('apartment', findItState.byEar), 120); });
+      return;
+    }
+    const done = !findItState.active;
+    const target = findItState.queue[Math.min(findItState.idx, findItState.queue.length - 1)];
+    const hideText = findItState.byEar && !findItState.revealed && !done;
+    body.innerHTML = `
+      <div class="vc-layer">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <label style="margin:0">🎧 ${state.uiLang === 'zh' ? '临床寻物测验' : 'Find the Object'}</label>
+          <span class="badge teal">${Math.min(findItState.idx, findItState.queue.length)}/${findItState.queue.length} · ${findItState.score}✓</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <span class="sm muted">${state.uiLang === 'zh' ? '纯听音盲测 (By ear)' : 'By ear (audio only)'}</span>
+          <button class="chip ${findItState.byEar ? 'active' : ''}" id="fiToggleEar">${findItState.byEar ? 'ON' : 'OFF'}</button>
+        </div>
+        ${done ? `
+          <div class="findit-target">
+            <div style="font-size:24px">🎉</div>
+            <strong>${state.uiLang === 'zh' ? '本房间寻物完成！' : 'Room complete!'}</strong>
+            <p class="sm muted" style="margin-top:4px">${state.uiLang === 'zh' ? `得分：${findItState.score} / ${findItState.queue.length}` : `Score: ${findItState.score} / ${findItState.queue.length}`}</p>
+          </div>
+          <button class="mv-btn-primary sm" id="fiRestart" style="width:100%">↻ ${state.uiLang === 'zh' ? '再来一轮' : 'Play Again'}</button>
+        ` : `
+          <div class="findit-target">
+            <div class="sm muted">${state.uiLang === 'zh' ? '请在 3D 场景中点击：' : 'Find & click in 3D:'}</div>
+            <strong style="font-size:17px;color:var(--navy);display:block;margin-top:4px">
+              ${hideText ? '🎧 ··· (先听发音再找)' : esc(target.en)}
+            </strong>
+            ${!hideText && state.langMode !== 'immersion' ? `<div class="sm muted" style="margin-top:2px">${esc(target.label || target.zh || '')}</div>` : ''}
+          </div>
+          <div class="vc-actions">
+            <button class="mv-btn-primary sm" id="fiListen">🔊 1.0×</button>
+            <button class="mv-btn-secondary sm" id="fiSlow">0.75×</button>
+            <button class="mv-btn-ghost sm" id="fiHint">💡 ${state.uiLang === 'zh' ? '看提示' : 'Hint'}</button>
+          </div>
+          ${findItState.feedback ? `<p class="sm" style="margin-top:8px;color:${findItState.feedback.ok ? 'var(--success)' : '#9a3412'}">${esc(findItState.feedback.msg)}</p>` : ''}
+        `}
+      </div>`;
+    document.getElementById('fiToggleEar')?.addEventListener('click', () => {
+      findItState.byEar = !findItState.byEar;
+      findItState.revealed = false;
+      renderFindItCard();
+      if (findItState.byEar && !done) speak(target.en || target.label, 1.0);
+    });
+    document.getElementById('fiListen')?.addEventListener('click', () => speak(target.en || target.label, 1.0));
+    document.getElementById('fiSlow')?.addEventListener('click', () => speak(target.en || target.label, 0.75));
+    document.getElementById('fiHint')?.addEventListener('click', () => { findItState.revealed = true; renderFindItCard(); });
+    document.getElementById('fiRestart')?.addEventListener('click', () => startFindIt(state.vhRoom, findItState.byEar));
+  }
+
+  function renderMissionCard() {
+    const body = document.getElementById('vhRightBody');
+    if (!body) return;
+    const step = currentStoryStep();
+    body.innerHTML = `
+      <div class="vc-layer">
+        <label>🎯 ${state.uiLang === 'zh' ? '今日主线任务' : "Today's Mission"}</label>
+        <p style="font-weight:700;color:var(--navy);margin-top:4px">${esc(state.uiLang === 'zh' ? step.zh : step.title)}</p>
+        <p class="sm muted" style="margin-top:4px">${esc(step.hint || '')}</p>
+        <div class="vc-actions" style="margin-top:10px">
+          <button class="mv-btn-primary sm" id="msGoRoom">→ ${state.uiLang === 'zh' ? '前往目标科室' : 'Go to Room'}</button>
+          <button class="mv-btn-secondary sm" id="msBackExplore">${state.uiLang === 'zh' ? '返回探索' : 'Explore'}</button>
+        </div>
+      </div>`;
+    document.getElementById('msGoRoom')?.addEventListener('click', () => enterWorld(step.room || 'er'));
+    document.getElementById('msBackExplore')?.addEventListener('click', () => setWorldMode('explore'));
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#vhModeTabs .vm-btn');
+    if (btn && btn.dataset.wmode) setWorldMode(btn.dataset.wmode);
+  });
+
   function renderWorldRightEmpty() {
     const body = document.getElementById('vhRightBody');
     if (!body) return;
@@ -982,6 +1105,37 @@
     }
 
     const item = entry.item || entry.data || entry;
+
+    // Phase 2 P1: Find-the-Object quiz interception (supports By-ear blind listening!)
+    if (worldMode === 'findit' && findItState.active && findItState.roomId === state.vhRoom && item && item.id) {
+      const target = findItState.queue[findItState.idx];
+      if (target) {
+        if (item.id === target.id) {
+          findItState.score += 1;
+          findItState.revealed = false;
+          findItState.feedback = { ok: true, msg: state.uiLang === 'zh' ? `✅ 找对了！${target.en}（${target.label || target.zh}） +5 XP` : `✅ You found it! ${target.en} +5 XP` };
+          addXp(5, `Find it: ${target.en}`);
+          logLearningEvent('findit_correct', target.id, 'world', 'correct');
+          findItState.idx += 1;
+          if (findItState.idx >= findItState.queue.length) {
+            findItState.active = false;
+            toast(state.uiLang === 'zh' ? `🎉 寻物挑战完成！得分 ${findItState.score}/${findItState.queue.length}` : `🎉 Complete! Score ${findItState.score}/${findItState.queue.length}`);
+          } else {
+            const nxt = findItState.queue[findItState.idx];
+            setTimeout(() => speak(nxt.en || nxt.label, 1.0), 420);
+          }
+        } else {
+          findItState.feedback = {
+            ok: false,
+            msg: state.uiLang === 'zh'
+              ? `💡 不是这个 — 你点的是「${item.en || item.label}」（${item.label || item.zh || ''}），再找找看！`
+              : `💡 Not that one — you clicked "${item.en || item.label}". Try again!`
+          };
+        }
+        renderFindItCard();
+        return;
+      }
+    }
     if (!currentRightItem || (item && currentRightItem.id !== item.id)) {
       erEncStageIdx = 0;
       erEncLastFeedback = null;
