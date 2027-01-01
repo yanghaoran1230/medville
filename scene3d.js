@@ -1670,7 +1670,7 @@
     return cameraMode;
   }
 
-  let perfFrameCount = 0, perfLastSample = 0, perfFps = 0;
+  let perfFrameCount = 0, perfLastSample = 0, perfFps = 0, portalCooldown = 0;
 
   function animate() {
     requestAnimationFrame(animate);
@@ -1708,6 +1708,7 @@
       }
 
       if (moved) {
+        if (portalCooldown > 0) portalCooldown -= dt;
         const nx = playerPos.x + moveVec.x * speed * dt;
         const nz = playerPos.z + moveVec.z * speed * dt;
         if (global.MEDVILLE_NAV && global.MEDVILLE_NAV.resolveMove) {
@@ -1740,6 +1741,21 @@
 
       if (cameraMode === 'follow') {
         camTarget.lerp(new THREE.Vector3(playerPos.x, 1.35, playerPos.z), 0.12);
+      }
+
+      // World 6.0 Step 4: Walk-through DoorPortal proximity trigger
+      if (moved && portalCooldown <= 0 && global.MEDVILLE_ZONES && global.MEDVILLE_ZONES.checkPortal) {
+        const hitPortal = global.MEDVILLE_ZONES.checkPortal(currentMode, playerPos.x, playerPos.z);
+        if (hitPortal && callbacks.onSelect) {
+          portalCooldown = 1.8;
+          moveTarget = null;
+          callbacks.onSelect({
+            type: hitPortal.to === 'town' ? 'exit' : 'building',
+            id: hitPortal.to === 'town' ? 'room-exit' : hitPortal.to,
+            roomId: hitPortal.to,
+            portalId: hitPortal.id
+          });
+        }
       }
     }
 
