@@ -455,7 +455,7 @@
         new THREE.RingGeometry(0.52, 0.68, 36),
         new THREE.MeshBasicMaterial({ color: 0xe6a82e, side: THREE.DoubleSide })
       );
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.userData.keepOnGlbReplace = true; g.add(ring);
     }
     g.userData = { legL, legR, armL, armR, body, collar, hairM };
     return g;
@@ -465,13 +465,24 @@
     avatarStyle = Object.assign({}, avatarStyle, style);
     if (!playerGroup) return;
     const u = playerGroup.userData;
-    u.body.material.color.setHex(avatarStyle.coat);
-    u.armL.material.color.setHex(avatarStyle.coat);
-    u.armR.material.color.setHex(avatarStyle.coat);
-    u.legL.material.color.setHex(avatarStyle.scrubs);
-    u.legR.material.color.setHex(avatarStyle.scrubs);
-    u.collar.material.color.setHex(avatarStyle.scrubs);
-    u.hairM.material.color.setHex(avatarStyle.hair);
+    if (u.body && u.body.material) u.body.material.color.setHex(avatarStyle.coat);
+    if (u.armL && u.armL.material) u.armL.material.color.setHex(avatarStyle.coat);
+    if (u.armR && u.armR.material) u.armR.material.color.setHex(avatarStyle.coat);
+    if (u.legL && u.legL.material) u.legL.material.color.setHex(avatarStyle.scrubs);
+    if (u.legR && u.legR.material) u.legR.material.color.setHex(avatarStyle.scrubs);
+    if (u.collar && u.collar.material) u.collar.material.color.setHex(avatarStyle.scrubs);
+    if (u.hairM && u.hairM.material) u.hairM.material.color.setHex(avatarStyle.hair);
+    // Also tint rigged GLB avatar materials when loaded
+    playerGroup.traverse((c) => {
+      if (!c.isMesh || !c.material) return;
+      const mats = Array.isArray(c.material) ? c.material : [c.material];
+      mats.forEach((m) => {
+        if (!m || !m.name || !m.color) return;
+        if (m.name.includes('Coat')) m.color.setHex(avatarStyle.coat);
+        else if (m.name.includes('Scrubs')) m.color.setHex(avatarStyle.scrubs);
+        else if (m.name.includes('Hair')) m.color.setHex(avatarStyle.hair);
+      });
+    });
   }
 
   function makeBicycle(x, z, rotY = 0, color = 0x1e5b5b) {
@@ -965,8 +976,18 @@
       new THREE.PlaneGeometry(1.18, 1.18),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bsCanvas), transparent: true, depthWrite: false })
     );
-    pShadow.rotation.x = -Math.PI / 2; pShadow.position.y = 0.025;
+    pShadow.rotation.x = -Math.PI / 2; pShadow.position.y = 0.025; pShadow.userData.keepOnGlbReplace = true;
     playerGroup.add(pShadow);
+    // Replace boxy fallback with rigged Blender doctor_avatar.glb (Idle/Walk animations)
+    const pVis = new THREE.Group();
+    playerGroup.userData.visualGroup = pVis;
+    playerGroup.add(pVis);
+    Array.from(playerGroup.children).forEach((ch) => {
+      if (ch !== pVis && (!ch.userData || !ch.userData.keepOnGlbReplace)) {
+        pVis.add(ch);
+      }
+    });
+    loadModelById('mdl-doctor-avatar', playerGroup, { scale: 1.08 });
     activeGroup.add(playerGroup);
 
     moveRing = makeMoveRing(); activeGroup.add(moveRing);
@@ -1700,8 +1721,18 @@
       new THREE.PlaneGeometry(1.18, 1.18),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bsCanvas), transparent: true, depthWrite: false })
     );
-    pShadow.rotation.x = -Math.PI / 2; pShadow.position.y = 0.025;
+    pShadow.rotation.x = -Math.PI / 2; pShadow.position.y = 0.025; pShadow.userData.keepOnGlbReplace = true;
     playerGroup.add(pShadow);
+    // Replace boxy fallback with rigged Blender doctor_avatar.glb (Idle/Walk animations)
+    const pVis = new THREE.Group();
+    playerGroup.userData.visualGroup = pVis;
+    playerGroup.add(pVis);
+    Array.from(playerGroup.children).forEach((ch) => {
+      if (ch !== pVis && (!ch.userData || !ch.userData.keepOnGlbReplace)) {
+        pVis.add(ch);
+      }
+    });
+    loadModelById('mdl-doctor-avatar', playerGroup, { scale: 1.08 });
     activeGroup.add(playerGroup);
 
     moveRing = makeMoveRing(); activeGroup.add(moveRing);
@@ -1815,17 +1846,25 @@
         playerGroup.position.copy(playerPos);
         playerGroup.rotation.y = Math.atan2(moveVec.x, moveVec.z);
 
-        walkCycle += dt * 11;
-        const swing = Math.sin(walkCycle) * 0.55;
-        playerGroup.userData.legL.rotation.x = swing;
-        playerGroup.userData.legR.rotation.x = -swing;
-        playerGroup.userData.armL.rotation.x = -swing * 0.8;
-        playerGroup.userData.armR.rotation.x = swing * 0.8;
+        if (playerGroup.userData.animState) {
+          if (playerGroup.userData.animState.activeName !== 'Walk') playCharacterAnimation(playerGroup, 'Walk');
+        } else {
+          walkCycle += dt * 11;
+          const swing = Math.sin(walkCycle) * 0.55;
+          playerGroup.userData.legL.rotation.x = swing;
+          playerGroup.userData.legR.rotation.x = -swing;
+          playerGroup.userData.armL.rotation.x = -swing * 0.8;
+          playerGroup.userData.armR.rotation.x = swing * 0.8;
+        }
       } else {
-        playerGroup.userData.legL.rotation.x *= 0.85;
-        playerGroup.userData.legR.rotation.x *= 0.85;
-        playerGroup.userData.armL.rotation.x *= 0.85;
-        playerGroup.userData.armR.rotation.x *= 0.85;
+        if (playerGroup.userData.animState) {
+          if (playerGroup.userData.animState.activeName !== 'Idle') playCharacterAnimation(playerGroup, 'Idle');
+        } else {
+          playerGroup.userData.legL.rotation.x *= 0.85;
+          playerGroup.userData.legR.rotation.x *= 0.85;
+          playerGroup.userData.armL.rotation.x *= 0.85;
+          playerGroup.userData.armR.rotation.x *= 0.85;
+        }
       }
 
       if (cameraMode === 'follow') {
