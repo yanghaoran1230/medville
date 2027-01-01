@@ -122,7 +122,7 @@
     if (!Array.isArray(merged.savedVocab)) merged.savedVocab = [];
     if (!Array.isArray(merged.completedUnits)) merged.completedUnits = [];
     if (!Array.isArray(merged.readingsDone)) merged.readingsDone = [];
-    if (!Array.isArray(merged.practiceHistory)) {
+    if (!Array.isArray(merged.practiceHistory) || (merged.practiceHistory.length === 0 && Array.isArray(merged.simReports) && merged.simReports.length > 0)) {
       merged.practiceHistory = Array.isArray(merged.simReports) ? merged.simReports : [];
     }
     if (!merged.srsData || typeof merged.srsData !== 'object' || Array.isArray(merged.srsData)) {
