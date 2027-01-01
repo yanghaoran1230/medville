@@ -803,7 +803,8 @@
   document.getElementById('btnToggleMap').onclick = () => enterView('town');
   document.getElementById('btnToggleCam').onclick = () => {
     const cam = MedVille3D.toggleCameraMode();
-    document.getElementById('btnToggleCam').textContent = cam === 'top' ? '自由视角' : '俯视图';
+    document.getElementById('btnToggleCam').textContent =
+      cam === 'top' ? '俯视图' : (cam === 'follow' ? '跟随漫游' : '自由视角');
   };
 
   document.querySelectorAll('#modeSwitch .mode-btn').forEach((btn) => {
