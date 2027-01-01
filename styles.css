@@ -292,6 +292,13 @@ button { cursor: pointer; border: none; background: none; }
 .vm-btn { padding: 5px 6px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--muted); transition: all 0.15s ease; }
 .vm-btn.active { background: var(--navy); color: #fff; box-shadow: 0 2px 6px rgba(23,57,75,0.18); }
 .findit-target { background: var(--ice); border: 1px dashed var(--teal); border-radius: 12px; padding: 12px; text-align: center; margin: 8px 0; }
+.vitals-row { margin: 8px 0; }
+.vitals-row label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+.vitals-row input[type="range"] { width: 100%; accent-color: var(--teal); }
+.vitals-status { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.vitals-status.normal { background: #dcfce7; color: #166534; }
+.vitals-status.warning { background: #fef3c7; color: #92400e; }
+.vitals-status.critical { background: #fee2e2; color: #991b1b; }
 
 /* Clickable Words inside Dialogue (Word Interaction Engine) */
 .tok-word {

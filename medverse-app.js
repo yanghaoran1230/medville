@@ -1049,6 +1049,81 @@
     document.getElementById('fiRestart')?.addEventListener('click', () => startFindIt(state.vhRoom, findItState.byEar));
   }
 
+  let vitalsState = { hr: 98, sys: 148, dia: 92, spo2: 94, temp: 37.0 };
+
+  function openVitalsWorkshop() {
+    const body = document.getElementById('vhRightBody');
+    if (!body) return;
+    if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
+    const render = () => {
+      const v = vitalsState;
+      const isCrit = v.hr < 45 || v.hr > 130 || v.sys < 90 || v.sys >= 180 || v.spo2 < 90 || v.temp >= 39.5;
+      const isWarn = !isCrit && (v.hr < 60 || v.hr > 100 || v.sys >= 140 || v.spo2 < 95 || v.temp >= 37.8);
+      const stCls = isCrit ? 'critical' : isWarn ? 'warning' : 'normal';
+      const stTxt = isCrit ? (state.uiLang === 'zh' ? '危急值 Critical' : 'Critical')
+        : isWarn ? (state.uiLang === 'zh' ? '预警 Warning' : 'Warning')
+        : (state.uiLang === 'zh' ? '正常 Normal' : 'Normal');
+      const sentence = `Heart rate is ${v.hr} beats per minute, blood pressure is ${v.sys} over ${v.dia} millimeters of mercury, oxygen saturation is ${v.spo2} percent, and temperature is ${v.temp.toFixed(1)} degrees Celsius.`;
+      if (window.MedVille3D && window.MedVille3D.setVitals) {
+        window.MedVille3D.setVitals({ hr: v.hr, sys: v.sys, dia: v.dia, spo2: v.spo2 });
+      }
+      body.innerHTML = `
+        <div class="vc-layer">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <label style="margin:0">📈 ${state.uiLang === 'zh' ? '体征播报工坊' : 'Vitals Reader'}</label>
+            <span class="vitals-status ${stCls}">${stTxt}</span>
+          </div>
+          <div class="chip-wrap" style="margin:8px 0">
+            <button class="chip" data-vp="normal">${state.uiLang === 'zh' ? '正常' : 'Normal'}</button>
+            <button class="chip" data-vp="chen">Mr. Chen</button>
+            <button class="chip" data-vp="hypoxia">${state.uiLang === 'zh' ? '低氧' : 'Hypoxia'}</button>
+            <button class="chip" data-vp="sepsis">${state.uiLang === 'zh' ? '高热' : 'Fever'}</button>
+          </div>
+          <div class="vitals-row"><label><span>HR (心率)</span><strong>${v.hr} bpm</strong></label><input type="range" id="vrHr" min="40" max="180" value="${v.hr}"></div>
+          <div class="vitals-row"><label><span>SBP (收缩压)</span><strong>${v.sys} mmHg</strong></label><input type="range" id="vrSys" min="70" max="220" value="${v.sys}"></div>
+          <div class="vitals-row"><label><span>DBP (舒张压)</span><strong>${v.dia} mmHg</strong></label><input type="range" id="vrDia" min="40" max="130" value="${v.dia}"></div>
+          <div class="vitals-row"><label><span>SpO₂ (血氧)</span><strong>${v.spo2}%</strong></label><input type="range" id="vrSpo2" min="75" max="100" value="${v.spo2}"></div>
+          <div class="vitals-row"><label><span>Temp (体温)</span><strong>${v.temp.toFixed(1)}°C</strong></label><input type="range" id="vrTemp" min="35" max="41" step="0.1" value="${v.temp}"></div>
+          <div class="findit-target" style="text-align:left;font-size:12.5px;line-height:1.55">
+            ${esc(sentence)}
+          </div>
+          <div class="vc-actions">
+            <button class="mv-btn-primary sm" id="vrSpeak">🔊 1.0× ${state.uiLang === 'zh' ? '播报' : 'Read'}</button>
+            <button class="mv-btn-secondary sm" id="vrSlow">0.75×</button>
+            <button class="mv-btn-ghost sm" id="vrBack">← ${state.uiLang === 'zh' ? '返回' : 'Back'}</button>
+          </div>
+        </div>`;
+      const bindRange = (id, key, isFloat = false) => {
+        document.getElementById(id)?.addEventListener('input', (e) => {
+          vitalsState[key] = isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
+          render();
+        });
+      };
+      bindRange('vrHr', 'hr');
+      bindRange('vrSys', 'sys');
+      bindRange('vrDia', 'dia');
+      bindRange('vrSpo2', 'spo2');
+      bindRange('vrTemp', 'temp', true);
+      body.querySelectorAll('[data-vp]').forEach((b) => b.addEventListener('click', () => {
+        const presets = {
+          normal: { hr: 76, sys: 118, dia: 76, spo2: 99, temp: 36.7 },
+          chen: { hr: 98, sys: 148, dia: 92, spo2: 94, temp: 37.0 },
+          hypoxia: { hr: 122, sys: 132, dia: 84, spo2: 86, temp: 37.2 },
+          sepsis: { hr: 134, sys: 86, dia: 54, spo2: 91, temp: 39.6 }
+        };
+        vitalsState = Object.assign({}, presets[b.dataset.vp] || presets.chen);
+        render();
+      }));
+      document.getElementById('vrSpeak')?.addEventListener('click', () => speak(sentence, 1.0));
+      document.getElementById('vrSlow')?.addEventListener('click', () => speak(sentence, 0.75));
+      document.getElementById('vrBack')?.addEventListener('click', () => {
+        if (currentRightItem) renderObjectOrNpcCard(currentRightItem);
+        else renderWorldRightEmpty();
+      });
+    };
+    render();
+  }
+
   function renderMissionCard() {
     const body = document.getElementById('vhRightBody');
     if (!body) return;
@@ -1105,6 +1180,21 @@
     }
 
     const item = entry.item || entry.data || entry;
+    if (item && item.id === 'er-monitor') {
+      setTimeout(() => {
+        const box = document.getElementById('rcErResult')?.parentNode;
+        if (box && !document.getElementById('btnOpenVitalsWs')) {
+          const wb = document.createElement('button');
+          wb.id = 'btnOpenVitalsWs';
+          wb.className = 'mv-btn-secondary sm';
+          wb.style.width = '100%';
+          wb.style.marginTop = '6px';
+          wb.textContent = state.uiLang === 'zh' ? '📈 打开体征播报工坊 (Vitals Reader)' : '📈 Open Vitals Reader Workshop';
+          wb.addEventListener('click', openVitalsWorkshop);
+          box.appendChild(wb);
+        }
+      }, 60);
+    }
 
     // Phase 2 P1: Find-the-Object quiz interception (supports By-ear blind listening!)
     if (worldMode === 'findit' && findItState.active && findItState.roomId === state.vhRoom && item && item.id) {

@@ -22,6 +22,13 @@
   let mixers = [];
   let npcs = [];
   let ecgCanvasCtx = null;
+  let liveVitals = { hr: 98, sys: 148, dia: 92, spo2: 94 };
+
+  function setVitals(v) {
+    if (!v) return;
+    liveVitals = Object.assign({}, liveVitals, v);
+    updateEcgCanvas();
+  }
   let ecgTexture = null;
   let ecgPhase = 0;
   let posCanvasCtx = null;
@@ -378,9 +385,12 @@
     ctx.strokeStyle = 'rgba(72,180,140,0.16)'; ctx.lineWidth = 1;
     for (let x = 0; x < 256; x += 16) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 160); ctx.stroke(); }
     for (let y = 0; y < 160; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke(); }
-    ctx.fillStyle = '#6cf0aa'; ctx.font = 'bold 18px monospace'; ctx.fillText('HR 98', 12, 24);
-    ctx.fillStyle = '#58c7f3'; ctx.fillText('SpO2 94%', 110, 24);
-    ctx.fillStyle = '#ffd166'; ctx.font = '14px monospace'; ctx.fillText('BP 148/92', 12, 146);
+    ctx.fillStyle = liveVitals.hr > 120 || liveVitals.hr < 50 ? '#ff6b6b' : '#6cf0aa';
+    ctx.font = 'bold 18px monospace'; ctx.fillText(`HR ${liveVitals.hr}`, 12, 24);
+    ctx.fillStyle = liveVitals.spo2 < 92 ? '#ff6b6b' : '#58c7f3';
+    ctx.fillText(`SpO2 ${liveVitals.spo2}%`, 110, 24);
+    ctx.fillStyle = (liveVitals.sys >= 160 || liveVitals.sys < 90) ? '#ff6b6b' : '#ffd166';
+    ctx.font = '14px monospace'; ctx.fillText(`BP ${liveVitals.sys}/${liveVitals.dia}`, 12, 146);
     ctx.strokeStyle = '#5ef29e'; ctx.lineWidth = 2.6;
     ctx.beginPath();
     for (let x = 0; x < 256; x += 2) {
@@ -2199,7 +2209,7 @@
 
   global.MedVille3D = {
     init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray,
-    setTimeOfDay, tryLoadGlb, loadModelById, loadModelForObject,
+    setTimeOfDay, setVitals, tryLoadGlb, loadModelById, loadModelForObject,
     playCharacterAnimation,
     getModelStatus: () => Object.assign({}, glbStatus),
     getAssetReport,
