@@ -2366,6 +2366,38 @@
           <div class="card"><div class="mv-kicker">VOCABULARY MASTERY</div><p class="sm" style="margin-top:8px;color:var(--navy)"><strong>${mastery.New}</strong> New · <strong>${mastery.Learning}</strong> Learning<br><strong>${mastery.Reviewing}</strong> Reviewing · <strong>${mastery.Mastered}</strong> Mastered</p></div>
         </div>
 
+        ${(() => {
+          const ranks = [
+            { title: 'Pre-Med', zh: '医学生', min: 0, icon: '📘' },
+            { title: 'Clerk', zh: '见习医', min: 50, icon: '🩺' },
+            { title: 'Intern', zh: '实习医', min: 120, icon: '🩻' },
+            { title: 'Resident', zh: '住院医', min: 220, icon: '🏥' },
+            { title: 'Fellow', zh: '专科进修', min: 360, icon: '🔬' },
+            { title: 'Attending', zh: '主治医师', min: 540, icon: '⚕️' },
+            { title: 'Consultant', zh: '主任医师', min: 760, icon: '🌟' },
+            { title: 'Chief Mentor', zh: '首席导师', min: 1050, icon: '👑' }
+          ];
+          let curIdx = 0;
+          ranks.forEach((r, i) => { if (state.xp >= r.min) curIdx = i; });
+          const cur = ranks[curIdx];
+          const nxt = ranks[curIdx + 1] || null;
+          const rPct = nxt ? Math.min(100, Math.round(((state.xp - cur.min) / (nxt.min - cur.min)) * 100)) : 100;
+          return `
+            <div class="card" style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+                <div>
+                  <div class="mv-kicker">PHYSICIAN CAREER LADDER · 医护晋升阶梯</div>
+                  <h3 style="color:var(--navy);margin-top:2px">${cur.icon} ${cur.zh} (${cur.title}) · Lv.${curIdx + 1}/8</h3>
+                </div>
+                <span class="badge teal">${nxt ? `距下一级还差 ${nxt.min - state.xp} XP → ${nxt.zh}` : '已达最高头衔！'}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${rPct}%"></div></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+                ${ranks.map((r, i) => `<span class="badge ${i <= curIdx ? 'teal' : ''}" style="opacity:${i <= curIdx ? 1 : 0.45}">${r.icon} ${r.zh} (${r.min})</span>`).join('')}
+              </div>
+            </div>`;
+        })()}
+
         <div class="grid-2" style="margin-bottom:16px">
           <div class="card">
             <h3 style="color:var(--navy);margin-bottom:10px">Daily Learning Plan (Adaptive)</h3>
