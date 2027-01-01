@@ -1180,10 +1180,14 @@
       }
 
       if (id === 'er-badge') {
-        addBox(g, 1.12, 2.55, 0.85, 0, 1.28, 0, 0xd8d1c2);
-        addBox(g, 0.38, 0.5, 0.08, 0, 1.65, 0.45, 0x1e5b5b);
-        addBox(g, 0.24, 0.12, 0.09, 0, 1.76, 0.46, 0xfaf7f0, false);
+        const badgeVis = new THREE.Group();
+        g.userData.visualGroup = badgeVis;
+        g.add(badgeVis);
+        addBox(badgeVis, 1.12, 2.55, 0.85, 0, 1.28, 0, 0xd8d1c2);
+        addBox(badgeVis, 0.38, 0.5, 0.08, 0, 1.65, 0.45, 0x1e5b5b);
+        addBox(badgeVis, 0.24, 0.12, 0.09, 0, 1.76, 0.46, 0xfaf7f0, false);
         g.position.set(-4.8, 0, -3.2);
+        tryLoadGlb('badge_kiosk.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 3.05 };
       }
 
@@ -1232,12 +1236,16 @@
       }
 
       if (id === 'lab-tubes') {
-        addBox(g, 1.32, 0.85, 0.92, 0, 0.42, 0, 0xe8edf0);
+        const labVis = new THREE.Group();
+        g.userData.visualGroup = labVis;
+        g.add(labVis);
+        addBox(labVis, 1.32, 0.85, 0.92, 0, 0.42, 0, 0xe8edf0);
         [-0.35, -0.1, 0.15, 0.38].forEach((tx, idx) => {
           const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.44, 10), mat([0x9b5de5, 0x3b8566, 0xe63946, 0x457b9d][idx]));
-          tube.position.set(tx, 1.06, 0); g.add(tube);
+          tube.position.set(tx, 1.06, 0); labVis.add(tube);
         });
         g.position.set(3.5, 0, 1.2);
+        tryLoadGlb('blood_draw_station.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.85 };
       }
 
@@ -1282,12 +1290,16 @@
       }
 
       if (id === 'pd-bear') {
-        addBox(g, 1.05, 0.65, 1.05, 0, 0.32, 0, 0xf2e2cb);
+        const bearVis = new THREE.Group();
+        g.userData.visualGroup = bearVis;
+        g.add(bearVis);
+        addBox(bearVis, 1.05, 0.65, 1.05, 0, 0.32, 0, 0xf2e2cb);
         const belly = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), mat(0xc48b5c));
-        belly.position.y = 0.92; g.add(belly);
+        belly.position.y = 0.92; bearVis.add(belly);
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), mat(0xc48b5c));
-        head.position.y = 1.42; g.add(head);
+        head.position.y = 1.42; bearVis.add(head);
         g.position.set(-3.2, 0, 0.4);
+        tryLoadGlb('teddy_bench.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.1 };
       }
 
@@ -1364,10 +1376,14 @@
       }
 
       if (id === 'er-allergy') {
-        addBox(g, 0.9, 0.8, 0.8, 0, 0.4, 0, 0xe8e2d7);
+        const allVis = new THREE.Group();
+        g.userData.visualGroup = allVis;
+        g.add(allVis);
+        addBox(allVis, 0.9, 0.8, 0.8, 0, 0.4, 0, 0xe8e2d7);
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.08, 12, 24), mat(0xc93b2f));
-        band.rotation.x = Math.PI / 2; band.position.y = 0.94; g.add(band);
+        band.rotation.x = Math.PI / 2; band.position.y = 0.94; allVis.add(band);
         g.position.set(-2.3, 0, 2.0);
+        tryLoadGlb('allergy_cart.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.55 };
       }
 
@@ -1422,9 +1438,18 @@
         return { mesh: g, yOffset: 3.35 };
       }
 
-      addBox(g, 1.42, id === 'wd-scale' ? 0.18 : 0.9, 1.02, 0, id === 'wd-scale' ? 0.09 : 0.45, 0, 0xe8dfd0);
-      if (id !== 'wd-scale') addBox(g, 0.68, 0.48, 0.52, 0, 1.12, 0, preset[2]);
-      if (id === 'wd-echo') addBox(g, 1.12, 0.74, 0.16, 0, 1.48, 0, 0x243b4a);
+      const genVis = new THREE.Group();
+      g.userData.visualGroup = genVis;
+      g.add(genVis);
+      addBox(genVis, 1.42, id === 'wd-scale' ? 0.18 : 0.9, 1.02, 0, id === 'wd-scale' ? 0.09 : 0.45, 0, 0xe8dfd0);
+      if (id !== 'wd-scale') addBox(genVis, 0.68, 0.48, 0.52, 0, 1.12, 0, preset[2]);
+      if (id === 'wd-echo') {
+        addBox(genVis, 1.12, 0.74, 0.16, 0, 1.48, 0, 0x243b4a);
+        tryLoadGlb('ultrasound_cart.glb', g, { scale: 1.0 });
+      }
+      if (id === 'wd-scale') {
+        tryLoadGlb('clinical_scale.glb', g, { scale: 1.0 });
+      }
       g.position.set(preset[0], 0, preset[1]);
       return { mesh: g, yOffset: id === 'wd-echo' ? 2.25 : 1.85 };
     };

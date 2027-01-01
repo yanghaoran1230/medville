@@ -195,5 +195,11 @@ window.MEDVILLE_MODEL_MANIFEST = [
     targetBudgetMb: 0.5,
     actualSizeKb: 70,
     status: 'blender_exported'
-  }
+  },
+  { id: 'mdl-blood-draw', file: 'blood_draw_station.glb', targetScene: 'lab', targetObjectId: 'lab-tubes', category: 'medical-equipment', scale: 1.0, positionOffset: { x: 0, y: 0, z: 0 }, rotationOffset: { x: 0, y: 0, z: 0 }, fallbackObjectId: 'procedural-lab-tubes', loadingPriority: 'medium', actualSizeKb: 108, status: 'blender_exported' },
+  { id: 'mdl-allergy-cart', file: 'allergy_cart.glb', targetScene: 'er', targetObjectId: 'er-allergy', category: 'medical-equipment', scale: 1.0, positionOffset: { x: 0, y: 0, z: 0 }, rotationOffset: { x: 0, y: 0, z: 0 }, fallbackObjectId: 'procedural-er-allergy', loadingPriority: 'medium', actualSizeKb: 86, status: 'blender_exported' },
+  { id: 'mdl-teddy-bench', file: 'teddy_bench.glb', targetScene: 'peds', targetObjectId: 'pd-bear', category: 'interior-prop', scale: 1.0, positionOffset: { x: 0, y: 0, z: 0 }, rotationOffset: { x: 0, y: 0, z: 0 }, fallbackObjectId: 'procedural-pd-bear', loadingPriority: 'low', actualSizeKb: 163, status: 'blender_exported' },
+  { id: 'mdl-badge-kiosk', file: 'badge_kiosk.glb', targetScene: 'er', targetObjectId: 'er-badge', category: 'interior-prop', scale: 1.0, positionOffset: { x: 0, y: 0, z: 0 }, rotationOffset: { x: 0, y: 0, z: 0 }, fallbackObjectId: 'procedural-er-badge', loadingPriority: 'high', actualSizeKb: 62, status: 'blender_exported' },
+  { id: 'mdl-ultrasound-cart', file: 'ultrasound_cart.glb', targetScene: 'ward', targetObjectId: 'wd-echo', category: 'medical-equipment', scale: 1.0, positionOffset: { x: 0, y: 0, z: 0 }, rotationOffset: { x: 0, y: 0, z: 0 }, fallbackObjectId: 'procedural-wd-echo', loadingPriority: 'medium', actualSizeKb: 75, status: 'blender_exported' },
+  { id: 'mdl-clinical-scale', file: 'clinical_scale.glb', targetScene: 'ward', targetObjectId: 'wd-scale', category: 'medical-equipment', scale: 1.0, positionOffset: { x: 0, y: 0, z: 0 }, rotationOffset: { x: 0, y: 0, z: 0 }, fallbackObjectId: 'procedural-wd-scale', loadingPriority: 'medium', actualSizeKb: 39, status: 'blender_exported' }
 ];
