@@ -1142,6 +1142,7 @@
     if (!state.simTranscript.length) selectSimCase(c.id);
     const stage = c.stages[state.simStageIdx];
     const isVoice = state.practiceSubTab === 'voice';
+    const isComm = state.practiceSubTab === 'comm';
 
     el.innerHTML = `
       <div class="mv-page">
@@ -1152,11 +1153,12 @@
             <p class="sm muted">${t('practiceNote')}</p>
           </div>
           <div class="tabs" style="border:none;margin:0;padding:0">
-            <button class="tab-btn ${!isVoice ? 'active' : ''}" data-psub="guided">${t('practiceGuided')}</button>
+            <button class="tab-btn ${!isVoice && !isComm ? 'active' : ''}" data-psub="guided">${t('practiceGuided')}</button>
             <button class="tab-btn ${isVoice ? 'active' : ''}" data-psub="voice">${t('practiceVoice')}</button>
+            <button class="tab-btn ${isComm ? 'active' : ''}" data-psub="comm">Communication (8)</button>
           </div>
         </div>
-
+        ${isComm ? renderCommScenarios() : `
         <div class="sim-layout">
           <div class="card">
             <div class="mv-kicker" style="margin-bottom:8px">FIXED CASES</div>
@@ -1213,11 +1215,12 @@
               `}
             `}
           </div>
-        </div>
+        </div>`}
       </div>
     `;
 
     el.querySelectorAll('[data-psub]').forEach((b) => b.addEventListener('click', () => { state.practiceSubTab = b.dataset.psub; renderPractice(); }));
+    if (isComm) { bindCommEvents(el); return; }
     el.querySelectorAll('[data-scase]').forEach((b) => b.addEventListener('click', () => { selectSimCase(b.dataset.scase); renderPractice(); }));
     document.getElementById('pRestart').addEventListener('click', () => { selectSimCase(c.id); renderPractice(); });
     el.querySelectorAll('[data-psay]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.psay)));
@@ -1242,6 +1245,50 @@
     if (hintBtn) hintBtn.addEventListener('click', () => { const inp = document.getElementById('pFreeInput'); if (inp) inp.value = stage.options[0].text; });
     const micBtn = document.getElementById('btnMic');
     if (micBtn) micBtn.addEventListener('click', toggleSpeechRecognition);
+  }
+
+  function renderCommScenarios() {
+    const list = Array.isArray(window.MEDVILLE_COMM_SCENARIOS) ? window.MEDVILLE_COMM_SCENARIOS : [];
+    return `<div class="grid-2">${list.map((sc) => {
+      const chips = (sc.keyVocabIds || []).map((vid) => {
+        const ve = window.MEDVILLE_VOCAB_DB && window.MEDVILLE_VOCAB_DB.byId[vid];
+        return ve ? `<button class="chip" data-tok="${esc(ve.word.toLowerCase())}">🔍 ${esc(ve.word)}</button>` : '';
+      }).filter(Boolean).join('');
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="badge teal">${esc(sc.scene.toUpperCase())}</span>
+          <button class="mv-btn-ghost sm" data-comm-scene="${esc(sc.scene)}">Visit 3D Scene</button>
+        </div>
+        <h3 style="color:var(--navy);margin-top:8px">${esc(sc.title)}${state.langMode !== 'immersion' ? ' · ' + esc(sc.zh) : ''}</h3>
+        <p class="sm muted" style="margin-top:4px">${esc(sc.goal)}</p>
+        ${chips ? `<div class="chip-wrap" style="margin-top:8px">${chips}</div>` : ''}
+        <div class="skill-box">
+          <h4>Dialogue Learning</h4>
+          ${sc.dialogue.map((d) => `<p class="sm" style="margin-top:4px"><strong>${esc(d.sp)}:</strong> ${tokenizeSentence(d.en)} <button class="mv-btn-ghost sm" style="padding:1px 6px" data-csay="${esc(d.en)}">🔊</button>${state.langMode !== 'immersion' ? `<br><span class="muted">${esc(d.zh)}</span>` : ''}</p>`).join('')}
+        </div>
+        <div class="skill-box">
+          <h4>Clinical Response</h4>
+          <p class="sm"><strong>${esc(sc.practice.prompt)}</strong></p>
+          ${sc.practice.opts.map((o, i) => `<button class="dlg-opt" data-cq="${sc.id}" data-ci="${i}" data-ca="${sc.practice.ans}" data-cexp="${esc(sc.practice.exp)}">${esc(o)}</button>`).join('')}
+          <div id="cfb-${sc.id}" class="sm" style="margin-top:6px"></div>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function bindCommEvents(el) {
+    el.querySelectorAll('[data-comm-scene]').forEach((b) => b.addEventListener('click', () => navigate('world', { room: b.dataset.commScene })));
+    el.querySelectorAll('[data-csay]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.csay)));
+    el.querySelectorAll('[data-cq]').forEach((b) => b.addEventListener('click', () => {
+      const ok = +b.dataset.ci === +b.dataset.ca;
+      const fb = document.getElementById(`cfb-${b.dataset.cq}`);
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.textContent = (ok ? '✓ Correct! ' : 'Not quite. ') + (b.dataset.cexp || '');
+      if (ok) {
+        logLearningEvent('communication_practiced', b.dataset.cq, 'practice', 'correct');
+        addXp(4, 'Communication Practice');
+      }
+    }));
   }
 
   function toggleSpeechRecognition() {
