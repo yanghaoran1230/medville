@@ -619,7 +619,7 @@
   }
 
   function lemmatize(word) {
-    const w = (word || '').toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, '');
+    const w = (word || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/^[^a-z']+|[^a-z']+$/g, '');
     const map = {
       "i've": 'have', "i'm": 'am', "it's": 'is', "don't": 'do', "doesn't": 'do', "didn't": 'do',
       "can't": 'can', "won't": 'will', "you're": 'you', "we're": 'we', "that's": 'that',
@@ -684,11 +684,11 @@
       linkEl.href = `https://www.youdao.com/result?word=${q}&lang=en`;
     }
     if (sEl) {
-      if (sentEn && sentZh) {
+      if (sentEn && sentZh && String(sentZh).trim() !== String(zh || '').trim()) {
         sEl.innerHTML = `<div style="color:var(--navy);font-weight:600;cursor:pointer" id="zgWholeSent">${esc(sentEn)}</div><div style="margin-top:2px">${esc(sentZh)}</div>`;
         sEl.classList.remove('hidden');
       } else if (sentEn) {
-        sEl.innerHTML = `<div style="color:var(--navy);font-weight:600">${esc(sentEn)}</div>`;
+        sEl.innerHTML = `<div style="color:var(--navy);font-weight:600;cursor:pointer" id="zgWholeSent">${esc(sentEn)}</div>`;
         sEl.classList.remove('hidden');
       } else {
         sEl.classList.add('hidden');
@@ -2154,7 +2154,7 @@
           <div>
             <div class="mv-kicker">${state.uiLang === 'zh' ? '系统医学英语课程' : 'SYSTEMATIC LEARNING'}</div>
             <h1>${state.uiLang === 'zh' ? '临床轮转、课程与 3D 解剖' : 'Rotations, Academy & Anatomy Lab'}</h1>
-            <p>${state.uiLang === 'zh' ? '6 条临床轮转学习路径、12 个系统课程单元与交互式分层人体解剖实验室。' : '6 guided clinical rotation paths, 12 systematic units, and an interactive layered 3D body atlas.'}</p>
+            <p>${state.uiLang === 'zh' ? `6 条临床轮转学习路径、${DATA.courses.length} 个系统课程单元与交互式分层人体解剖实验室。` : `6 guided clinical rotation paths, ${DATA.courses.length} systematic units, and an interactive layered 3D body atlas.`}</p>
           </div>
           <div class="tabs" style="border:none;margin:0;padding:0">
             <button class="tab-btn ${tab === 'rotations' ? 'active' : ''}" data-lsub="rotations">🩺 ${state.uiLang === 'zh' ? '临床轮转 (6)' : 'Clinical Rotations (6)'}</button>
