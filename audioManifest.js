@@ -1245,4 +1245,5 @@ const MEDVILLE_AUDIO = {
   "good. now check our anesthesia machine and vaporizers on the left before we connect the circuit.": "assets/audio/n_877002910a.mp3",
   "i see a limited mouth opening on exam. what should we prepare before giving induction drugs?": "assets/audio/n_ed298c79b9.mp3",
   "intubation is complete. how do we confirm correct endotracheal tube placement objectively?": "assets/audio/n_35940b5941.mp3",
+  "always confirm fasting status and backup oxygen before touching induction medications.": "assets/audio/n_6741ce22f2.mp3",
 };

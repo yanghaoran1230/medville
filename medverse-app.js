@@ -2427,7 +2427,8 @@
     });
     document.getElementById('vhBtnPlayQuest').addEventListener('click', () => {
       const step = currentStoryStep();
-      const targetItem = (DATA.rooms[step.room]?.items || []).find((i) => i.id === step.target);
+      const rooms = (typeof MEDVILLE_DATA !== 'undefined' && MEDVILLE_DATA.rooms) ? MEDVILLE_DATA.rooms : {};
+      const targetItem = (rooms[step.room]?.items || []).find((i) => i.id === step.target);
       const phrase = (targetItem && (targetItem.line || targetItem.en)) || step.title;
       speak(phrase, 1.0);
     });
