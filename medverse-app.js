@@ -33,6 +33,10 @@
     xp: 0,
     activeSeconds: 0,        // REAL elapsed active study time!
     savedVocab: [],
+    learnedVocab: [],
+    practicedVocab: [],
+    retainedVocab: [],
+    erActionsDone: [],
     srsData: {},
     completedUnits: [],
     organsVisited: [],
@@ -112,14 +116,22 @@
     saveState();
   }
 
-  // Real active study timer (ticks 1s only when tab is visible)
+  // Idle-aware active learning timer (pauses after 60s inactivity or background tab!)
+  let lastActivityAt = Date.now();
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((ev) => {
+    window.addEventListener(ev, () => { lastActivityAt = Date.now(); }, { passive: true });
+  });
   setInterval(() => {
-    if (document.visibilityState === 'visible') {
+    const isIdle = (Date.now() - lastActivityAt) > 60000;
+    const isActive = document.visibilityState === 'visible' && !isIdle;
+    if (isActive) {
       state.activeSeconds += 1;
-      const timerEl = document.getElementById('liveStudyTime');
-      if (timerEl) timerEl.textContent = `${Math.floor(state.activeSeconds / 60)}m ${state.activeSeconds % 60}s`;
       if (state.activeSeconds % 15 === 0) saveState();
     }
+    const timerEl = document.getElementById('liveStudyTime');
+    if (timerEl) timerEl.textContent = `${Math.floor(state.activeSeconds / 60)}m ${state.activeSeconds % 60}s`;
+    const statusEl = document.getElementById('liveTimerStatus');
+    if (statusEl) statusEl.textContent = isActive ? 'Active session' : 'Paused (idle)';
   }, 1000);
 
   function addXp(amount, label) {
@@ -224,30 +236,53 @@
     return out.join('');
   }
 
+  function lemmatize(word) {
+    const w = (word || '').toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
+    const map = {
+      patients: 'patient', pillows: 'pillow', allergies: 'allergy', hives: 'hives',
+      contractions: 'contraction', elevated: 'elevated', breathing: 'breathless',
+      diagnosed: 'diagnosis', diagnosing: 'diagnosis', hypertensive: 'hypertension',
+      sweats: 'sweating', sweated: 'sweating', doctors: 'doctor', pills: 'pill',
+      results: 'reference range', pains: 'pain', acute: 'acute', chronic: 'chronic'
+    };
+    if (map[w]) return map[w];
+    if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
+    if (w.endsWith('ing') && w.length > 5) return w.slice(0, -3);
+    if (w.endsWith('ed') && w.length > 4) return w.slice(0, -2);
+    if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0, -1);
+    return w;
+  }
+
   function openWordPopup(rawTok) {
     const pop = document.getElementById('wordPop');
     if (!pop) return;
     const key = rawTok.trim().toLowerCase();
-    const lex = WORLD.phraseLexicon[key];
-    const vocab = DATA.vocabulary.find((v) => v.word.toLowerCase() === key);
+    const lemma = lemmatize(key);
+    const lex = WORLD.phraseLexicon[key] || WORLD.phraseLexicon[lemma];
+    const vocab = DATA.vocabulary.find((v) => v.word.toLowerCase() === key || v.word.toLowerCase() === lemma);
+    const isMatched = !!(lex || vocab);
     const word = vocab ? vocab.word : rawTok;
-    const zh = vocab ? vocab.zh : (lex ? lex.zh : '点击朗读并在医学词库中查看');
-    const pos = vocab ? vocab.pos : (lex ? lex.pos : 'word');
-    const def = vocab ? vocab.definition : (lex ? lex.def : `Tap Listen to hear “${rawTok}” pronounced clearly.`);
+    const zh = vocab ? vocab.zh : (lex ? lex.zh : '暂未收录完整医学释义（可朗读跟读）');
+    const pos = vocab ? vocab.pos : (lex ? lex.pos : 'unlisted word');
+    const def = vocab ? vocab.definition : (lex ? lex.def : `Not yet in our curated medical glossary. Tap Listen to hear “${rawTok}”.`);
     const rel = vocab ? vocab.related : (lex ? lex.rel : []);
+    const reg = (lex && lex.register) ? lex.register : (vocab ? 'clinical' : '');
     const saved = state.savedVocab.includes(word);
+    if (isMatched && !state.learnedVocab.includes(word)) state.learnedVocab.push(word);
 
     pop.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
         <div>
-          <div class="mv-kicker">${esc(pos)}</div>
+          <div class="mv-kicker">${esc(pos)}${reg ? ' · ' + esc(reg) : ''}</div>
           <h3 style="color:var(--navy);font-size:18px">${esc(word)}</h3>
+          ${lemma && lemma !== key && isMatched ? `<div class="sm muted">Base form: ${esc(lemma)}</div>` : ''}
           ${vocab && vocab.ipa ? `<div class="sm muted">${esc(vocab.ipa)}</div>` : ''}
         </div>
         <button class="mv-btn-ghost sm" id="wpClose">✕</button>
       </div>
       <p style="margin-top:8px;font-size:13.5px"><strong>${esc(zh)}</strong></p>
       <p class="sm muted" style="margin-top:4px">${esc(def)}</p>
+      ${vocab && vocab.root ? `<p class="sm" style="margin-top:4px"><em>Formation:</em> ${esc(vocab.root)}</p>` : ''}
       ${rel && rel.length ? `<div class="chip-wrap" style="margin-top:8px">${rel.slice(0, 4).map((r) => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
       <div class="vc-actions" style="margin-top:10px">
         <button class="mv-btn-primary sm" id="wpListen">🔊 ${t('listen')}</button>
@@ -323,6 +358,7 @@
     setTimeout(() => {
       if (window.MedVille3D) {
         window.MedVille3D.resize();
+        window.MedVille3D.setLangMode(state.langMode);
         window.MedVille3D.setView(state.vhRoom || 'town', state.vhFoundIds, currentStoryStep());
       }
       renderWorldFallback();
@@ -528,6 +564,7 @@
     });
 
     if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
+    if (window.MedVille3D && item && item.id) window.MedVille3D.focusItem(item.id);
     renderWorldLeft();
     renderObjectOrNpcCard(item);
     if (window.MedVille3D) window.MedVille3D.refreshState(state.vhFoundIds, currentStoryStep());
@@ -544,10 +581,12 @@
     const accent = npc ? npc.accent : null;
 
     const showZhAlways = state.langMode === 'bilingual' || currentZhShown;
+    const erAct = WORLD.erObjectActions && WORLD.erObjectActions[item.id];
+    const erDone = erAct && state.erActionsDone.includes(item.id);
 
     body.innerHTML = `
       <div class="vc-head">
-        <div class="mv-kicker">${npc ? 'CHARACTER · NPC' : '4-LAYER OBJECT CARD'}</div>
+        <div class="mv-kicker">${npc ? 'CHARACTER · NPC' : (erAct ? erAct.tier + ' OBJECT' : 'DISCOVERABLE OBJECT')}</div>
         <div class="vc-word">${esc(npc ? npc.name : term)}</div>
         <div class="vc-meta">${esc(npc ? `${npc.role} · Age ${npc.age}` : (item.ipa || state.vhRoom.toUpperCase()))}</div>
       </div>
@@ -564,6 +603,14 @@
         <label>1 · Recognition</label>
         <p><strong>${esc(term)}</strong> ${showZhAlways && zh ? `· ${esc(zh)}` : ''}</p>
       </div>
+
+      ${erAct ? `
+        <div class="vc-layer" style="background:var(--ice);border:1px solid #b7d7db">
+          <label>Interactive Action ${erDone ? '· ✅ Done' : ''}</label>
+          <button class="mv-btn-primary sm" id="rcErAction" style="width:100%;margin-top:4px">${esc(erAct.actionLabel)}</button>
+          <p class="sm ${erDone ? '' : 'hidden'}" id="rcErResult" style="margin-top:6px;color:var(--navy)">${esc(erAct.actionResult)}</p>
+        </div>
+      ` : ''}
 
       ${line ? `
         <div class="vc-layer">
@@ -586,22 +633,64 @@
         </div>
       </div>
 
-      <div class="vc-layer">
-        <label>4 · Practice & Save</label>
-        <div class="vc-actions" style="margin-top:4px">
-          <button class="mv-btn-ghost sm" id="rcSave">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
-          <button class="mv-btn-secondary sm" id="rcPractice">Practice Case →</button>
+      ${erAct ? `
+        <div class="vc-layer">
+          <label>4 · Produce & Feedback</label>
+          <p class="sm muted">${esc(erAct.producePrompt)}</p>
+          <input id="rcProduceInput" type="text" placeholder="Type your English line..." style="width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px" />
+          <div class="vc-actions">
+            <button class="mv-btn-primary sm" id="rcProduceCheck">Check Expression</button>
+            <button class="mv-btn-ghost sm" id="rcSave">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
+          </div>
+          <div id="rcProduceFb" class="sm" style="margin-top:6px"></div>
         </div>
-      </div>
+      ` : `
+        <div class="vc-layer">
+          <label>4 · Practice & Save</label>
+          <div class="vc-actions" style="margin-top:4px">
+            <button class="mv-btn-ghost sm" id="rcSave">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
+            <button class="mv-btn-secondary sm" id="rcPractice">Practice Case →</button>
+          </div>
+        </div>
+      `}
     `;
 
-    document.getElementById('rcPlay').addEventListener('click', () => speak(line || term, 1.0, accent));
+    document.getElementById('rcPlay').addEventListener('click', () => {
+      if (!state.learnedVocab.includes(term)) state.learnedVocab.push(term);
+      speak(line || term, 1.0, accent);
+    });
     document.getElementById('rcSlow').addEventListener('click', () => speak(line || term, 0.75, accent));
     document.getElementById('rcFast').addEventListener('click', () => speak(line || term, 1.15, accent));
     document.getElementById('rcToggleSub').addEventListener('click', () => { currentSubHidden = !currentSubHidden; renderObjectOrNpcCard(item); });
     document.getElementById('rcToggleZh').addEventListener('click', () => { currentZhShown = !showZhAlways; renderObjectOrNpcCard(item); });
     document.getElementById('rcSave').addEventListener('click', () => { toggleSaveVocab(term); renderObjectOrNpcCard(item); });
-    document.getElementById('rcPractice').addEventListener('click', () => navigate('practice'));
+    const pb = document.getElementById('rcPractice');
+    if (pb) pb.addEventListener('click', () => navigate('practice'));
+    const actBtn = document.getElementById('rcErAction');
+    if (actBtn) actBtn.addEventListener('click', () => {
+      if (!state.erActionsDone.includes(item.id)) {
+        state.erActionsDone.push(item.id);
+        addXp(4, erAct.actionLabel);
+      }
+      const res = document.getElementById('rcErResult');
+      if (res) res.classList.remove('hidden');
+      speak(erAct.actionResult, 1.0);
+    });
+    const chkBtn = document.getElementById('rcProduceCheck');
+    if (chkBtn) chkBtn.addEventListener('click', () => {
+      const val = (document.getElementById('rcProduceInput').value || '').trim().toLowerCase();
+      const hits = erAct.produceKeywords.filter((k) => val.includes(k)).length;
+      const fb = document.getElementById('rcProduceFb');
+      if (!val) { fb.textContent = `Model: “${erAct.produceModel}”`; fb.style.color = 'var(--muted)'; return; }
+      if (hits >= 2) {
+        fb.style.color = 'var(--success)';
+        fb.textContent = `✅ Clear! Model: “${erAct.produceModel}”`;
+        if (!state.practicedVocab.includes(term)) { state.practicedVocab.push(term); addXp(5, 'Expression Practiced'); }
+      } else {
+        fb.style.color = 'var(--warn)';
+        fb.textContent = `💡 Good try! Compare with model: “${erAct.produceModel}”`;
+      }
+    });
   }
 
   /* ==================== 2. LEARN (Academy + 3D Anatomy Lab) ==================== */
@@ -999,9 +1088,9 @@
         </div>
 
         <div class="grid-3" style="margin-bottom:16px">
-          <div class="card"><div class="mv-kicker">${t('realStudyTime')}</div><h2 id="liveStudyTime" style="color:var(--navy);margin:6px 0">${mins}m ${secs}s</h2><div class="score-track"><div class="score-fill" style="width:${pct}%"></div></div></div>
-          <div class="card"><div class="mv-kicker">STORYLINE & BAG</div><h2 style="color:var(--navy);margin:6px 0">${state.completedStorySteps.length}/7 · ${state.inventory.length}/5</h2><p class="sm muted">Storyline steps · Collected items</p></div>
-          <div class="card"><div class="mv-kicker">CEFR STATUS</div><h2 style="color:var(--teal-dark);margin:6px 0">${t('unassessed')}</h2><p class="sm muted">Role: ${esc(state.role)}</p></div>
+          <div class="card"><div class="mv-kicker">${t('realStudyTime')}</div><h2 id="liveStudyTime" style="color:var(--navy);margin:6px 0">${mins}m ${secs}s</h2><p class="sm muted" id="liveTimerStatus">Active session</p><div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${pct}%"></div></div></div>
+          <div class="card"><div class="mv-kicker">ER FLAGSHIP & STORY</div><h2 style="color:var(--navy);margin:6px 0">${state.erActionsDone.length}/6 · ${state.completedStorySteps.length}/7</h2><p class="sm muted">ER interactive actions · Storyline steps</p></div>
+          <div class="card"><div class="mv-kicker">4-STAGE MASTERY</div><p class="sm" style="margin-top:8px;color:var(--navy)"><strong>${state.vhFoundIds.length}</strong> Encountered · <strong>${state.learnedVocab.length}</strong> Learned<br><strong>${state.practicedVocab.length}</strong> Practiced · <strong>${state.retainedVocab.length}</strong> Retained</p></div>
         </div>
 
         <div class="grid-2">
@@ -1037,8 +1126,12 @@
     const sc = document.getElementById('srsCard');
     if (sc) sc.addEventListener('click', () => { srsFlipped = !srsFlipped; renderProgress(); });
     el.querySelectorAll('[data-srs]').forEach((b) => b.addEventListener('click', () => {
+      const w = currentWord;
       srsIdx++; srsFlipped = false; state.srsReviewedToday++;
-      if (b.dataset.srs === 'easy') addXp(5, 'Mastered Card'); else saveState();
+      if (b.dataset.srs === 'easy') {
+        if (w && !state.retainedVocab.includes(w)) state.retainedVocab.push(w);
+        addXp(5, 'Retained Card');
+      } else saveState();
       renderProgress();
     }));
     document.getElementById('btnExport').addEventListener('click', () => {
@@ -1053,6 +1146,37 @@
       state = JSON.parse(JSON.stringify(defaultState));
       saveState(); renderProgress();
     });
+  }
+
+  /* ==================== Ambient Overheard Dialogue (World 2.1) ==================== */
+  function openAmbientDialogue() {
+    const body = document.getElementById('vhRightBody');
+    if (!body) return;
+    const amb = WORLD.ambientDialogues[state.vhRoom === 'ward' ? 1 : 0] || WORLD.ambientDialogues[0];
+    if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
+    body.innerHTML = `
+      <div class="vc-head">
+        <div class="mv-kicker">AMBIENT CONVERSATION</div>
+        <div class="vc-word">${esc(amb.loc)}</div>
+        <div class="vc-meta">${amb.speakers.map(esc).join(' & ')}</div>
+      </div>
+      ${amb.lines.map((l, i) => `
+        <div class="vc-layer">
+          <label>${esc(l.sp)}</label>
+          <p style="line-height:1.7">${tokenizeSentence(l.text)}</p>
+          <button class="mv-btn-ghost sm" style="margin-top:6px" data-amb-say="${i}">🔊 Listen</button>
+        </div>
+      `).join('')}
+      <div class="vc-actions" style="margin-top:10px">
+        <button class="mv-btn-primary sm" id="ambPlayAll">▶ Play Both</button>
+        <button class="mv-btn-ghost sm" id="ambSlow">0.75× Slow</button>
+      </div>
+    `;
+    body.querySelectorAll('[data-amb-say]').forEach((b) => {
+      b.addEventListener('click', () => speak(amb.lines[+b.dataset.ambSay].text, 1.0));
+    });
+    document.getElementById('ambPlayAll').addEventListener('click', () => speak(amb.lines.map((l) => l.text).join(' '), 1.0));
+    document.getElementById('ambSlow').addEventListener('click', () => speak(amb.lines.map((l) => l.text).join(' '), 0.75));
   }
 
   /* ==================== Bulletin & Onboarding Modals ==================== */
@@ -1108,6 +1232,7 @@
     document.getElementById('selLangMode').addEventListener('change', (e) => {
       state.langMode = e.target.value;
       if (state.langMode === 'immersion') state.labelMode = 'hover';
+      if (window.MedVille3D) window.MedVille3D.setLangMode(state.langMode);
       applyI18n();
       if (state.activeRoute === 'world') { renderWorldLeft(); if (currentRightItem) renderObjectOrNpcCard(currentRightItem); }
     });
@@ -1147,6 +1272,7 @@
     document.getElementById('wwLangZh').addEventListener('click', () => { state.uiLang = 'zh'; applyI18n(); renderWorldLeft(); });
     document.getElementById('wwLangEn').addEventListener('click', () => { state.uiLang = 'en'; applyI18n(); renderWorldLeft(); });
     document.getElementById('vhBtnBulletin').addEventListener('click', openBulletin);
+    document.getElementById('vhBtnAmbient').addEventListener('click', openAmbientDialogue);
     document.getElementById('btnOpenBulletinCard').addEventListener('click', openBulletin);
     document.getElementById('btnCloseBulletin').addEventListener('click', () => document.getElementById('bulletinModal').classList.add('hidden'));
 

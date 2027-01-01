@@ -29,6 +29,12 @@
 
   let currentMode = 'town';
   let cameraMode = 'orbit'; // 'orbit' | 'top' | 'follow'
+  let langMode = 'guided'; // 'immersion' | 'guided' | 'bilingual'
+  const BLDG_EN = {
+    er: 'Emergency Dept.', lab: 'Radiology & Lab', pharmacy: 'Hospital Pharmacy',
+    or: 'Operating Theatre', peds: 'Pediatrics Clinic', obgyn: 'OB/GYN Suite',
+    ward: 'Inpatient Ward', cafe: 'Clinician Lounge', academic: 'Academic Hall'
+  };
   let callbacks = {};
   let hoveredEntry = null;
   let avatarStyle = { coat: 0xffffff, scrubs: 0x1e5b5b, hair: 0x2e231d };
@@ -615,11 +621,42 @@
     return ring;
   }
 
+  function formatLabelHtml(entry) {
+    const enTitle = entry.type === 'building'
+      ? (BLDG_EN[entry.id] || entry.labelText)
+      : (entry.subText || entry.labelText);
+    const zhSub = entry.labelText || '';
+    if (langMode === 'immersion') {
+      return `<span class="l3-zh">${enTitle}</span>`;
+    }
+    if (langMode === 'bilingual') {
+      return `<span class="l3-zh">${enTitle}</span>${zhSub && zhSub !== enTitle ? `<span class="l3-en sub">${zhSub}</span>` : ''}`;
+    }
+    // guided: English primary + subtle Chinese hint
+    return `<span class="l3-zh">${enTitle}</span>${zhSub && zhSub !== enTitle ? `<span class="l3-en sub">${zhSub}</span>` : ''}`;
+  }
+
+  function setLangMode(mode) {
+    langMode = mode || 'guided';
+    interactables.forEach((entry) => {
+      if (entry.labelEl) entry.labelEl.innerHTML = formatLabelHtml(entry);
+    });
+  }
+
+  function focusItem(id) {
+    const found = interactables.find((e) => e.id === id);
+    if (!found || !found.mesh) return;
+    const p = new THREE.Vector3();
+    found.mesh.getWorldPosition(p);
+    camTarget.set(p.x, Math.max(1.2, p.y + 0.6), p.z);
+    camDist = Math.min(camDist, currentMode === 'town' ? 20 : 10.5);
+  }
+
   function registerInteractable(mesh, entry) {
     mesh.traverse((child) => { if (child.isMesh) child.userData.interactEntry = entry; });
     const lbl = document.createElement('div');
     lbl.className = 'label-3d' + (entry.found ? ' found' : '') + (entry.isTarget ? ' target' : '');
-    lbl.innerHTML = `<span class="l3-zh">${entry.labelText}</span>${entry.subText ? `<span class="l3-en">${entry.subText}</span>` : ''}`;
+    lbl.innerHTML = formatLabelHtml(entry);
     lbl.onclick = (e) => { e.stopPropagation(); if (callbacks.onSelect) callbacks.onSelect(entry); };
     labelLayerEl.appendChild(lbl);
     entry.labelEl = lbl; entry.mesh = mesh;
@@ -1649,7 +1686,7 @@
     animate();
   }
 
-  // GLB 自定义精致模型加载钩子（若 assets/models/<name>.glb 存在则自动替换程序化模型）
+  // GLB 自定义精致模型加载钩子（仅替换 visualGroup，保留交互热点与标签锚点）
   const gltfLoader = (typeof THREE !== 'undefined' && THREE.GLTFLoader) ? new THREE.GLTFLoader() : null;
   function tryLoadGlb(filename, targetGroup, opts = {}) {
     if (!gltfLoader) return;
@@ -1660,13 +1697,22 @@
         if (opts.scale) model.scale.setScalar(opts.scale);
         if (opts.y) model.position.y = opts.y;
         model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
-        while (targetGroup.children.length > 0) targetGroup.remove(targetGroup.children[0]);
-        targetGroup.add(model);
+        const visual = targetGroup.userData && targetGroup.userData.visualGroup
+          ? targetGroup.userData.visualGroup
+          : targetGroup;
+        if (visual === targetGroup) {
+          Array.from(targetGroup.children).forEach((ch) => {
+            if (!ch.userData || !ch.userData.keepOnGlbReplace) targetGroup.remove(ch);
+          });
+        } else {
+          while (visual.children.length > 0) visual.remove(visual.children[0]);
+        }
+        visual.add(model);
       },
       undefined,
       () => { /* 模型未放置时静默保留内置程序化 3D 模型 */ }
     );
   }
 
-  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray, setTimeOfDay, tryLoadGlb, resize: onResize, getCurrentMode: () => currentMode };
+  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray, setTimeOfDay, tryLoadGlb, setLangMode, focusItem, resize: onResize, getCurrentMode: () => currentMode };
 })(window);

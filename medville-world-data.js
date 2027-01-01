@@ -189,8 +189,90 @@ window.MEDVILLE_WORLD = {
     'breathless': { pos: 'symptom', zh: '气促 / 喘', def: 'Patient description meaning short of breath.', rel: ['dyspnea', 'oxygen'] },
     'allergies': { pos: 'safety', zh: '过敏史', def: 'Known drug, contrast, or food allergies (NKDA if none).', rel: ['wristband', 'hives'] },
     'modest': { pos: 'academic adj', zh: '有限的、适中的', def: 'Polite scholarly adjective describing a relatively small sample.', rel: ['sample size', 'warranted'] },
-    'warranted': { pos: 'academic adj', zh: '有必要的', def: 'Justified or called for (e.g., “Further trials are warranted.”).', rel: ['multicenter', 'future'] }
+    'warranted': { pos: 'academic adj', zh: '有必要的', def: 'Justified or called for (e.g., “Further trials are warranted.”).', rel: ['multicenter', 'future'] },
+    'respiratory distress': { pos: 'medical phrase', zh: '呼吸窘迫', def: 'Visible difficulty breathing requiring urgent airway and oxygenation assessment.', rel: ['dyspnea', 'tachypnea', 'hypoxia'], register: 'clinical' },
+    'systolic': { pos: 'physiology adj', zh: '收缩压（高压）', def: 'Peak arterial pressure when the heart ventricles contract.', rel: ['diastolic', 'blood pressure'], register: 'clinical' },
+    'diastolic': { pos: 'physiology adj', zh: '舒张压（低压）', def: 'Baseline arterial pressure while the heart relaxes between beats.', rel: ['systolic', 'blood pressure'], register: 'clinical' },
+    'tachycardia': { pos: 'medical term', zh: '心动过速', def: 'Resting adult heart rate above 100 beats per minute.', rel: ['tachypnea', 'ECG'], register: 'clinical' },
+    'tachypnea': { pos: 'medical term', zh: '呼吸急促', def: 'Abnormally rapid breathing (> 20 breaths/min in resting adults).', rel: ['dyspnea', 'tachycardia'], register: 'clinical' },
+    'acute': { pos: 'clinical adj', zh: '急性的', def: 'Sudden onset or short, severe course (contrast with chronic).', rel: ['chronic', 'onset'], register: 'clinical' },
+    'chronic': { pos: 'clinical adj', zh: '慢性的', def: 'Developing slowly or lasting for months or longer.', rel: ['acute', 'history'], register: 'clinical' },
+    'vital signs': { pos: 'medical phrase', zh: '生命体征', def: 'Core measurements: BP, HR, RR, temperature, and SpO₂.', rel: ['blood pressure', 'monitor'], register: 'clinical' }
   },
+
+  // Emergency Department Flagship Object Tiers & Interactive Micro-Actions (World 2.1)
+  erObjectActions: {
+    'er-badge': {
+      tier: 'MISSION',
+      actionLabel: 'Check In on Shift',
+      actionResult: 'Badge active — Emergency Physician role confirmed. Greet Mr. Chen in Bay 3!',
+      producePrompt: 'Say how you introduce yourself to a patient:',
+      produceModel: 'Good morning. My name is Dr. Lin, and I will be looking after you today.',
+      produceKeywords: ['morning', 'name', 'dr', 'doctor', 'look after', 'help']
+    },
+    'er-patient': {
+      tier: 'MISSION',
+      actionLabel: 'Ask Focused HPI Question',
+      actionResult: 'Mr. Chen: “It started 30 minutes ago while walking, and feels like heavy pressure going down my left arm.”',
+      producePrompt: 'Ask about onset or radiation in plain English:',
+      produceModel: 'When did the pain start, and does it spread to your arm or jaw?',
+      produceKeywords: ['when', 'start', 'spread', 'radiate', 'arm', 'jaw', 'where']
+    },
+    'er-monitor': {
+      tier: 'INTERACTIVE',
+      actionLabel: 'Start Simulated ECG',
+      actionResult: 'Simulated Teaching Reading: HR 98 bpm · BP 148/92 mmHg · SpO₂ 94% on room air (synthetic educational values only).',
+      producePrompt: 'Report one vital sign clearly in English:',
+      produceModel: 'Heart rate is 98, blood pressure is 148 over 92, and oxygen saturation is 94 percent.',
+      produceKeywords: ['heart', 'blood pressure', 'oxygen', '98', '148', '94']
+    },
+    'er-allergy': {
+      tier: 'MISSION',
+      actionLabel: 'Confirm Penicillin Allergy Band',
+      actionResult: 'Verified: Patient reports hives (urticaria) after penicillin. Red alert band confirmed.',
+      producePrompt: 'Ask about the specific reaction to penicillin:',
+      produceModel: 'What kind of reaction do you get when you take penicillin?',
+      produceKeywords: ['reaction', 'hives', 'rash', 'penicillin', 'allerg']
+    },
+    'er-oxygen': {
+      tier: 'INTERACTIVE',
+      actionLabel: 'Review O₂ Therapy Instruction',
+      actionResult: 'Patient-friendly phrasing: “This mask gives you extra oxygen to make breathing easier.”',
+      producePrompt: 'Explain the oxygen mask gently:',
+      produceModel: 'This mask will give you extra oxygen to help you breathe more comfortably.',
+      produceKeywords: ['oxygen', 'mask', 'breath', 'help', 'comfort']
+    },
+    'er-steth': {
+      tier: 'INTERACTIVE',
+      actionLabel: 'Run Auscultation Prompt',
+      actionResult: 'Remember to warm the diaphragm and explain before placing it on the chest.',
+      producePrompt: 'Ask the patient to breathe during auscultation:',
+      produceModel: 'I am going to listen to your chest. Please take a deep breath in and let it out slowly.',
+      produceKeywords: ['listen', 'chest', 'deep breath', 'slowly']
+    }
+  },
+
+  // Ambient Overheard Corridor Dialogues (Murmur Falls style!)
+  ambientDialogues: [
+    {
+      id: 'amb_ed_1',
+      loc: 'ER Corridor · Overheard',
+      speakers: ['Nurse Sarah', 'Dr. David Wu'],
+      lines: [
+        { sp: 'Nurse Sarah', text: 'Have you reviewed the latest blood results for bed three?' },
+        { sp: 'Dr. David Wu', text: 'Yes. The troponin level is elevated — we need a read-back confirmation.' }
+      ]
+    },
+    {
+      id: 'amb_ward_1',
+      loc: 'Ward Hallway · Overheard',
+      speakers: ['Nurse Sarah', 'Resident'],
+      lines: [
+        { sp: 'Nurse Sarah', text: 'Mr. Chen needed extra pillows last night to breathe comfortably.' },
+        { sp: 'Resident', text: 'Let us check his daily weight and review his water pill dose on rounds.' }
+      ]
+    }
+  ],
 
   // Rich Recurring NPC Character Profiles
   npcProfiles: {
