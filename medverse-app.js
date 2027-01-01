@@ -765,6 +765,10 @@
     }
 
     const item = entry.item || entry.data || entry;
+    if (!currentRightItem || (item && currentRightItem.id !== item.id)) {
+      erEncStageIdx = 0;
+      erEncLastFeedback = null;
+    }
     currentRightItem = item;
     currentSubHidden = false;
     currentZhShown = (state.langMode === 'bilingual');
@@ -822,10 +826,12 @@
     const showZhAlways = state.langMode === 'bilingual' || currentZhShown;
     const erAct = WORLD.erObjectActions && WORLD.erObjectActions[item.id];
     const erDone = erAct && state.erActionsDone.includes(item.id);
-    const enc = WORLD.erEncounter && WORLD.erEncounter.npcId === item.id ? WORLD.erEncounter : null;
+    const enc = (WORLD.npcEncounters && WORLD.npcEncounters[item.id]) || (WORLD.erEncounter && WORLD.erEncounter.npcId === item.id ? WORLD.erEncounter : null);
     const encDoneList = Array.isArray(state.erEncounterDone) ? state.erEncounterDone : [];
-    const encStage = enc ? enc.stages[Math.min(Math.max(erEncStageIdx, 0), enc.stages.length - 1)] : null;
-    const encAllDone = enc ? enc.stages.every((st) => encDoneList.includes(st.id)) : false;
+    const curEncIdx = (enc && enc.npcId === (currentRightItem && currentRightItem.id)) ? Math.min(Math.max(erEncStageIdx, 0), enc.stages.length - 1) : 0;
+    const encStage = enc ? enc.stages[curEncIdx] : null;
+    const encCompletedHere = enc ? enc.stages.filter((st) => encDoneList.includes(st.id)).length : 0;
+    const encAllDone = enc ? encCompletedHere === enc.stages.length : false;
 
     body.innerHTML = `
       <div class="vc-head">
@@ -851,10 +857,10 @@
         <div class="enc-box" id="encBox">
           <div class="enc-head">
             <span class="mv-kicker" style="margin:0">🩺 ${state.uiLang === 'zh' ? enc.titleZh : enc.title}</span>
-            <span class="badge teal">${encDoneList.length}/${enc.stages.length}</span>
+            <span class="badge teal">${encCompletedHere}/${enc.stages.length}</span>
           </div>
           <div class="enc-dots">
-            ${enc.stages.map((st, idx) => `<button class="enc-dot ${encDoneList.includes(st.id) ? 'done' : ''} ${idx === erEncStageIdx ? 'active' : ''}" data-enc-dot="${idx}" title="${esc(st.step + '. ' + st.label)}"></button>`).join('')}
+            ${enc.stages.map((st, idx) => `<button class="enc-dot ${encDoneList.includes(st.id) ? 'done' : ''} ${idx === curEncIdx ? 'active' : ''}" data-enc-dot="${idx}" title="${esc(st.step + '. ' + st.label)}"></button>`).join('')}
           </div>
           <p class="sm" style="font-weight:700;color:var(--navy)">${encStage.step}. ${esc(state.uiLang === 'zh' ? encStage.labelZh : encStage.label)}</p>
           <p class="sm" style="margin-top:5px;line-height:1.65;background:#fff;padding:7px 9px;border-radius:8px;border:1px solid #d5e8ea">
@@ -863,7 +869,7 @@
           <div class="vc-actions" style="margin-top:6px">
             <button class="mv-btn-secondary sm" id="encPlayLine">🔊 ${t('listen')}</button>
             <button class="mv-btn-ghost sm" id="encSlowLine">0.75×</button>
-            ${erEncStageIdx < enc.stages.length - 1 ? `<button class="mv-btn-ghost sm" id="encNextStage">Next →</button>` : ''}
+            ${curEncIdx < enc.stages.length - 1 ? `<button class="mv-btn-ghost sm" id="encNextStage">Next →</button>` : ''}
           </div>
           <p class="sm muted" style="margin-top:6px">${esc(encStage.prompt)}</p>
           <div>
@@ -880,7 +886,7 @@
           ` : ''}
           ${encAllDone ? `
             <div class="vc-actions" style="margin-top:8px;padding-top:8px;border-top:1px dashed #b7d7db">
-              <button class="mv-btn-primary sm" id="encGoLab">→ Radiology & Lab (Read-back)</button>
+              <button class="mv-btn-primary sm" id="encGoNextRoom">${esc(enc.nextLabel || '→ Radiology & Lab (Read-back)')}</button>
               <button class="mv-btn-ghost sm" id="encReplay">↺ Replay</button>
             </div>
           ` : ''}
@@ -980,15 +986,16 @@
       }
     });
 
-    // Phase 4: Wire Mr. Chen 5-Stage Clinical Encounter
+    // Phase 4 / 4B: Wire Multi-Department Clinical Encounter (ER, Lab, Pharmacy, Pediatrics)
     if (enc && encStage) {
+      const targetNpcId = enc.npcId;
       const encPlay = document.getElementById('encPlayLine');
-      if (encPlay) encPlay.addEventListener('click', () => speak(encStage.patientLine, 1.0, encStage.step === 5 ? 'en-US' : accent));
+      if (encPlay) encPlay.addEventListener('click', () => speak(encStage.patientLine, 1.0, (targetNpcId === 'er-patient' && encStage.step === 5) ? 'en-US' : accent));
       const encSlow = document.getElementById('encSlowLine');
-      if (encSlow) encSlow.addEventListener('click', () => speak(encStage.patientLine, 0.75, encStage.step === 5 ? 'en-US' : accent));
+      if (encSlow) encSlow.addEventListener('click', () => speak(encStage.patientLine, 0.75, (targetNpcId === 'er-patient' && encStage.step === 5) ? 'en-US' : accent));
       const encNext = document.getElementById('encNextStage');
       if (encNext) encNext.addEventListener('click', () => {
-        erEncStageIdx = Math.min(erEncStageIdx + 1, enc.stages.length - 1);
+        erEncStageIdx = Math.min(curEncIdx + 1, enc.stages.length - 1);
         erEncLastFeedback = null;
         renderObjectOrNpcCard(item);
       });
@@ -1010,13 +1017,13 @@
             if (!state.erEncounterDone.includes(encStage.id)) {
               state.erEncounterDone.push(encStage.id);
               logLearningEvent('er_encounter_step_completed', encStage.id, 'world', 'correct');
-              addXp(8, `ER Encounter: ${encStage.label}`);
+              addXp(8, `Encounter: ${encStage.label}`);
               saveState();
             }
-            if (erEncStageIdx < enc.stages.length - 1) {
+            if (curEncIdx < enc.stages.length - 1) {
               setTimeout(() => {
-                if (currentRightItem && currentRightItem.id === 'er-patient') {
-                  erEncStageIdx = Math.min(erEncStageIdx + 1, enc.stages.length - 1);
+                if (currentRightItem && currentRightItem.id === targetNpcId) {
+                  erEncStageIdx = Math.min(curEncIdx + 1, enc.stages.length - 1);
                   erEncLastFeedback = null;
                   renderObjectOrNpcCard(item);
                 }
@@ -1028,8 +1035,12 @@
           renderObjectOrNpcCard(item);
         });
       });
-      const goLab = document.getElementById('encGoLab');
-      if (goLab) goLab.addEventListener('click', () => enterWorld('lab'));
+      const goNext = document.getElementById('encGoNextRoom');
+      if (goNext) goNext.addEventListener('click', () => {
+        erEncStageIdx = 0;
+        erEncLastFeedback = null;
+        enterWorld(enc.nextRoom || 'lab');
+      });
       const replay = document.getElementById('encReplay');
       if (replay) replay.addEventListener('click', () => {
         erEncStageIdx = 0;

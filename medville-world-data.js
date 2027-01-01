@@ -387,6 +387,172 @@ window.MEDVILLE_WORLD = {
     ]
   },
 
+  // Multi-Department Flagship Clinical Encounters (Phase 4B: Lab, Pharmacy & Pediatrics)
+  npcEncounters: {
+    'lab-drwu': {
+      npcId: 'lab-drwu',
+      title: 'Dr. Wu · Critical Lab Value Callback',
+      titleZh: 'Dr. Wu · 检验危急值复述与排查流程',
+      subtitle: 'Complete 4 safety-critical stages from answering the lab call to imaging plan.',
+      nextRoom: 'ward',
+      nextLabel: '→ Cardiology Ward (SBAR)',
+      stages: [
+        {
+          id: 'lab_enc_1', step: 1,
+          label: 'Receive Critical Callback', labelZh: '接听危急值电话',
+          patientLine: 'Hello, this is Dr. David Wu in Radiology and Lab. I have a critical value for Mr. Robert Chen in ER Bay 3.',
+          prompt: 'How do you respond professionally to initiate a safe callback?',
+          options: [
+            { text: 'Speaking—thank you for calling, Dr. Wu. I am ready to write down and read back the result for Mr. Chen in Bay 3.', ok: true, fb: 'Excellent safety habit: confirm patient identity and prepare for closed-loop read-back.' },
+            { text: 'Just text me the number later when I am less busy.', ok: false, fb: 'Unsafe—critical values require immediate live verbal confirmation and read-back.' },
+            { text: 'Tell the nurse instead; I do not take lab calls.', ok: false, fb: 'Delays urgent action on potentially life-threatening results.' }
+          ]
+        },
+        {
+          id: 'lab_enc_2', step: 2,
+          label: 'Closed-Loop Read-Back', labelZh: '闭环复述核对',
+          patientLine: 'High-sensitivity troponin I is critically elevated at 412 nanograms per liter. Please repeat the exact value back.',
+          prompt: 'Choose the safest closed-loop read-back:',
+          options: [
+            { text: 'Read-back: Mr. Robert Chen, Bay 3—high-sensitivity troponin I is 412 nanograms per liter. Please confirm.', ok: true, fb: 'Exact read-back including patient name, bed, test name, value, and units.' },
+            { text: 'Got it, troponin is high. Bye.', ok: false, fb: 'Missing exact number, units, and patient ID—fails read-back safety standards.' },
+            { text: 'Okay, roughly four hundred something.', ok: false, fb: 'Never approximate a critical laboratory value.' }
+          ]
+        },
+        {
+          id: 'lab_enc_3', step: 3,
+          label: 'Check Reference Range & Trend', labelZh: '核对参考范围与动态趋势',
+          patientLine: 'Confirmed. Our upper reference limit is 14 nanograms per liter. Will you order a repeat trend?',
+          prompt: 'How do you interpret this finding and plan follow-up?',
+          options: [
+            { text: 'Yes—this is markedly above the reference range. We will order a serial troponin and repeat ECG while consulting Cardiology.', ok: true, fb: 'Correct clinical phrasing: compares against reference range and orders serial monitoring.' },
+            { text: 'No need, one high number means we should discharge him.', ok: false, fb: 'Dangerous—an acutely elevated troponin requires urgent evaluation, never discharge.' },
+            { text: 'That looks totally normal to me.', ok: false, fb: '412 ng/L is nearly thirty times the upper reference limit of 14 ng/L.' }
+          ]
+        },
+        {
+          id: 'lab_enc_4', step: 4,
+          label: 'Verify Renal Function for Contrast', labelZh: '造影前核查肾功能',
+          patientLine: 'If you plan a CT angiography next, please check his kidney function and contrast allergy history first.',
+          prompt: 'Choose the safest imaging-prep statement:',
+          options: [
+            { text: 'Good reminder—I will verify his latest eGFR, creatinine, and prior contrast reactions before scheduling CT angiography.', ok: true, fb: 'Best practice: always screen renal function and contrast allergies prior to IV contrast.' },
+            { text: 'Skip the labs and send him straight into the scanner.', ok: false, fb: 'Risks contrast-associated acute kidney injury or severe allergic reaction.' },
+            { text: 'Penicillin allergy definitely means we never check kidney tests.', ok: false, fb: 'Confuses separate safety checks—renal clearance must still be verified.' }
+          ]
+        }
+      ]
+    },
+    'ph-pharmacist': {
+      npcId: 'ph-pharmacist',
+      title: 'Dr. Park · Medication Safety & Discharge Rx',
+      titleZh: 'Dr. Park · 用药安全与出院处方核对',
+      subtitle: 'Complete 4 medication-safety stages preventing dosing errors and clarifying allergies.',
+      nextRoom: 'peds',
+      nextLabel: '→ Pediatrics Clinic',
+      stages: [
+        {
+          id: 'ph_enc_1', step: 1,
+          label: 'Spot Unsafe Abbreviations', labelZh: '识别禁用危险缩写',
+          patientLine: 'Hi, I am Dr. Hannah Park. This draft note reads “6 U insulin QD.” Why should we rewrite it?',
+          prompt: 'Pick the clearest, safest rewritten order:',
+          options: [
+            { text: 'Write “6 units of insulin daily” in full so “U” is never misread as a zero and “QD” is never misread as four times daily.', ok: true, fb: 'Follows ISMP safety standards preventing tenfold insulin overdoses.' },
+            { text: 'Change it to “6 IU q.d.” so it looks more academic.', ok: false, fb: '“IU” can be misread as “IV” and “q.d.” remains error-prone.' },
+            { text: 'Leave it as written—everyone knows what it means.', ok: false, fb: 'Unsafe assumption that repeatedly causes serious hospital medication errors.' }
+          ]
+        },
+        {
+          id: 'ph_enc_2', step: 2,
+          label: 'Clarify Penicillin Allergy', labelZh: '核实青霉素过敏反应',
+          patientLine: 'The patient’s chart lists a penicillin allergy. Before approving antibiotics, what should we confirm?',
+          prompt: 'Choose the best safety question for Dr. Park and the patient:',
+          options: [
+            { text: 'Ask what specific reaction occurred, how soon after taking it, and confirm whether any hives or airway swelling developed.', ok: true, fb: 'Accurate allergy phenotyping protects safety while avoiding unnecessary broad-spectrum drugs.' },
+            { text: 'Ignore the red wristband and approve amoxicillin immediately.', ok: false, fb: 'Unacceptable risk of severe allergic reaction or anaphylaxis.' },
+            { text: 'Ask if his neighbor is also allergic to penicillin.', ok: false, fb: 'Irrelevant—verify the patient’s own documented reaction history.' }
+          ]
+        },
+        {
+          id: 'ph_enc_3', step: 3,
+          label: 'Weight & Renal Dose Check', labelZh: '核对肾功能与高警示药剂量',
+          patientLine: 'His eGFR dropped slightly overnight. Should we double-check any high-alert medications?',
+          prompt: 'Select the safest collaborative pharmacy response:',
+          options: [
+            { text: 'Yes—let us complete an independent double-check and adjust renally cleared doses based on his updated eGFR.', ok: true, fb: 'Strong interdisciplinary teamwork: protects patients receiving high-alert medications.' },
+            { text: 'Double every dose so it works faster.', ok: false, fb: 'Dangerous—reduced renal clearance causes drug accumulation and toxicity.' },
+            { text: 'Skip the check to save five minutes.', ok: false, fb: 'High-alert drugs always require careful verification.' }
+          ]
+        },
+        {
+          id: 'ph_enc_4', step: 4,
+          label: 'Discharge Counseling & Teach-Back', labelZh: '出院用药宣教与回授法',
+          patientLine: 'Mr. Chen is ready for home medications. How will you confirm he understands his new prescription?',
+          prompt: 'Choose the clearest teach-back instruction:',
+          options: [
+            { text: 'Take one tablet daily after food. Could you tell me in your own words when you will take it and which side effects mean you should call us?', ok: true, fb: 'Plain language paired with teach-back confirms real understanding before going home.' },
+            { text: 'Sign here and read the tiny leaflet on the bus.', ok: false, fb: 'Passive handoff misses dosing misunderstandings and lowers adherence.' },
+            { text: 'Just stop taking it whenever you feel tired of pills.', ok: false, fb: 'Never advise stopping essential cardiac or blood-pressure therapy without review.' }
+          ]
+        }
+      ]
+    },
+    'pd-drmaya': {
+      npcId: 'pd-drmaya',
+      title: 'Dr. Patel · Pediatric Fever Consultation',
+      titleZh: 'Dr. Patel · 儿科发热与家长安抚接诊',
+      subtitle: 'Practice 4 warm, parent-centered British English stages covering dosing and red flags.',
+      nextRoom: 'obgyn',
+      nextLabel: '→ OB/GYN Suite',
+      stages: [
+        {
+          id: 'pd_enc_1', step: 1,
+          label: 'Reassure an Anxious Parent', labelZh: '安抚焦虑家长',
+          patientLine: 'Hello, I am Dr. Maya Patel. Little Leo’s mother is very worried because he woke up with a fever of 38.6 degrees.',
+          prompt: 'How do you greet and reassure the parent first?',
+          options: [
+            { text: 'I can see how worried you are—you did the right thing bringing him in. Let us take a gentle look at Leo together.', ok: true, fb: 'Warm empathy builds immediate trust with both the worried parent and young child.' },
+            { text: 'Relax, fevers happen all the time. Stop panicking.', ok: false, fb: 'Dismissive language invalidates the parent’s genuine concern.' },
+            { text: 'We will check him only if he stops crying.', ok: false, fb: 'Unhelpful—a calm approach and sitting on a parent’s lap eases distress.' }
+          ]
+        },
+        {
+          id: 'pd_enc_2', step: 2,
+          label: 'Hydration & Wet Diapers', labelZh: '评估饮水与尿量',
+          patientLine: 'When parents worry about fever, I always ask a very practical question about fluids. What should we ask?',
+          prompt: 'Choose the clearest parent-friendly hydration question:',
+          options: [
+            { text: 'Has Leo been drinking fluids well, and how many wet diapers has he had compared with a normal day?', ok: true, fb: 'Wet diaper count is a clear, reliable indicator of infant and toddler hydration.' },
+            { text: 'Estimate his serum osmolality and renal clearance for me.', ok: false, fb: 'Technical jargon parents cannot answer.' },
+            { text: 'Never mind his fluids—just check his shoe size.', ok: false, fb: 'Misses a key pediatric safety assessment.' }
+          ]
+        },
+        {
+          id: 'pd_enc_3', step: 3,
+          label: 'Weight-Based Dosing Safety', labelZh: '按体重安全给药',
+          patientLine: 'Mum asks if she can give Leo half a teaspoon from an adult ibuprofen bottle.',
+          prompt: 'Give the safest pediatric dosing guidance:',
+          options: [
+            { text: 'Always calculate liquid doses using Leo’s exact weight in kilograms, and measure carefully with an oral syringe rather than a kitchen spoon.', ok: true, fb: 'Prevents dangerous pediatric under- or overdosing errors.' },
+            { text: 'A kitchen teaspoon is close enough for children.', ok: false, fb: 'Household spoons vary widely and cause frequent liquid dosing errors.' },
+            { text: 'Just guess based on how tall he looks.', ok: false, fb: 'Pediatric dosing must always be weight-based, never estimated by appearance.' }
+          ]
+        },
+        {
+          id: 'pd_enc_4', step: 4,
+          label: 'Fever Red Flags & Safety-Netting', labelZh: '发热红旗征交代',
+          patientLine: 'Lovely! Before they head home, let us give mum clear red-flag return precautions.',
+          prompt: 'Pick the clearest safety-netting advice:',
+          options: [
+            { text: 'Please return right away if Leo is unusually drowsy, has trouble breathing, fewer wet diapers, or a rash that does not fade when pressed.', ok: true, fb: 'Covers concrete, actionable pediatric red flags in plain English.' },
+            { text: 'Come back only next year for his routine checkup.', ok: false, fb: 'Provides zero urgent return precautions.' },
+            { text: 'If he gets worse, try giving double medicine first.', ok: false, fb: 'Unsafe advice—never double pediatric fever medication.' }
+          ]
+        }
+      ]
+    }
+  },
+
   // Ambient Overheard Corridor Dialogues (Murmur Falls style!)
   ambientDialogues: [
     {
