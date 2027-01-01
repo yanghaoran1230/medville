@@ -31,12 +31,16 @@
     completedSideMissions: [],
     inventory: [],
     xp: 0,
-    activeSeconds: 0,        // REAL elapsed active study time!
+    activeSeconds: 0,        // REAL idle-aware active learning time!
+    sessionSeconds: 0,       // total visible page session time
     savedVocab: [],
     learnedVocab: [],
     practicedVocab: [],
     retainedVocab: [],
     erActionsDone: [],
+    unitQuizPassed: {},
+    unitDrafts: {},
+    abbrFilter: 'ALL',
     srsData: {},
     completedUnits: [],
     organsVisited: [],
@@ -122,16 +126,20 @@
     window.addEventListener(ev, () => { lastActivityAt = Date.now(); }, { passive: true });
   });
   setInterval(() => {
+    const isVisible = document.visibilityState === 'visible';
     const isIdle = (Date.now() - lastActivityAt) > 60000;
-    const isActive = document.visibilityState === 'visible' && !isIdle;
+    const isActive = isVisible && !isIdle;
+    if (isVisible) state.sessionSeconds = (state.sessionSeconds || 0) + 1;
     if (isActive) {
       state.activeSeconds += 1;
       if (state.activeSeconds % 15 === 0) saveState();
     }
     const timerEl = document.getElementById('liveStudyTime');
     if (timerEl) timerEl.textContent = `${Math.floor(state.activeSeconds / 60)}m ${state.activeSeconds % 60}s`;
+    const sessEl = document.getElementById('liveSessionTime');
+    if (sessEl) sessEl.textContent = `Session: ${Math.floor((state.sessionSeconds || 0) / 60)}m ${(state.sessionSeconds || 0) % 60}s`;
     const statusEl = document.getElementById('liveTimerStatus');
-    if (statusEl) statusEl.textContent = isActive ? 'Active session' : 'Paused (idle)';
+    if (statusEl) statusEl.textContent = isActive ? 'Active learning' : 'Paused (idle)';
   }, 1000);
 
   function addXp(amount, label) {
@@ -545,17 +553,25 @@
       addXp(2, `Discovered ${item.en || item.label || item.id}`);
     }
 
-    // Advance coherent main storyline & side missions
-    WORLD.mainStoryline.steps.forEach((s) => {
-      if (s.target === item.id && !state.completedStorySteps.includes(s.id)) {
-        state.completedStorySteps.push(s.id);
-        addXp(10, `Storyline: ${s.title}`);
-        if (s.giveItem && !state.inventory.includes(s.giveItem)) {
-          state.inventory.push(s.giveItem);
-          toast(`🎒 Collected: ${WORLD.inventoryDefs[s.giveItem].name}`);
+    // Advance coherent main storyline with prerequisite check (no skipping ahead!)
+    const steps = WORLD.mainStoryline.steps;
+    const stepIdx = steps.findIndex((s) => s.target === item.id);
+    if (stepIdx !== -1) {
+      const s = steps[stepIdx];
+      if (!state.completedStorySteps.includes(s.id)) {
+        const prevDone = stepIdx === 0 || state.completedStorySteps.includes(steps[stepIdx - 1].id);
+        if (!prevDone) {
+          toast(`Complete previous step first: ${steps[stepIdx - 1].title}`);
+        } else {
+          state.completedStorySteps.push(s.id);
+          addXp(10, `Storyline: ${s.title}`);
+          if (s.giveItem && !state.inventory.includes(s.giveItem)) {
+            state.inventory.push(s.giveItem);
+            toast(`🎒 Collected: ${WORLD.inventoryDefs[s.giveItem].name}`);
+          }
         }
       }
-    });
+    }
     WORLD.sideMissions.forEach((m) => {
       if (m.target === item.id && !state.completedSideMissions.includes(m.id)) {
         state.completedSideMissions.push(m.id);
@@ -724,6 +740,8 @@
     const selected = DATA.courses.find((u) => u.id === state.selectedUnitId);
     if (selected) {
       const done = state.completedUnits.includes(selected.id);
+      const quizOk = !!state.unitQuizPassed[selected.id];
+      const draftVal = state.unitDrafts[selected.id] || '';
       body.innerHTML = `
         <div class="card">
           <div class="mv-page-head" style="margin-bottom:10px">
@@ -734,7 +752,7 @@
             </div>
             <div class="mv-head-actions">
               <button class="mv-btn-secondary sm" id="uScene">Open 3D Scene</button>
-              <button class="mv-btn-primary sm" id="uDone">${done ? '✓ Completed' : 'Complete Unit (+10 XP)'}</button>
+              <button class="mv-btn-primary sm" id="uDone" ${done || quizOk ? '' : 'title="Pass the Quick Check quiz first"'}>${done ? '✓ Completed' : (quizOk ? 'Complete Unit (+10 XP)' : '🔒 Pass Quiz First')}</button>
             </div>
           </div>
           <div class="grid-2">
@@ -742,14 +760,31 @@
             <div class="skill-box"><h4>Listening</h4><p>${tokenizeSentence(selected.listening)}</p><button class="mv-btn-primary sm" style="margin-top:6px" data-say="${esc(selected.listening)}">🔊 ${t('listen')}</button></div>
             <div class="skill-box"><h4>Speaking (Shadowing)</h4><p>${tokenizeSentence(selected.speaking)}</p><button class="mv-btn-secondary sm" style="margin-top:6px" data-say="${esc(selected.speaking)}">🔊 Model</button></div>
             <div class="skill-box"><h4>Reading</h4><p class="sm">${tokenizeSentence(selected.reading)}</p></div>
-            <div class="skill-box"><h4>Writing</h4><p class="sm">${esc(selected.writing)}</p><textarea rows="2" placeholder="Draft here..." style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--border);border-radius:8px"></textarea></div>
-            <div class="skill-box"><h4>Quick Check</h4><p class="sm"><strong>${esc(selected.quiz.q)}</strong></p>${selected.quiz.opts.map((o, i) => `<button class="dlg-opt" data-uq="${i}">${esc(o)}</button>`).join('')}<div id="uqFb" class="sm" style="margin-top:6px"></div></div>
+            <div class="skill-box">
+              <h4>Writing (Saved Locally)</h4>
+              <p class="sm">${esc(selected.writing)}</p>
+              <textarea id="uWriteBox" rows="2" placeholder="Draft your clinical sentence here..." style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--border);border-radius:8px">${esc(draftVal)}</textarea>
+              <button class="mv-btn-ghost sm" id="uSaveDraft" style="margin-top:6px">Save Draft</button>
+              <span class="sm muted" id="uDraftMsg" style="margin-left:8px">${draftVal ? '✓ Saved' : ''}</span>
+            </div>
+            <div class="skill-box"><h4>Quick Check ${quizOk ? '· ✅ Passed' : ''}</h4><p class="sm"><strong>${esc(selected.quiz.q)}</strong></p>${selected.quiz.opts.map((o, i) => `<button class="dlg-opt" data-uq="${i}">${esc(o)}</button>`).join('')}<div id="uqFb" class="sm" style="margin-top:6px"></div></div>
           </div>
         </div>
       `;
       document.getElementById('uBack').addEventListener('click', () => { state.selectedUnitId = null; renderAcademyInsideLearn(); });
       document.getElementById('uScene').addEventListener('click', () => navigate('world', { room: selected.scene }));
+      document.getElementById('uSaveDraft').addEventListener('click', () => {
+        const val = (document.getElementById('uWriteBox').value || '').trim();
+        state.unitDrafts[selected.id] = val;
+        saveState();
+        document.getElementById('uDraftMsg').textContent = val ? '✓ Saved' : 'Empty';
+        if (val) toast('Writing draft saved locally');
+      });
       document.getElementById('uDone').addEventListener('click', () => {
+        if (!state.unitQuizPassed[selected.id]) {
+          toast('Please answer the Quick Check quiz correctly first.');
+          return;
+        }
         if (!state.completedUnits.includes(selected.id)) { state.completedUnits.push(selected.id); addXp(10, `Completed ${selected.code}`); renderAcademyInsideLearn(); }
       });
       body.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say)));
@@ -757,7 +792,12 @@
         const ok = +b.dataset.uq === selected.quiz.ans;
         const fb = document.getElementById('uqFb');
         fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
-        fb.textContent = ok ? '✓ Correct!' : 'Try another option.';
+        fb.textContent = ok ? '✓ Correct! You can now mark this unit complete.' : 'Try another option.';
+        if (ok) {
+          state.unitQuizPassed[selected.id] = true;
+          saveState();
+          renderAcademyInsideLearn();
+        }
       }));
       return;
     }
@@ -1022,17 +1062,26 @@
     let body = '';
     if (state.libraryTab === 'dictionary') {
       const q = state.dictQuery.toLowerCase().trim();
-      const list = DATA.vocabulary.filter((v) => !q || [v.word, v.zh, v.definition, v.root, v.specialty].join(' ').toLowerCase().includes(q));
+      const list = DATA.vocabulary.filter((v) => !q || [v.word, v.zh, v.definition, v.root, v.specialty, v.uk, v.us, (v.collocations || []).join(' '), (v.synonyms || []).join(' '), (v.related || []).join(' ')].join(' ').toLowerCase().includes(q));
       body = `
-        <div class="search-bar"><input id="dictSearch" value="${esc(state.dictQuery)}" placeholder="Search English, 中文, root, specialty..." /></div>
+        <div class="search-bar"><input id="dictSearch" value="${esc(state.dictQuery)}" placeholder="Search English, 中文, root, UK/US spelling, synonym, collocation..." /></div>
         <div class="grid-2">${list.map((v) => {
           const saved = state.savedVocab.includes(v.word);
           return `<div class="card">
-            <div style="display:flex;justify-content:space-between"><h3 style="color:var(--navy)">${esc(v.word)}</h3><span class="badge teal">${v.level}</span></div>
-            <div class="sm muted">${esc(v.ipa)} · ${esc(v.specialty)}</div>
+            <div style="display:flex;justify-content:space-between;gap:8px"><h3 style="color:var(--navy)">${esc(v.word)}</h3><span class="badge teal">${v.level}</span></div>
+            <div class="sm muted">${esc(v.ipa)} · ${esc(v.pos)} · ${esc(v.specialty)}${v.uk !== v.us ? ` · UK: ${esc(v.uk)} / US: ${esc(v.us)}` : ''}</div>
             <p style="margin-top:6px;font-size:13.5px"><strong>${esc(v.zh)}</strong></p>
             <p class="sm muted">${esc(v.definition)}</p>
-            <div class="vc-actions"><button class="mv-btn-primary sm" data-say="${esc(v.word)}">🔊 ${t('listen')}</button><button class="mv-btn-ghost sm" data-save="${esc(v.word)}">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button></div>
+            ${v.root ? `<p class="sm" style="margin-top:5px"><strong>Formation:</strong> ${esc(v.root)}</p>` : ''}
+            ${v.collocations && v.collocations.length ? `<div class="chip-wrap" style="margin-top:6px">${v.collocations.slice(0, 4).map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}
+            ${v.example ? `<p class="sm" style="margin-top:6px;color:var(--navy)"><em>“${esc(v.example)}”</em>${state.langMode !== 'immersion' && v.exampleZh ? `<br><span class="muted">${esc(v.exampleZh)}</span>` : ''}</p>` : ''}
+            ${v.related && v.related.length ? `<p class="sm muted" style="margin-top:4px"><strong>Related:</strong> ${v.related.map(esc).join(' · ')}</p>` : ''}
+            ${v.polysemy ? `<div class="skill-box"><h4>Polysemy</h4>${v.polysemy.slice(0, 3).map((p) => `<p class="sm"><strong>${esc(p.ctx)}:</strong> ${esc(p.meaning)}</p>`).join('')}</div>` : ''}
+            <div class="vc-actions">
+              <button class="mv-btn-primary sm" data-say="${esc(v.word)}">🔊 ${t('listen')}</button>
+              <button class="mv-btn-ghost sm" data-save="${esc(v.word)}">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
+              <button class="mv-btn-secondary sm" data-cscene="${v.scene && v.scene.includes('Pharmacy') ? 'pharmacy' : v.scene && v.scene.includes('Ward') ? 'ward' : v.scene && v.scene.includes('Lab') ? 'lab' : 'er'}">Open Scene</button>
+            </div>
           </div>`;
         }).join('')}</div>
         <div class="card" style="margin-top:18px;overflow-x:auto"><h3 style="color:var(--navy);margin-bottom:8px">UK vs US Medical Terms</h3>
@@ -1046,20 +1095,52 @@
     } else if (state.libraryTab === 'grammar') {
       body = `<div class="grid-2">${DATA.grammar.map((g) => `<div class="card"><span class="badge teal">${esc(g.tense)}</span><h3 style="color:var(--navy);margin-top:6px">${esc(g.use)}</h3><p class="sm" style="color:var(--success);margin-top:6px">✓ ${esc(g.ex)}</p><p class="sm" style="color:var(--danger);text-decoration:line-through">✗ ${esc(g.wrong)}</p><p class="sm muted" style="margin-top:6px">${esc(g.tip)}</p></div>`).join('')}</div>`;
     } else if (state.libraryTab === 'abbreviations') {
-      body = `<div class="card" style="overflow-x:auto"><table class="mv-table"><thead><tr><th>Abbr</th><th>Full</th><th>中文</th><th>Context</th></tr></thead><tbody>${DATA.abbreviations.map((a) => `<tr><td><strong>${esc(a.abbr)}</strong></td><td>${esc(a.full)}</td><td>${esc(a.zh)}</td><td class="sm muted">${esc(a.note)}</td></tr>`).join('')}</tbody></table></div>`;
+      const f = state.abbrFilter || 'ALL';
+      const rows = DATA.abbreviations.filter((a) => {
+        const isHigh = a.note.includes('⚠️');
+        return f === 'ALL' || (f === 'HIGH' && isHigh) || (f === 'COMMON' && !isHigh);
+      });
+      body = `
+        <div class="chip-wrap" style="margin-bottom:12px">
+          ${[['ALL', 'All'], ['COMMON', 'Common'], ['HIGH', '⚠️ High-Risk (Do Not Use)']].map(([k, lbl]) => `<button class="chip ${f === k ? 'active' : ''}" data-af="${k}">${lbl}</button>`).join('')}
+        </div>
+        <div class="card" style="overflow-x:auto"><table class="mv-table"><thead><tr><th>Abbr</th><th>Full</th><th>中文</th><th>Context / Safety</th></tr></thead><tbody>${rows.map((a) => `<tr><td><strong>${esc(a.abbr)}</strong></td><td>${esc(a.full)}</td><td>${esc(a.zh)}</td><td class="sm muted">${esc(a.note)}</td></tr>`).join('')}</tbody></table></div>`;
     } else if (state.libraryTab === 'cases') {
       body = `<div class="grid-2">${DATA.cases.map((cs) => `<div class="card"><span class="badge teal">${esc(cs.dept)}</span><h3 style="color:var(--navy);margin-top:6px">${esc(cs.title)} · ${esc(cs.zh)}</h3><p class="sm muted">${esc(cs.complaint)}</p><div class="vc-actions"><button class="mv-btn-secondary sm" data-cscene="${cs.scene}">Visit 3D Scene</button>${cs.sim ? `<button class="mv-btn-primary sm" data-csim="${cs.sim}">Practice</button>` : ''}</div></div>`).join('')}</div>`;
     } else {
-      body = DATA.readings.map((r) => `<div class="card" style="margin-bottom:14px"><div class="mv-kicker">${esc(r.section)}</div><h3 style="color:var(--navy);margin:4px 0">${esc(r.title)}</h3><p style="line-height:1.75;margin-top:8px">${tokenizeSentence(r.text)}</p><div class="vc-actions"><button class="mv-btn-primary sm" data-say="${esc(r.text)}">🔊 ${t('listen')}</button></div></div>`).join('');
+      body = DATA.readings.map((r) => {
+        const done = state.readingsDone.includes(r.id);
+        return `<div class="card" style="margin-bottom:14px">
+          <div class="mv-kicker">${esc(r.section)}${done ? ' · ✅ Completed' : ''}</div>
+          <h3 style="color:var(--navy);margin:4px 0">${esc(r.title)}</h3>
+          <p class="sm muted">${esc(r.source)}</p>
+          <p style="line-height:1.75;margin-top:8px">${tokenizeSentence(r.text)}</p>
+          <div class="vc-actions"><button class="mv-btn-primary sm" data-say="${esc(r.text)}">🔊 ${t('listen')}</button></div>
+          <div class="skill-box">
+            <h4>Comprehension Check</h4>
+            <p class="sm"><strong>${esc(r.q)}</strong></p>
+            ${r.opts.map((o, i) => `<button class="dlg-opt" data-rq="${r.id}" data-ri="${i}" data-ra="${r.ans}">${esc(o)}</button>`).join('')}
+            <div id="rfb-${r.id}" class="sm" style="margin-top:6px">${done ? '<span style="color:var(--success)">✓ Completed</span>' : ''}</div>
+          </div>
+        </div>`;
+      }).join('');
     }
 
     el.innerHTML = `<div class="mv-page"><div class="mv-page-head"><div><div class="mv-kicker">UNIFIED REFERENCE</div><h1>${state.uiLang === 'zh' ? '医学词库与文献' : 'Medical Library'}</h1></div></div><div class="tabs">${tabs.map(([id, lbl]) => `<button class="tab-btn ${state.libraryTab === id ? 'active' : ''}" data-ltab="${id}">${lbl}</button>`).join('')}</div>${body}</div>`;
 
     el.querySelectorAll('[data-ltab]').forEach((b) => b.addEventListener('click', () => { state.libraryTab = b.dataset.ltab; renderLibrary(); }));
+    el.querySelectorAll('[data-af]').forEach((b) => b.addEventListener('click', () => { state.abbrFilter = b.dataset.af; renderLibrary(); }));
     el.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say)));
     el.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', () => { toggleSaveVocab(b.dataset.save); renderLibrary(); }));
     el.querySelectorAll('[data-cscene]').forEach((b) => b.addEventListener('click', () => navigate('world', { room: b.dataset.cscene })));
     el.querySelectorAll('[data-csim]').forEach((b) => b.addEventListener('click', () => navigate('practice', { simId: b.dataset.csim })));
+    el.querySelectorAll('[data-rq]').forEach((b) => b.addEventListener('click', () => {
+      const ok = +b.dataset.ri === +b.dataset.ra;
+      const fb = document.getElementById(`rfb-${b.dataset.rq}`);
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.textContent = ok ? '✓ Correct!' : 'Try again.';
+      if (ok && !state.readingsDone.includes(b.dataset.rq)) { state.readingsDone.push(b.dataset.rq); addXp(10, 'Reading Completed'); }
+    }));
     const ds = document.getElementById('dictSearch');
     if (ds) ds.addEventListener('input', () => { state.dictQuery = ds.value; renderLibrary(); const n = document.getElementById('dictSearch'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
   }
@@ -1069,8 +1150,12 @@
     const el = document.getElementById('view-progress');
     const mins = Math.floor(state.activeSeconds / 60);
     const secs = state.activeSeconds % 60;
+    const sMins = Math.floor((state.sessionSeconds || 0) / 60);
+    const sSecs = (state.sessionSeconds || 0) % 60;
     const pct = Math.min(100, Math.round((mins / 20) * 100));
+    const dueCount = state.savedVocab.filter((w) => !state.srsData[w] || (state.srsData[w].nextDue || 0) <= Date.now()).length;
     const currentWord = state.savedVocab[srsIdx % (state.savedVocab.length || 1)];
+    const curSrs = currentWord ? (state.srsData[currentWord] || { intervalDays: 0, ease: 2.5, reps: 0 }) : null;
     const cardData = currentWord ? DATA.vocabulary.find((v) => v.word.toLowerCase() === currentWord.toLowerCase()) : null;
 
     el.innerHTML = `
@@ -1088,24 +1173,26 @@
         </div>
 
         <div class="grid-3" style="margin-bottom:16px">
-          <div class="card"><div class="mv-kicker">${t('realStudyTime')}</div><h2 id="liveStudyTime" style="color:var(--navy);margin:6px 0">${mins}m ${secs}s</h2><p class="sm muted" id="liveTimerStatus">Active session</p><div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${pct}%"></div></div></div>
+          <div class="card"><div class="mv-kicker">${t('realStudyTime')}</div><h2 id="liveStudyTime" style="color:var(--navy);margin:6px 0">${mins}m ${secs}s</h2><p class="sm muted"><span id="liveTimerStatus">Active learning</span> · <span id="liveSessionTime">Session: ${sMins}m ${sSecs}s</span></p><div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${pct}%"></div></div></div>
           <div class="card"><div class="mv-kicker">ER FLAGSHIP & STORY</div><h2 style="color:var(--navy);margin:6px 0">${state.erActionsDone.length}/6 · ${state.completedStorySteps.length}/7</h2><p class="sm muted">ER interactive actions · Storyline steps</p></div>
           <div class="card"><div class="mv-kicker">4-STAGE MASTERY</div><p class="sm" style="margin-top:8px;color:var(--navy)"><strong>${state.vhFoundIds.length}</strong> Encountered · <strong>${state.learnedVocab.length}</strong> Learned<br><strong>${state.practicedVocab.length}</strong> Practiced · <strong>${state.retainedVocab.length}</strong> Retained</p></div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <h3 style="color:var(--navy);margin-bottom:10px">SM-2 Spaced Repetition (${state.savedVocab.length})</h3>
+            <h3 style="color:var(--navy);margin-bottom:10px">SM-2 Spaced Repetition (${state.savedVocab.length} · Due: ${dueCount})</h3>
             ${currentWord ? `
               <div class="flashcard" id="srsCard">
                 <div class="mv-kicker">${srsFlipped ? 'DEFINITION' : 'TAP TO FLIP'}</div>
                 <h2 style="margin:10px 0">${esc(currentWord)}</h2>
-                ${srsFlipped ? `<p><strong>${esc(cardData ? cardData.zh : 'Saved term')}</strong></p><p class="sm muted" style="margin-top:4px">${esc(cardData ? cardData.definition : '')}</p>` : ''}
+                <div class="sm muted">Interval: ${curSrs.intervalDays}d · Ease: ${curSrs.ease} · Reps: ${curSrs.reps}</div>
+                ${srsFlipped ? `<p style="margin-top:6px"><strong>${esc(cardData ? cardData.zh : 'Saved term')}</strong></p><p class="sm muted" style="margin-top:4px">${esc(cardData ? cardData.definition : '')}</p>` : ''}
               </div>
-              <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
-                <button class="mv-btn-ghost sm" data-srs="again">Again (1d)</button>
-                <button class="mv-btn-secondary sm" data-srs="good">Good (3d)</button>
-                <button class="mv-btn-primary sm" data-srs="easy">Mastered (+5 XP)</button>
+              <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+                <button class="mv-btn-ghost sm" data-srs="again">Again (10m)</button>
+                <button class="mv-btn-ghost sm" data-srs="hard">Hard</button>
+                <button class="mv-btn-secondary sm" data-srs="good">Good</button>
+                <button class="mv-btn-primary sm" data-srs="easy">Easy (+5 XP)</button>
               </div>
             ` : `<p class="sm muted">${t('progressEmpty')}</p>`}
           </div>
@@ -1127,11 +1214,32 @@
     if (sc) sc.addEventListener('click', () => { srsFlipped = !srsFlipped; renderProgress(); });
     el.querySelectorAll('[data-srs]').forEach((b) => b.addEventListener('click', () => {
       const w = currentWord;
+      if (!w) return;
+      const qMap = { again: 1, hard: 3, good: 4, easy: 5 };
+      const q = qMap[b.dataset.srs] || 4;
+      const rec = state.srsData[w] || { intervalDays: 0, ease: 2.5, reps: 0, nextDue: Date.now() };
+      if (q < 3) {
+        rec.reps = 0; rec.intervalDays = 1; rec.ease = Math.max(1.3, +(rec.ease - 0.2).toFixed(2));
+        rec.nextDue = Date.now() + 10 * 60 * 1000;
+      } else {
+        if (q === 3) {
+          rec.intervalDays = Math.max(1, Math.round((rec.intervalDays || 1) * 1.2));
+          rec.ease = Math.max(1.3, +(rec.ease - 0.15).toFixed(2));
+        } else if (q === 4) {
+          rec.intervalDays = rec.reps === 0 ? 1 : rec.reps === 1 ? 6 : Math.round((rec.intervalDays || 1) * rec.ease);
+          rec.reps += 1;
+        } else {
+          rec.intervalDays = rec.reps === 0 ? 4 : Math.round((rec.intervalDays || 1) * rec.ease * 1.3);
+          rec.reps += 1; rec.ease = +(rec.ease + 0.15).toFixed(2);
+          if (!state.retainedVocab.includes(w)) state.retainedVocab.push(w);
+        }
+        rec.nextDue = Date.now() + rec.intervalDays * 86400000;
+      }
+      rec.lastReviewed = Date.now();
+      state.srsData[w] = rec;
       srsIdx++; srsFlipped = false; state.srsReviewedToday++;
-      if (b.dataset.srs === 'easy') {
-        if (w && !state.retainedVocab.includes(w)) state.retainedVocab.push(w);
-        addXp(5, 'Retained Card');
-      } else saveState();
+      if (q === 5) addXp(5, `Next review in ${rec.intervalDays}d`);
+      else { saveState(); toast(`Scheduled next review in ${q < 3 ? '10m' : rec.intervalDays + 'd'}`); }
       renderProgress();
     }));
     document.getElementById('btnExport').addEventListener('click', () => {
@@ -1235,6 +1343,10 @@
       if (window.MedVille3D) window.MedVille3D.setLangMode(state.langMode);
       applyI18n();
       if (state.activeRoute === 'world') { renderWorldLeft(); if (currentRightItem) renderObjectOrNpcCard(currentRightItem); }
+      if (state.activeRoute === 'learn') renderLearn();
+      if (state.activeRoute === 'practice') renderPractice();
+      if (state.activeRoute === 'library') renderLibrary();
+      if (state.activeRoute === 'progress') renderProgress();
     });
     document.getElementById('btnGlobalAccent').addEventListener('click', () => {
       state.accent = state.accent === 'US' ? 'UK' : 'US';
