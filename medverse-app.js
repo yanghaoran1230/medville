@@ -1379,14 +1379,20 @@
 
   function renderCommScenarios() {
     const list = Array.isArray(window.MEDVILLE_COMM_SCENARIOS) ? window.MEDVILLE_COMM_SCENARIOS : [];
+    const npcProfiles = (window.MEDVILLE_WORLD && window.MEDVILLE_WORLD.npcProfiles) || {};
     return `<div class="grid-2">${list.map((sc) => {
+      const npc = npcProfiles[sc.npcId];
+      const rp = sc.roleplay;
       const chips = (sc.keyVocabIds || []).map((vid) => {
         const ve = window.MEDVILLE_VOCAB_DB && window.MEDVILLE_VOCAB_DB.byId[vid];
         return ve ? `<button class="chip" data-tok="${esc(ve.word.toLowerCase())}">🔍 ${esc(ve.word)}</button>` : '';
       }).filter(Boolean).join('');
       return `<div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span class="badge teal">${esc(sc.scene.toUpperCase())}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <span class="badge teal">${esc(sc.scene.toUpperCase())}</span>
+            ${npc ? `<span class="badge" style="background:var(--ice);color:var(--navy)">👤 ${esc(npc.name)} · ${npc.accent === 'en-GB' ? 'UK' : 'US'}</span>` : ''}
+          </div>
           <button class="mv-btn-ghost sm" data-comm-scene="${esc(sc.scene)}">Visit 3D Scene</button>
         </div>
         <h3 style="color:var(--navy);margin-top:8px">${esc(sc.title)}${state.langMode !== 'immersion' ? ' · ' + esc(sc.zh) : ''}</h3>
@@ -1394,8 +1400,24 @@
         ${chips ? `<div class="chip-wrap" style="margin-top:8px">${chips}</div>` : ''}
         <div class="skill-box">
           <h4>Dialogue Learning</h4>
-          ${sc.dialogue.map((d) => `<p class="sm" style="margin-top:4px"><strong>${esc(d.sp)}:</strong> ${tokenizeSentence(d.en)} <button class="mv-btn-ghost sm" style="padding:1px 6px" data-csay="${esc(d.en)}">🔊</button>${state.langMode !== 'immersion' ? `<br><span class="muted">${esc(d.zh)}</span>` : ''}</p>`).join('')}
+          ${sc.dialogue.map((d) => `<p class="sm" style="margin-top:4px"><strong>${esc(d.sp)}:</strong> ${tokenizeSentence(d.en)} <button class="mv-btn-ghost sm" style="padding:1px 6px" data-csay="${esc(d.en)}" data-cacc="${esc(npc ? npc.accent : '')}">🔊</button>${state.langMode !== 'immersion' ? `<br><span class="muted">${esc(d.zh)}</span>` : ''}</p>`).join('')}
         </div>
+        ${rp ? `
+          <div class="skill-box" style="background:linear-gradient(180deg,#eef7f8 0%,#f9fcfc 100%);border:1px solid #b7d7db">
+            <h4>🎭 NPC Role Play (Interactive)</h4>
+            <p class="sm" style="margin-top:4px;background:#fff;padding:7px 9px;border-radius:8px;border:1px solid #d5e8ea">
+              <strong>${esc(npc ? npc.name : 'NPC')}:</strong> ${tokenizeSentence(rp.npcPrompt)}
+              <button class="mv-btn-ghost sm" style="padding:1px 6px" data-csay="${esc(rp.npcPrompt)}" data-cacc="${esc(npc ? npc.accent : '')}">🔊</button>
+            </p>
+            <p class="sm muted" style="margin-top:5px"><strong>Your task:</strong> ${esc(rp.task)}</p>
+            <textarea id="rp-in-${sc.id}" rows="2" placeholder="Type your English clinical reply here..." style="width:100%;margin-top:5px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;font-family:inherit;resize:vertical"></textarea>
+            <div class="vc-actions" style="margin-top:5px">
+              <button class="mv-btn-primary sm" data-rp-check="${sc.id}">Check Key Concepts</button>
+              <button class="mv-btn-ghost sm" data-csay="${esc(rp.modelReply)}" data-cacc="${esc(npc ? npc.accent : '')}">🔊 Model Answer</button>
+            </div>
+            <div id="rp-fb-${sc.id}" class="sm" style="margin-top:6px"></div>
+          </div>
+        ` : ''}
         <div class="skill-box">
           <h4>Clinical Response</h4>
           <p class="sm"><strong>${esc(sc.practice.prompt)}</strong></p>
@@ -1407,8 +1429,47 @@
   }
 
   function bindCommEvents(el) {
+    const list = Array.isArray(window.MEDVILLE_COMM_SCENARIOS) ? window.MEDVILLE_COMM_SCENARIOS : [];
+    const npcProfiles = (window.MEDVILLE_WORLD && window.MEDVILLE_WORLD.npcProfiles) || {};
     el.querySelectorAll('[data-comm-scene]').forEach((b) => b.addEventListener('click', () => navigate('world', { room: b.dataset.commScene })));
-    el.querySelectorAll('[data-csay]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.csay)));
+    el.querySelectorAll('[data-csay]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.csay, 1.0, b.dataset.cacc || null)));
+    el.querySelectorAll('[data-rp-check]').forEach((b) => b.addEventListener('click', () => {
+      const sc = list.find((x) => x.id === b.dataset.rpCheck);
+      if (!sc || !sc.roleplay) return;
+      const rp = sc.roleplay;
+      const npc = npcProfiles[sc.npcId];
+      const inp = document.getElementById(`rp-in-${sc.id}`);
+      const fb = document.getElementById(`rp-fb-${sc.id}`);
+      const val = ((inp && inp.value) || '').trim().toLowerCase();
+      if (!val) {
+        fb.style.color = 'var(--muted)';
+        fb.innerHTML = `💡 Model reply: “${esc(rp.modelReply)}”`;
+        return;
+      }
+      const matched = rp.keywords.filter((k) => val.includes(k));
+      const missing = rp.keywords.filter((k) => !val.includes(k));
+      const ok = matched.length >= 2;
+      fb.style.color = ok ? 'var(--success)' : '#9a3412';
+      fb.innerHTML = `
+        <div><strong>${ok ? '✅ Clear clinical reply!' : '💡 Good try — add a few key concepts:'}</strong>
+          <span class="muted"> (matched ${matched.length}/${rp.keywords.length} target concepts — honest keyword check, not AI scoring)</span>
+        </div>
+        ${matched.length ? `<div class="sm" style="margin-top:3px">✓ Covered: ${matched.map((k) => `<span class="badge" style="background:#dcfce7;color:#14532d;margin-right:3px">${esc(k)}</span>`).join('')}</div>` : ''}
+        ${!ok && missing.length ? `<div class="sm" style="margin-top:3px">Try including: ${missing.slice(0, 4).map((k) => `<span class="badge" style="background:#ffedd5;color:#9a3412;margin-right:3px">${esc(k)}</span>`).join('')}</div>` : ''}
+        ${ok ? `<div style="margin-top:6px;padding:7px 9px;background:#fff;border-radius:8px;border:1px solid #bbf7d0;color:var(--navy)"><strong>${esc(npc ? npc.name : 'NPC')}:</strong> ${esc(rp.npcFollowup)}</div>` : ''}
+        <div class="muted" style="margin-top:4px">Model: “${esc(rp.modelReply)}”</div>
+      `;
+      if (ok) {
+        const key = `${sc.id}_rp`;
+        const already = (state.learningEvents || []).some((e) => e.type === 'communication_roleplay_completed' && e.targetId === key);
+        logLearningEvent('communication_roleplay_completed', key, 'practice', 'correct');
+        if (!already) addXp(5, `Role Play: ${sc.title}`);
+        else saveState();
+      } else {
+        logLearningEvent('communication_attempted', `${sc.id}_rp`, 'practice', 'retry');
+        saveState();
+      }
+    }));
     el.querySelectorAll('[data-cq]').forEach((b) => b.addEventListener('click', () => {
       const ok = +b.dataset.ci === +b.dataset.ca;
       const fb = document.getElementById(`cfb-${b.dataset.cq}`);
