@@ -815,7 +815,7 @@
 
       activeGroup.add(bg);
       const roomItems = MEDVILLE_DATA.rooms[b.id].items;
-      const done = roomItems.filter((it) => foundIds.includes(it.id)).length;
+      const done = roomItems.filter((it) => (foundIds || []).includes(it.id)).length;
       registerInteractable(bg, {
         type: 'building',
         id: b.id,
@@ -1341,7 +1341,7 @@
       activeGroup.add(built.mesh);
       registerInteractable(built.mesh, {
         type: 'item', id: item.id, item, labelText: item.label, subText: item.en,
-        found: foundIds.includes(item.id),
+        found: (foundIds || []).includes(item.id),
         isTarget: questInfo && questInfo.room === roomId && questInfo.target === item.id,
         yOffset: built.yOffset
       });
@@ -1567,19 +1567,24 @@
 
   function onResize() {
     if (!containerEl || !renderer) return;
-    camera.aspect = containerEl.clientWidth / containerEl.clientHeight;
+    const w = containerEl.clientWidth;
+    const h = containerEl.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(containerEl.clientWidth, containerEl.clientHeight);
+    renderer.setSize(w, h);
   }
 
   function init(container, labelLayer, cbs) {
     containerEl = container; labelLayerEl = labelLayer; callbacks = cbs || {};
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 180);
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || 560;
+    camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 180);
 
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(w, h);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.ACESFilmicToneMapping) {
@@ -1663,5 +1668,5 @@
     );
   }
 
-  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray, setTimeOfDay, tryLoadGlb };
+  global.MedVille3D = { init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray, setTimeOfDay, tryLoadGlb, resize: onResize, getCurrentMode: () => currentMode };
 })(window);

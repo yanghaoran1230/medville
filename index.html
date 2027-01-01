@@ -3,314 +3,169 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>默医镇 · MedVille 3D — 开放式医疗英语小镇</title>
+  <title>MEDVERSE — Learn Medicine. Speak Medicine. Live Medicine.</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- 全屏 3D WebGL 舞台 -->
-  <div id="world3d"></div>
-  <div id="labelLayer"></div>
-
-  <!-- 玩家头顶 3D 快捷说话气泡 -->
-  <div class="player-bubble hidden" id="playerBubble"></div>
-
-  <!-- 极简 Murmur Falls 风格顶部悬浮 HUD（把 90%+ 屏幕还给 3D 世界！） -->
-  <div class="hud-top">
-    <button class="circle-btn" id="btnHomeMap" title="返回 3D 医院广场">←</button>
-
-    <div class="mode-pill" id="modeSwitch">
-      <button class="mp-btn" data-mode="explore">🧭 探索</button>
-      <button class="mp-btn" data-mode="find">🔍 找物品</button>
-      <button class="mp-btn active" data-mode="quest">📋 任务</button>
-    </div>
-
-    <div class="hud-top-right">
-      <button class="circle-btn pocket-btn" id="btnPocket" title="白大褂口袋（随身线索）">
-        🧳
-        <span class="mini-count" id="hudPocket">0</span>
-        <span class="pocket-dot hidden" id="pocketDot"></span>
+  <!-- Persistent Global Navigation Bar -->
+  <header class="mv-nav" id="mvNav">
+    <div class="mv-nav-inner">
+      <button class="mv-brand" data-route="home">
+        <span class="mv-brand-mark" aria-hidden="true">M</span>
+        <span class="mv-brand-text">
+          <strong>MEDVERSE</strong>
+          <small>Medical English World</small>
+        </span>
       </button>
-      <button class="circle-btn" id="btnMenu" title="菜单与院区传送">☰</button>
-    </div>
-  </div>
 
-  <!-- 左上角可折叠任务胶囊（不遮挡 3D 场景） -->
-  <aside class="quest-pill" id="objectiveCard">
-    <div class="qp-head" id="btnToggleQuest">
-      <span class="obj-badge" id="objBadge">任务 1/12</span>
-      <span class="qp-xp" id="hudXpWrap">XP <strong id="hudXp">0</strong></span>
-      <span class="qp-caret" id="qpCaret">▾</span>
-    </div>
-    <div class="qp-body" id="qpBody">
-      <div class="obj-en serif" id="objEn">Wear your clinician badge</div>
-      <div class="obj-zh" id="objZh">点击急诊室左侧更衣柜胸牌，确认你的值班身份。</div>
-      <div class="obj-actions">
-        <button class="mini-audio" id="btnObjAudio">🔊 朗读</button>
-        <button class="link-btn" id="btnObjHint">提示</button>
+      <nav class="mv-links" id="mvLinks" aria-label="Primary navigation">
+        <button class="mv-link active" data-route="home">Home</button>
+        <button class="mv-link" data-route="hospital">Virtual Hospital</button>
+        <button class="mv-link" data-route="academy">Medical Academy</button>
+        <button class="mv-link" data-route="anatomy">Anatomy Lab</button>
+        <button class="mv-link" data-route="simulation">AI Simulation</button>
+        <button class="mv-link" data-route="library">Medical Library</button>
+        <button class="mv-link" data-route="learning">My Learning</button>
+      </nav>
+
+      <div class="mv-nav-right">
+        <button class="mv-chip" id="btnGlobalAccent" title="Toggle UK / US pronunciation">US</button>
+        <div class="mv-xp-pill" title="Learning XP"><span id="globalXp">0</span> XP</div>
+        <button class="mv-menu-toggle" id="btnMobileNav" aria-label="Menu">☰</button>
       </div>
-      <div class="obj-hint hidden" id="objHintText"></div>
     </div>
-  </aside>
+  </header>
 
-  <!-- 底部正中情境互动胶囊（对标 Murmur Falls 的 "Talk to the waiter"） -->
-  <button class="context-pill hidden" id="contextPill">
-    <span id="cpIcon">💬</span>
-    <span id="cpText">Talk</span>
-  </button>
+  <!-- Main SPA View Container -->
+  <main class="mv-main" id="mvMain">
+    <!-- 1. HOME -->
+    <section class="mv-view active" id="view-home"></section>
 
-  <!-- 右下角快捷礼貌语 & 视角/光影圆钮（对标 Murmur Falls） -->
-  <div class="hud-bottom-right">
-    <button class="circle-btn" id="btnTimeOfDay" title="切换光影：晴昼 / 黄昏 / 夜班">☀️</button>
-    <button class="circle-btn" id="btnToggleCam" title="切换视角：自由 / 俯视 / 跟随">🎥</button>
-    <button class="circle-btn" id="btnEmotes" title="快捷临床礼貌短语">👋</button>
-    <button class="circle-btn" id="btnQuickDeck" title="SRS 复习卡片">📚</button>
-  </div>
+    <!-- 2. VIRTUAL HOSPITAL (5-zone desktop layout + mobile bottom sheet) -->
+    <section class="mv-view mv-view-full" id="view-hospital">
+      <div class="vh-layout">
+        <!-- Left Rail: Map / Locations / Quest -->
+        <aside class="vh-left">
+          <div class="vh-panel-head">
+            <div>
+              <div class="mv-kicker">3D MEDICAL CAMPUS</div>
+              <h2 id="vhSceneTitle">Medical Campus Plaza</h2>
+            </div>
+            <button class="mv-btn-ghost sm" id="vhBtnNon3D" title="Toggle accessible non-3D list view">2D List</button>
+          </div>
+          <div class="vh-quest-box" id="vhQuestBox"></div>
+          <div class="vh-loc-list" id="vhLocList"></div>
+        </aside>
 
-  <!-- 快捷短语浮面板（Emotes） -->
-  <div class="emote-popover hidden" id="emotePopover">
-    <div class="em-title">快捷临床用语 · 点击即朗读</div>
-    <div class="em-grid" id="emoteGrid"></div>
-  </div>
+        <!-- Center Stage: WebGL 3D World OR Accessible 2D Fallback -->
+        <div class="vh-center">
+          <div id="world3d"></div>
+          <div id="labelLayer"></div>
+          <div class="vh-fallback hidden" id="vhFallback"></div>
 
-  <!-- 右侧「☰ 菜单」全功能抽屉（去哪儿？ / 图鉴 / 小游戏 / 角色 / 设置） -->
-  <div class="drawer-mask hidden" id="menuDrawer">
-    <div class="drawer-panel">
-      <div class="modal-head">
-        <div>
-          <div class="serif" style="font-size:20px;font-weight:700">默医镇 · MedVille</div>
-          <div style="font-size:12px;color:#838b86">今日活跃 <strong id="hudDaily">0/15m</strong> · 已收集 <strong id="hudFound">0/46</strong></div>
+          <!-- Minimal top overlay controls inside 3D stage -->
+          <div class="vh-stage-top">
+            <button class="vh-pill-btn" id="vhBtnPlaza">← Plaza</button>
+            <div class="vh-stage-meta" id="vhStageMeta">Click props or NPCs to learn · Drag to orbit · Scroll to zoom</div>
+          </div>
+
+          <!-- Bottom audio / hint / lighting bar -->
+          <div class="vh-stage-bottom">
+            <button class="vh-pill-btn" id="vhBtnTime">☀️ Day</button>
+            <button class="vh-pill-btn" id="vhBtnCam">🎥 Orbit</button>
+            <button class="vh-pill-btn" id="vhBtnPlayQuest">🔊 Hear Task</button>
+            <button class="vh-pill-btn" id="vhBtnHint">💡 Hint</button>
+          </div>
         </div>
-        <button class="close-btn" id="btnCloseMenu">✕</button>
-      </div>
 
-      <div class="drawer-sec">快速功能</div>
-      <div class="drawer-actions">
-        <button class="dr-btn" id="btnCatalog">📖 物品图鉴</button>
-        <button class="dr-btn" id="btnGames">🎮 临床小游戏</button>
-        <button class="dr-btn" id="btnDeck">📚 复习卡 (<span id="hudDeck">1</span>)</button>
-        <button class="dr-btn" id="btnAvatar">🧑‍⚕️ 3D 换装</button>
-        <button class="dr-btn" id="btnAccent">🔊 口音：<span id="accentLabel">US</span></button>
-        <button class="dr-btn" id="btnSettings">⚙️ 设置/备份</button>
+        <!-- Right Rail: Dynamic Context Panel (Vocab Card / NPC Dialogue / Feedback) -->
+        <aside class="vh-right" id="vhRight">
+          <div class="vh-right-empty">
+            <div class="mv-kicker">INTERACTION PANEL</div>
+            <h3>Click any item or person</h3>
+            <p>Select equipment, posters, or NPCs in the 3D hospital to open full medical vocabulary cards, hear US/UK neural audio, save to your spaced-repetition deck, or practice clinical dialogues.</p>
+            <div class="vh-quick-cards" id="vhQuickCards"></div>
+          </div>
+        </aside>
       </div>
+    </section>
 
-      <div class="drawer-sec" style="margin-top:16px">去哪儿？（全院 9 大场景）</div>
-      <div class="drawer-rooms" id="drawerRooms"></div>
-    </div>
-  </div>
+    <!-- 3. MEDICAL ACADEMY -->
+    <section class="mv-view" id="view-academy"></section>
 
-  <!-- 弹出层 1：物品 / 器械 / 术语字典卡 -->
-  <div class="modal-mask hidden" id="itemModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="badge-soft" id="itemKind">器械图鉴</span>
-        <button class="close-btn" data-close="itemModal">✕</button>
-      </div>
-      <div class="item-hero">
-        <div class="item-emoji" id="itemEmoji">🩺</div>
-        <div>
-          <div class="item-title serif" id="itemEn">stethoscope</div>
-          <div class="item-ipa" id="itemIpa">/ˈstɛθəskoʊp/</div>
+    <!-- 4. ANATOMY LAB (3D Layered Human Body) -->
+    <section class="mv-view" id="view-anatomy">
+      <div class="mv-page">
+        <div class="mv-page-head">
+          <div>
+            <div class="mv-kicker">INTERACTIVE 3D ANATOMY</div>
+            <h1>Anatomy Laboratory</h1>
+            <p>Toggle body layers, orbit or zoom the 3D human model, and click any organ for pronunciation, definitions, substructures, and linked courses.</p>
+          </div>
+          <div class="mv-head-actions">
+            <button class="mv-btn-secondary" id="btnAnatomyReset">Reset View</button>
+            <button class="mv-btn-primary" id="btnAnatomyQuiz">Take Anatomy Quiz</button>
+          </div>
         </div>
-      </div>
-      <div class="item-zh" id="itemZh">听诊器</div>
-      <div class="info-grid">
-        <div class="info-box">
-          <div class="info-lbl">对患者大白话</div>
-          <div class="info-val serif" id="itemPlain">listening scope</div>
+
+        <div class="an-grid">
+          <div class="an-layers card">
+            <h3>System Layers</h3>
+            <p class="muted sm">Show or hide anatomical layers</p>
+            <div id="anatomyLayerList" class="an-layer-list"></div>
+            <div class="an-organ-jumps">
+              <div class="mv-kicker" style="margin:14px 0 8px">QUICK FOCUS</div>
+              <div id="anatomyOrganChips" class="chip-wrap"></div>
+            </div>
+          </div>
+
+          <div class="an-stage card">
+            <div id="anatomy3d"></div>
+            <div class="an-stage-tip">Drag to rotate · Scroll/Pinch to zoom · Click organs to inspect</div>
+          </div>
+
+          <aside class="an-detail card" id="anatomyDetail"></aside>
         </div>
-        <div class="info-box">
-          <div class="info-lbl">词根 / 记忆</div>
-          <div class="info-val" id="itemRoot">stetho- (胸) + -scope</div>
-        </div>
+
+        <div class="card hidden" id="anatomyQuizBox" style="margin-top:20px"></div>
       </div>
-      <div class="example-box">
-        <div class="example-lbl">真实临床例句</div>
-        <div class="example-en serif" id="itemExample"></div>
-        <div class="example-zh" id="itemExampleZh"></div>
+    </section>
+
+    <!-- 5. AI CLINICAL SIMULATION -->
+    <section class="mv-view" id="view-simulation"></section>
+
+    <!-- 6. MEDICAL LIBRARY -->
+    <section class="mv-view" id="view-library"></section>
+
+    <!-- 7. MY LEARNING -->
+    <section class="mv-view" id="view-learning"></section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="mv-toast hidden" id="mvToast"></div>
+
+  <!-- Footer Educational Disclaimer -->
+  <footer class="mv-footer" id="mvFooter">
+    <div class="mv-footer-inner">
+      <div>
+        <strong>MEDVERSE</strong> · Learn Medicine. Speak Medicine. Live Medicine.
       </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="btnItemSpeakSlow">0.75x 慢速</button>
-        <button class="btn-primary" id="btnItemSpeak">🔊 听发音</button>
-        <button class="btn-outline" id="btnItemSave">+ 复习卡</button>
-        <button class="btn-outline hidden" id="btnOpenPoster">查看墙面量表</button>
-        <button class="btn-primary hidden" id="btnStartTalk">💬 开始对话</button>
+      <div class="mv-disclaimer">
+        Educational notice: All cases, lab values, and AI simulations are synthetic and designed solely for medical English learning—not for clinical diagnosis or treatment. Language scores do not represent clinical competence.
       </div>
     </div>
-  </div>
+  </footer>
 
-  <!-- 弹出层 2：NPC 逐词/短语点查对话 + 主动自由聊天 -->
-  <div class="modal-mask hidden" id="talkModal">
-    <div class="modal-card modal-wide">
-      <div class="modal-head">
-        <div>
-          <span class="badge-soft" id="talkSpeaker">Mr. Chen</span>
-          <span class="vitals-tag" id="talkVitals"></span>
-        </div>
-        <button class="close-btn" data-close="talkModal">✕</button>
-      </div>
-      <div class="token-hint">💡 任意点击句中<strong>带虚线标记的单词或短语</strong>，当场查中文、听发音、一键存卡片。</div>
-      <div class="dialogue-bubble">
-        <div class="dialogue-tokens serif" id="talkTokens"></div>
-        <div class="dialogue-zh" id="talkZh"></div>
-        <div class="dialogue-audio-row">
-          <button class="mini-btn" id="btnTalkSpeak">🔊 听对方原声</button>
-          <button class="mini-btn" id="btnTalkSlow">0.75x 慢速</button>
-        </div>
-      </div>
-      <div class="choices-label">选择你的临床回应（含修复句）：</div>
-      <div class="choices-list" id="talkChoices"></div>
-      <div class="talk-feedback hidden" id="talkFeedback">
-        <div class="fb-reply serif" id="fbReply"></div>
-        <div class="fb-tip" id="fbTip"></div>
-      </div>
-      <div class="chat-divider">主动提问 · 自由与 NPC 交流</div>
-      <div class="quick-chips" id="quickChatChips"></div>
-      <div class="free-chat-row">
-        <input class="search-input" id="freeChatInput" placeholder="输入英文主动提问，如: Any allergies? / Say it slowly?" />
-        <button class="btn-primary" id="btnFreeChatSend">发送</button>
-      </div>
-      <div class="chat-log" id="chatLog"></div>
-    </div>
-  </div>
-
-  <!-- 弹出层 3：墙面真实参照海报 -->
-  <div class="modal-mask hidden" id="posterModal">
-    <div class="modal-card modal-wide">
-      <div class="modal-head">
-        <span class="badge-soft">墙面参照图表</span>
-        <button class="close-btn" data-close="posterModal">✕</button>
-      </div>
-      <h3 class="poster-title serif" id="posterTitle"></h3>
-      <p class="poster-sub" id="posterSub"></p>
-      <div class="poster-rows" id="posterRows"></div>
-      <div class="modal-actions">
-        <button class="btn-primary" id="btnPosterSpeak">🔊 朗读示范句</button>
-        <button class="btn-outline" data-close="posterModal">返回 3D 房间</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹出层 4：白大褂口袋 -->
-  <div class="modal-mask hidden" id="pocketModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="badge-soft">白大褂口袋 · 随身线索</span>
-        <button class="close-btn" data-close="pocketModal">✕</button>
-      </div>
-      <p class="poster-sub">在 3D 病房接诊、查监护仪、核对墙贴获得的线索会实时装在这里。</p>
-      <div id="pocketList"></div>
-    </div>
-  </div>
-
-  <!-- 弹出层 5：全院物品图鉴 -->
-  <div class="modal-mask hidden" id="catalogModal">
-    <div class="modal-card modal-wide">
-      <div class="modal-head">
-        <span class="badge-soft">全院 3D 物品图鉴</span>
-        <button class="close-btn" data-close="catalogModal">✕</button>
-      </div>
-      <div class="catalog-filters">
-        <input class="search-input" id="catalogSearch" placeholder="搜索英文、中文或科室（如 oxygen / 过敏）" />
-        <div class="filter-pills">
-          <button class="f-pill active" data-f="all">全部</button>
-          <button class="f-pill" data-f="found">已发现</button>
-          <button class="f-pill" data-f="todo">未发现</button>
-        </div>
-      </div>
-      <div class="catalog-grid" id="catalogGrid"></div>
-    </div>
-  </div>
-
-  <!-- 弹出层 6：SRS 翻转复习卡 -->
-  <div class="modal-mask hidden" id="deckModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="badge-soft" id="deckCountTag">复习卡片 0 / 0</span>
-        <button class="close-btn" data-close="deckModal">✕</button>
-      </div>
-      <div id="deckBody"></div>
-    </div>
-  </div>
-
-  <!-- 弹出层 7：3D 角色换装 -->
-  <div class="modal-mask hidden" id="avatarModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="badge-soft">我的 3D 医生角色</span>
-        <button class="close-btn" data-close="avatarModal">✕</button>
-      </div>
-      <div class="avatar-sec-lbl">手术服 / 内搭颜色</div>
-      <div class="swatch-row" id="swatchScrubs"></div>
-      <div class="avatar-sec-lbl">外套款式</div>
-      <div class="swatch-row" id="swatchCoats"></div>
-      <div class="avatar-sec-lbl">发色</div>
-      <div class="swatch-row" id="swatchHair"></div>
-      <div class="modal-actions">
-        <button class="btn-primary" data-close="avatarModal">完成换装</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹出层 8：设置与进度备份 -->
-  <div class="modal-mask hidden" id="settingsModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="badge-soft">设置与进度备份</span>
-        <button class="close-btn" data-close="settingsModal">✕</button>
-      </div>
-      <div class="avatar-sec-lbl">每日学习目标</div>
-      <div class="swatch-row" id="goalButtons">
-        <button class="f-pill" data-goal="15">15 分钟</button>
-        <button class="f-pill" data-goal="30">30 分钟</button>
-        <button class="f-pill" data-goal="60">60 分钟</button>
-      </div>
-      <div class="avatar-sec-lbl" style="margin-top:16px">本地进度导出 / 恢复（JSON）</div>
-      <div class="modal-actions">
-        <button class="btn-primary" id="btnExportJson">导出备份 JSON</button>
-        <button class="btn-outline" id="btnImportJson">导入备份</button>
-        <button class="btn-secondary" id="btnResetProgress">重置进度</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹出层 9：临床英语小游戏 -->
-  <div class="modal-mask hidden" id="gamesModal">
-    <div class="modal-card modal-wide">
-      <div class="modal-head">
-        <span class="badge-soft">临床英语小游戏 · 赚取 XP</span>
-        <button class="close-btn" data-close="gamesModal">✕</button>
-      </div>
-      <div class="mode-switch" id="gameTabs" style="margin-bottom:14px">
-        <button class="mode-btn active" data-g="builder">问诊拼句</button>
-        <button class="mode-btn" data-g="dictation">短句听写</button>
-        <button class="mode-btn" data-g="match">术语快译</button>
-        <button class="mode-btn" data-g="eyetest">视力表测验</button>
-        <button class="mode-btn" data-g="ismp">处方扫雷</button>
-      </div>
-      <div id="gameBody"></div>
-    </div>
-  </div>
-
-  <!-- 短语点查 Popover -->
-  <div class="token-popover hidden" id="tokenPopover">
-    <div class="tp-top">
-      <strong class="serif" id="tpWord"></strong>
-      <button class="mini-btn" id="tpSpeak">🔊</button>
-      <button class="mini-btn" id="tpSave">+ 卡</button>
-      <button class="tp-close" id="tpClose">✕</button>
-    </div>
-    <div class="tp-ipa" id="tpIpa"></div>
-    <div class="tp-zh" id="tpZh"></div>
-    <div class="tp-note" id="tpNote"></div>
-  </div>
-
-  <div class="toast hidden" id="toast"></div>
-
+  <!-- Existing Vendored Libraries & Neural Audio Manifest -->
   <script src="vendor/three.min.js"></script>
   <script src="vendor/GLTFLoader.js"></script>
   <script src="audioManifest.js"></script>
   <script src="data.js"></script>
   <script src="scene3d.js"></script>
-  <script src="app.js"></script>
+
+  <!-- MEDVERSE Core Modules -->
+  <script src="medverse-data.js"></script>
+  <script src="anatomy3d.js"></script>
+  <script src="medverse-app.js"></script>
 </body>
 </html>
