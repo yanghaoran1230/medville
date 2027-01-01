@@ -24,8 +24,8 @@ window.MEDVERSE_DATA = {
     { id: 'anesthesia', code: '15', name: 'Anesthesia Suite', zh: '麻醉室', icon: '🫁', type: '3d', desc: 'Machine & vaporizer check, airway assessment, capnography.' },
     { id: 'cafe', code: '15', name: 'Clinician Lounge', zh: '医生咖啡厅', icon: '☕', type: '3d', desc: 'Shift swap, collegial small talk, and cross-cultural teamwork.' },
     { id: 'academic', code: '12', name: 'Academic Hall', zh: '学术会议厅', icon: '🎓', type: '3d', desc: 'IMRaD presentations, conference Q&A, and peer-review responses.' },
-    { id: 'anatomy', code: '10', name: 'Anatomy Laboratory', zh: '解剖实验室', icon: '🫀', type: 'route', route: 'anatomy', desc: '3D layered human body, organs, substructures, and audio definitions.' },
-    { id: 'library', code: '11', name: 'Medical Library', zh: '医学图书馆', icon: '📚', type: 'route', route: 'library', desc: 'Medical dictionary, word roots, case library, and IMRaD reading room.' }
+    { id: 'anatomy', code: '10', name: 'Anatomy Laboratory ↗', zh: '解剖实验室 ↗', icon: '🫀', type: 'route', route: 'anatomy', desc: '3D layered human body, organs, substructures, and audio definitions.' },
+    { id: 'library', code: '11', name: 'Medical Library ↗', zh: '医学图书馆 ↗', icon: '📚', type: 'route', route: 'library', desc: 'Medical dictionary, word roots, case library, and IMRaD reading room.' }
   ],
 
   // Detailed Medical Vocabulary Cards (with polysemy, collocations, roots, scenes)

@@ -2207,9 +2207,28 @@
     };
   }
 
+  let qualityMode = 'detailed';
+  function setQuality(mode) {
+    qualityMode = mode || (qualityMode === 'detailed' ? 'light' : qualityMode === 'light' ? 'auto' : 'detailed');
+    if (!renderer) return qualityMode;
+    if (qualityMode === 'light') {
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = false;
+    } else if (qualityMode === 'auto') {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.shadowMap.enabled = true;
+    } else {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+    }
+    renderer.shadowMap.needsUpdate = true;
+    onResize();
+    return qualityMode;
+  }
+
   global.MedVille3D = {
     init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray,
-    setTimeOfDay, setVitals, tryLoadGlb, loadModelById, loadModelForObject,
+    setTimeOfDay, setVitals, setQuality, tryLoadGlb, loadModelById, loadModelForObject,
     playCharacterAnimation,
     getModelStatus: () => Object.assign({}, glbStatus),
     getAssetReport,

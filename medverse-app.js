@@ -1234,6 +1234,9 @@
     if (window.MedVille3D && window.MedVille3D.playCharacterAnimation && item && item.id) {
       window.MedVille3D.playCharacterAnimation(item.id, 'Wave');
     }
+    if (state.autoSpeakOnClick !== false && worldMode === 'explore' && item && item.en) {
+      speak(item.en, 1.0);
+    }
     currentSubHidden = false;
     currentZhShown = (state.langMode === 'bilingual');
 
@@ -2759,6 +2762,26 @@
       if (!window.MedVille3D) return;
       const cm = window.MedVille3D.toggleCameraMode();
       document.getElementById('vhBtnCam').textContent = cm === 'top' ? '🗺 ' + t('top') : cm === 'follow' ? '🚶 ' + t('follow') : '🎥 ' + t('orbit');
+    });
+    document.getElementById('vhBtnQuality')?.addEventListener('click', () => {
+      if (!window.MedVille3D || !window.MedVille3D.setQuality) return;
+      const q = window.MedVille3D.setQuality();
+      state.quality = q;
+      saveState();
+      const map = { detailed: '✨ 精细', light: '🔋 省电', auto: '⚡ 自动' };
+      document.getElementById('vhBtnQuality').textContent = map[q] || '✨ 精细';
+      toast(`画质已切换为：${q === 'detailed' ? '精细 (2048 软阴影)' : q === 'light' ? '省电 (关闭阴影，低耗流畅)' : '自动适配'}`);
+    });
+    const autoSpeakBtn = document.getElementById('vhBtnAutoSpeak');
+    const syncAutoSpeak = () => {
+      if (autoSpeakBtn) autoSpeakBtn.textContent = state.autoSpeakOnClick === false ? '🔇 点读: 关' : '🔊 点读: 开';
+    };
+    syncAutoSpeak();
+    autoSpeakBtn?.addEventListener('click', () => {
+      state.autoSpeakOnClick = (state.autoSpeakOnClick === false);
+      syncAutoSpeak();
+      saveState();
+      toast(state.autoSpeakOnClick ? '已开启：点击 3D 物品自动朗读' : '已开启静音浏览（点击物品不自动发声）');
     });
     document.getElementById('vhBtnPlayQuest').addEventListener('click', () => {
       const step = currentStoryStep();
