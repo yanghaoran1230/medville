@@ -441,12 +441,17 @@
           id: hit.id,
           word: hit.word,
           ipa: hit.pronunciation ? hit.pronunciation.us : '',
+          ipaUk: hit.pronunciation ? (hit.pronunciation.uk || hit.pronunciation.us) : '',
           pos: hit.pos,
           zh: hit.meanings && hit.meanings[0] ? hit.meanings[0].chinese : '',
           definition: hit.meanings && hit.meanings[0] ? hit.meanings[0].definition : '',
-          root: hit.wordParts && hit.wordParts[0] ? hit.wordParts[0].part : '',
+          root: (hit.wordParts || []).map((p) => `${p.part}${p.meaning ? ' (' + p.meaning + ')' : ''}`).join(' + '),
+          collocations: Array.isArray(hit.collocations) ? hit.collocations : [],
+          example: hit.examples && hit.examples[0] ? hit.examples[0].sentence : '',
+          exampleZh: hit.examples && hit.examples[0] ? hit.examples[0].translation : '',
           related: hit.relatedLabels || [],
           category: hit.category || [],
+          scenes: (hit.links && Array.isArray(hit.links.scenes)) ? hit.links.scenes : [],
           reviewStatus: hit.reviewStatus || 'draft'
         };
       }
@@ -1590,7 +1595,7 @@
     const queue = srsShowAll ? state.savedVocab : dueWords;
     const currentWord = queue.length ? queue[srsIdx % queue.length] : null;
     const curSrs = currentWord ? (state.srsData[currentWord] || { intervalDays: 0, ease: 2.5, reps: 0 }) : null;
-    const cardData = currentWord ? DATA.vocabulary.find((v) => v.word.toLowerCase() === currentWord.toLowerCase()) : null;
+    const cardData = currentWord ? resolveVocabEntry(currentWord) : null;
     const mastery = getVocabMasteryCounts();
     const activityDays = getRecentActivityDays(7);
     const maxDay = Math.max(1, ...activityDays.map((d) => d.count));
@@ -1654,8 +1659,15 @@
               <div class="flashcard" id="srsCard">
                 <div class="mv-kicker">${srsFlipped ? 'DEFINITION' : 'TAP TO FLIP'}</div>
                 <h2 style="margin:10px 0">${esc(currentWord)}</h2>
+                ${cardData && cardData.ipa ? `<div class="sm muted">${esc(cardData.ipa)}${cardData.ipaUk && cardData.ipaUk !== cardData.ipa ? ' · UK ' + esc(cardData.ipaUk) : ''}</div>` : ''}
                 <div class="sm muted">Interval: ${curSrs.intervalDays === 0 ? '10m' : curSrs.intervalDays + 'd'} · Ease: ${curSrs.ease} · Reps: ${curSrs.reps}</div>
-                ${srsFlipped ? `<p style="margin-top:6px"><strong>${esc(cardData ? cardData.zh : 'Saved term')}</strong></p><p class="sm muted" style="margin-top:4px">${esc(cardData ? cardData.definition : '')}</p>` : ''}
+                ${srsFlipped ? `
+                  <p style="margin-top:8px"><strong>${esc(cardData ? cardData.zh : 'Saved term')}</strong></p>
+                  <p class="sm muted" style="margin-top:4px">${esc(cardData ? cardData.definition : '')}</p>
+                  ${cardData && cardData.root ? `<p class="sm" style="margin-top:6px"><em>Formation:</em> ${esc(cardData.root)}</p>` : ''}
+                  ${cardData && cardData.collocations && cardData.collocations.length ? `<div class="chip-wrap" style="margin-top:6px;justify-content:center">${cardData.collocations.slice(0, 3).map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}
+                  ${cardData && cardData.example ? `<p class="sm" style="margin-top:6px;color:var(--navy)"><em>“${esc(cardData.example)}”</em>${state.langMode !== 'immersion' && cardData.exampleZh ? `<br><span class="muted">${esc(cardData.exampleZh)}</span>` : ''}</p>` : ''}
+                ` : ''}
               </div>
               <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap">
                 <button class="mv-btn-ghost sm" data-srs="again">Again (10m)</button>
