@@ -51,5 +51,53 @@ window.MEDVILLE_MODEL_MANIFEST = [
     targetBudgetMb: 1.5,
     actualSizeKb: 213,
     status: 'blender_exported'
+  },
+  {
+    id: 'mdl-cardiac-monitor',
+    file: 'cardiac_monitor.glb',
+    targetScene: 'er',
+    targetObjectId: 'er-monitor',
+    category: 'medical-equipment',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-cardiac-monitor',
+    loadingPriority: 'high',
+    referenceDimensionsM: { length: 0.45, width: 1.36, height: 2.38 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 131,
+    status: 'blender_exported'
+  },
+  {
+    id: 'mdl-iv-stand',
+    file: 'iv_stand.glb',
+    targetScene: 'er',
+    targetObjectId: 'er-iv',
+    category: 'medical-equipment',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-iv-stand',
+    loadingPriority: 'medium',
+    referenceDimensionsM: { length: 0.84, width: 0.84, height: 2.42 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 117,
+    status: 'blender_exported'
+  },
+  {
+    id: 'mdl-oxygen-tank',
+    file: 'oxygen_tank.glb',
+    targetScene: 'er',
+    targetObjectId: 'er-oxygen',
+    category: 'medical-equipment',
+    scale: 1.0,
+    positionOffset: { x: 0, y: 0, z: 0 },
+    rotationOffset: { x: 0, y: 0, z: 0 },
+    fallbackObjectId: 'procedural-oxygen-tank',
+    loadingPriority: 'medium',
+    referenceDimensionsM: { length: 0.64, width: 0.64, height: 1.82 },
+    targetBudgetMb: 0.5,
+    actualSizeKb: 79,
+    status: 'blender_exported'
   }
 ];

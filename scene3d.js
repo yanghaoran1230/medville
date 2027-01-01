@@ -1149,23 +1149,33 @@
       }
 
       if (id === 'er-monitor') {
-        addBox(g, 0.92, 0.14, 0.82, 0, 0.07, 0, 0x455052);
-        addBox(g, 0.14, 1.48, 0.14, 0, 0.8, 0, 0xb8c2c4);
-        addBox(g, 1.32, 0.94, 0.35, 0, 1.78, 0, 0xeef2f3);
-        const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.74), new THREE.MeshBasicMaterial({ map: createEcgTexture() }));
-        scr.position.set(0, 1.78, 0.19); g.add(scr);
+        const monVis = new THREE.Group();
+        g.userData.visualGroup = monVis;
+        g.add(monVis);
+        addBox(monVis, 0.92, 0.14, 0.82, 0, 0.07, 0, 0x455052);
+        addBox(monVis, 0.14, 1.48, 0.14, 0, 0.8, 0, 0xb8c2c4);
+        addBox(monVis, 1.32, 0.94, 0.35, 0, 1.78, 0, 0xeef2f3);
+        const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.70), new THREE.MeshBasicMaterial({ map: createEcgTexture() }));
+        scr.position.set(0, 1.81, 0.21);
+        scr.userData.keepOnGlbReplace = true;
+        g.add(scr);
         g.position.set(2.5, 0, -1.6);
+        tryLoadGlb('cardiac_monitor.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.8 };
       }
 
       if (id === 'er-iv') {
-        addBox(g, 0.65, 0.1, 0.65, 0, 0.05, 0, 0xb8c2c4);
+        const ivVis = new THREE.Group();
+        g.userData.visualGroup = ivVis;
+        g.add(ivVis);
+        addBox(ivVis, 0.65, 0.1, 0.65, 0, 0.05, 0, 0xb8c2c4);
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.35, 8), mat(0xcfd8da));
-        pole.position.y = 1.22; g.add(pole);
-        addBox(g, 0.82, 0.06, 0.06, 0, 2.36, 0, 0xb8c2c4);
+        pole.position.y = 1.22; ivVis.add(pole);
+        addBox(ivVis, 0.82, 0.06, 0.06, 0, 2.36, 0, 0xb8c2c4);
         const bag = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.52, 0.14), new THREE.MeshStandardMaterial({ color: 0xc2e7f5, transparent: true, opacity: 0.85 }));
-        bag.position.set(-0.28, 2.0, 0); g.add(bag);
+        bag.position.set(-0.28, 2.0, 0); ivVis.add(bag);
         g.position.set(2.3, 0, 2.0);
+        tryLoadGlb('iv_stand.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.8 };
       }
 
@@ -1315,11 +1325,15 @@
       }
 
       if (id === 'er-oxygen') {
+        const o2Vis = new THREE.Group();
+        g.userData.visualGroup = o2Vis;
+        g.add(o2Vis);
         const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.52, 16), mat(0x2e6f56));
-        tank.position.y = 0.76; tank.castShadow = true; g.add(tank);
+        tank.position.y = 0.76; tank.castShadow = true; o2Vis.add(tank);
         const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.24, 0.26, 12), mat(0xcfd8da));
-        cap.position.y = 1.64; g.add(cap);
+        cap.position.y = 1.64; o2Vis.add(cap);
         g.position.set(4.5, 0, 1.2);
+        tryLoadGlb('oxygen_tank.glb', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.25 };
       }
 
