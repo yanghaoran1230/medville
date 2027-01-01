@@ -1312,4 +1312,5 @@ const MEDVILLE_AUDIO = {
   "hello, i would like to book a follow-up appointment for friday morning.": "assets/audio/n_e23b7316bd.mp3",
   "first-aid kit": "assets/audio/n_581e272e46.mp3",
   "always keep clean bandages, antiseptic wipes, and a thermometer in your kit.": "assets/audio/n_7f18673329.mp3",
+  "discoid atelectasis": "assets/audio/n_7d685c9ef1.mp3",
 };
