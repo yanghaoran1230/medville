@@ -897,6 +897,29 @@
     animatedItems.push({ obj: beaconR, type: 'blink', offset: 0 });
     animatedItems.push({ obj: beaconB, type: 'blink', offset: 3.14 });
 
+    // World 5.0 Task 5: Modular Hospital Entrance & Campus Sign (Blender 4.2.9 LTS kit)
+    const mainEntrance = new THREE.Group();
+    mainEntrance.position.set(0, 0, -5.65);
+    mainEntrance.userData.visualGroup = new THREE.Group();
+    mainEntrance.add(mainEntrance.userData.visualGroup);
+    activeGroup.add(mainEntrance);
+    loadModelById('mdl-hospital-entrance', mainEntrance, { scale: 0.72 });
+
+    const mainDoor = new THREE.Group();
+    mainDoor.position.set(0, 0, -6.92);
+    mainDoor.userData.visualGroup = new THREE.Group();
+    mainDoor.add(mainDoor.userData.visualGroup);
+    activeGroup.add(mainDoor);
+    loadModelById('mdl-door-auto', mainDoor, { scale: 0.85 });
+
+    const plazaSign = new THREE.Group();
+    plazaSign.position.set(3.2, 0, -5.6);
+    plazaSign.rotation.y = -0.22;
+    plazaSign.userData.visualGroup = new THREE.Group();
+    plazaSign.add(plazaSign.userData.visualGroup);
+    activeGroup.add(plazaSign);
+    loadModelById('mdl-hospital-sign', plazaSign, { scale: 0.92 });
+
     [[-4.2, -3.5], [4.2, -3.5], [-4.2, 3.5], [4.2, 3.5]].forEach(([lx, lz]) => activeGroup.add(makeLamp(lx, lz)));
     activeGroup.add(makeBench(-5.4, 0, Math.PI / 2));
     activeGroup.add(makeBench(5.4, 0, -Math.PI / 2));
@@ -1012,12 +1035,73 @@
     activeGroup.add(makeFireExtinguisher(5.5, -4.1));
     // EXIT 磨砂玻璃门（点击返回 3D 医院广场，致敬 Murmur Falls！）
     const exitDoor = new THREE.Group();
-    addBox(exitDoor, 1.35, 2.35, 0.18, 0, 1.18, 0, 0xfaf7f0);
-    addBox(exitDoor, 1.0, 1.1, 0.2, 0, 1.55, 0.02, 0xbcdde8, false);
-    addBox(exitDoor, 0.1, 0.1, 0.24, 0.42, 1.05, 0.04, 0xd49424, false);
+    exitDoor.userData.visualGroup = new THREE.Group();
+    exitDoor.add(exitDoor.userData.visualGroup);
+    addBox(exitDoor.userData.visualGroup, 1.35, 2.35, 0.18, 0, 1.18, 0, 0xfaf7f0);
+    addBox(exitDoor.userData.visualGroup, 1.0, 1.1, 0.2, 0, 1.55, 0.02, 0xbcdde8, false);
+    addBox(exitDoor.userData.visualGroup, 0.1, 0.1, 0.24, 0.42, 1.05, 0.04, 0xd49424, false);
     exitDoor.position.set(-W / 2 + 0.18, 0, -2.9);
     exitDoor.rotation.y = Math.PI / 2;
     activeGroup.add(exitDoor);
+    loadModelById('mdl-door-auto', exitDoor, { scale: 0.92 });
+
+    // World 5.0 Task 5: Modular Hospital Prototype (ER → Corridor → Inpatient Ward)
+    if (roomId === 'er') {
+      // Triage / Reception Desk (Blender modular GLB) — centered along north triage wall
+      const erDesk = new THREE.Group();
+      erDesk.position.set(-0.4, 0, -4.25);
+      erDesk.userData.visualGroup = new THREE.Group();
+      erDesk.add(erDesk.userData.visualGroup);
+      activeGroup.add(erDesk);
+      loadModelById('mdl-reception-desk', erDesk, { scale: 0.82 });
+
+      // Connected modular wall & window accents (snapped behind cutaway back/side walls)
+      const erWallMod = new THREE.Group();
+      erWallMod.position.set(2.2, 0, -D / 2 - 0.16);
+      erWallMod.userData.visualGroup = new THREE.Group();
+      erWallMod.add(erWallMod.userData.visualGroup);
+      activeGroup.add(erWallMod);
+      loadModelById('mdl-wall-module', erWallMod, { scale: 1.0 });
+
+      const erWinMod = new THREE.Group();
+      erWinMod.position.set(-W / 2 - 0.16, 0, 0.9);
+      erWinMod.rotation.y = Math.PI / 2;
+      erWinMod.userData.visualGroup = new THREE.Group();
+      erWinMod.add(erWinMod.userData.visualGroup);
+      activeGroup.add(erWinMod);
+      loadModelById('mdl-window-module', erWinMod, { scale: 1.0 });
+
+      const erFloorTile = new THREE.Group();
+      erFloorTile.position.set(0, -0.01, 0);
+      erFloorTile.userData.visualGroup = new THREE.Group();
+      erFloorTile.add(erFloorTile.userData.visualGroup);
+      activeGroup.add(erFloorTile);
+      loadModelById('mdl-floor-module', erFloorTile, { scale: 1.0 });
+
+      // Ceiling light canopy module (subtle floating architectural frame behind back wall top)
+      const erCeilMod = new THREE.Group();
+      erCeilMod.position.set(0, 3.88, -D / 2 - 2.1);
+      erCeilMod.userData.visualGroup = new THREE.Group();
+      erCeilMod.add(erCeilMod.userData.visualGroup);
+      activeGroup.add(erCeilMod);
+      loadModelById('mdl-ceiling-module', erCeilMod, { scale: 1.0 });
+
+      // Connected Hospital Corridor Wing -> Inpatient Ward (clickable doorway portal)
+      const erCorridor = new THREE.Group();
+      erCorridor.position.set(W / 2 + 1.95, 0, -0.6);
+      erCorridor.rotation.y = Math.PI / 2;
+      erCorridor.userData.visualGroup = new THREE.Group();
+      erCorridor.add(erCorridor.userData.visualGroup);
+      // Fallback box for corridor portal
+      addBox(erCorridor.userData.visualGroup, 2.8, 0.2, 3.8, 0, -0.08, 0, 0xe8eff2, false);
+      activeGroup.add(erCorridor);
+      loadModelById('mdl-corridor-module', erCorridor, { scale: 1.0 });
+      registerInteractable(erCorridor, {
+        type: 'building', id: 'ward',
+        labelText: '病房走廊', subText: 'Ward Corridor · 点击前往',
+        found: false, isTarget: false, yOffset: 3.1
+      });
+    }
     // 门旁壁挂免洗消毒液分配器
     const dispenser = new THREE.Group();
     addBox(dispenser, 0.22, 0.34, 0.16, 0, 1.38, 0, 0xfaf7f0);
@@ -1537,10 +1621,10 @@
 
     scene.add(activeGroup);
 
-    camTarget.set(0, 1.5, -0.3);
+    camTarget.set(roomId === 'er' ? 0.9 : 0, 1.5, -0.3);
     camYaw = 0.52;
     camPitch = cameraMode === 'top' ? 1.18 : 0.5;
-    camDist = cameraMode === 'top' ? 19.5 : 17.8;
+    camDist = cameraMode === 'top' ? (roomId === 'er' ? 21.5 : 19.5) : (roomId === 'er' ? 20.5 : 17.8);
   }
 
   function updateQuestArrowPosition() {
@@ -1721,7 +1805,13 @@
     const meshes = [];
     interactables.forEach((e) => e.mesh.traverse((c) => { if (c.isMesh) meshes.push(c); }));
     const hits = raycaster.intersectObjects(meshes, false);
-    return hits.length > 0 ? (hits[0].object.userData.interactEntry || null) : null;
+    if (!hits.length) return null;
+    let node = hits[0].object;
+    while (node) {
+      if (node.userData && node.userData.interactEntry) return node.userData.interactEntry;
+      node = node.parent;
+    }
+    return null;
   }
 
   function hitGround(clientX, clientY) {
@@ -1860,7 +1950,15 @@
       model.rotation.y += opts.rotationOffset.y || 0;
       model.rotation.z += opts.rotationOffset.z || 0;
     }
-    model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+    model.traverse((c) => {
+      if (c.isMesh) {
+        c.castShadow = true;
+        c.receiveShadow = true;
+        if (targetGroup.userData && targetGroup.userData.interactEntry) {
+          c.userData.interactEntry = targetGroup.userData.interactEntry;
+        }
+      }
+    });
     const visual = targetGroup.userData && targetGroup.userData.visualGroup
       ? targetGroup.userData.visualGroup
       : targetGroup;
