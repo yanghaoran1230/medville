@@ -20,6 +20,7 @@ eval(fs.readFileSync(path.join(root, 'vocabulary-batch-06.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'vocabulary-batch-07.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'vocabulary-batch-08.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'vocabulary-batch-09.js'), 'utf8'));
+eval(fs.readFileSync(path.join(root, 'vocabulary-batch-10.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'medical-roots-data.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'medical-reading-data.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'clinical-communication-data.js'), 'utf8'));
