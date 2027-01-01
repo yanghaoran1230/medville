@@ -51,6 +51,7 @@
     practiceHistory: [],     // honest completed checklists
     readingsDone: [],
     learningEvents: [],      // unified learning event log (Phase 2)
+    rootProgress: {},        // { rootId: 'learned' | 'practiced' | 'mastered' }
     anatomyQuizBest: 0,
     srsReviewedToday: 0,
     roomsVisited: ['town'],
@@ -1351,7 +1352,42 @@
         </div>
       `;
     } else if (state.libraryTab === 'roots') {
-      body = `<div class="grid-2">${DATA.wordParts.map((wp) => `<div class="card" style="border-top:4px solid ${wp.color}"><h3 style="color:var(--navy)">${esc(wp.part)}</h3><p class="sm muted">${esc(wp.meaning)}</p><div class="chip-wrap" style="margin-top:8px">${wp.words.map((w) => `<button class="chip" data-say="${esc(w.split(' (')[0])}">🔊 ${esc(w)}</button>`).join('')}</div></div>`).join('')}</div>`;
+      const rData = window.MEDVILLE_ROOTS_DATA;
+      const roots = rData ? rData.roots : DATA.wordParts;
+      const exercises = rData ? rData.exercises : [];
+      const rp = state.rootProgress || {};
+      body = `
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div>
+              <div class="mv-kicker">INTERACTIVE WORD FORMATION</div>
+              <h3 style="color:var(--navy)">4 Practice Modes (Recognition · Decomposition · Prediction · Formation)</h3>
+            </div>
+            <button class="mv-btn-primary sm" id="btnStartRootQuiz">Start Roots Practice (${exercises.length})</button>
+          </div>
+          <div id="rootQuizBox" class="hidden" style="margin-top:12px"></div>
+        </div>
+        <div class="grid-2">${roots.map((wp) => {
+          const st = wp.id ? rp[wp.id] : null;
+          const exList = wp.examples || wp.words || [];
+          return `<div class="card" style="border-top:4px solid ${wp.color}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <h3 style="color:var(--navy)">${esc(wp.part)}</h3>
+              <span class="badge ${st === 'mastered' ? 'ok' : st ? 'teal' : ''}">${esc(st ? st.toUpperCase() : (wp.kind || wp.type || 'root'))}</span>
+            </div>
+            <p class="sm" style="margin-top:4px"><strong>${esc(wp.meaning)}${wp.zh ? ' · ' + esc(wp.zh) : ''}</strong></p>
+            ${wp.origin ? `<p class="sm muted" style="margin-top:2px">Origin: ${esc(wp.origin)}</p>` : ''}
+            ${wp.explanation ? `<p class="sm muted" style="margin-top:4px">${esc(wp.explanation)}</p>` : ''}
+            <div class="chip-wrap" style="margin-top:8px">${exList.map((w) => {
+              const clean = w.split(' (')[0];
+              return `<button class="chip" data-tok="${esc(clean.toLowerCase())}">🔍 ${esc(w)}</button>`;
+            }).join('')}</div>
+            ${wp.id ? `<div class="vc-actions" style="margin-top:8px">
+              <button class="mv-btn-ghost sm" data-root-learn="${esc(wp.id)}">${st === 'learned' || st === 'mastered' ? '✓ Learned' : 'Mark Learned (+2 XP)'}</button>
+            </div>` : ''}
+          </div>`;
+        }).join('')}</div>
+      `;
     } else if (state.libraryTab === 'expressions') {
       body = `<div class="grid-2">${DATA.expressions.map((cat) => `<div class="card"><h3 style="color:var(--navy);margin-bottom:8px">${esc(cat.cat)}</h3>${cat.items.map((it) => `<div class="skill-box"><div style="display:flex;justify-content:space-between;gap:8px"><div><p>${tokenizeSentence(it.en)}</p><p class="sm muted">${esc(it.zh)}</p></div><button class="mv-btn-ghost sm" data-say="${esc(it.en)}">🔊</button></div></div>`).join('')}</div>`).join('')}</div>`;
     } else if (state.libraryTab === 'grammar') {
@@ -1407,6 +1443,52 @@
         addXp(10, 'Reading Completed');
       }
     }));
+    el.querySelectorAll('[data-root-learn]').forEach((b) => b.addEventListener('click', () => {
+      const rid = b.dataset.rootLearn;
+      if (!state.rootProgress) state.rootProgress = {};
+      if (!state.rootProgress[rid]) {
+        state.rootProgress[rid] = 'learned';
+        logLearningEvent('root_learned', rid, 'library', 'learned');
+        addXp(2, 'Root Learned');
+      }
+      renderLibrary();
+    }));
+    const rqBtn = document.getElementById('btnStartRootQuiz');
+    if (rqBtn && window.MEDVILLE_ROOTS_DATA) {
+      rqBtn.addEventListener('click', () => {
+        const box = document.getElementById('rootQuizBox');
+        const list = window.MEDVILLE_ROOTS_DATA.exercises;
+        let idx = 0, score = 0;
+        box.classList.remove('hidden');
+        const renderQ = () => {
+          if (idx >= list.length) {
+            box.innerHTML = `<div class="skill-box"><h4>Roots Practice Complete</h4><p class="sm">Score: <strong>${score} / ${list.length}</strong></p><button class="mv-btn-primary sm" style="margin-top:6px" id="rqClose">Close</button></div>`;
+            document.getElementById('rqClose').addEventListener('click', () => { box.classList.add('hidden'); renderLibrary(); });
+            return;
+          }
+          const q = list[idx];
+          box.innerHTML = `<div class="skill-box"><div class="mv-kicker">${esc(q.modeLabel)} · ${idx + 1}/${list.length}</div><p class="sm" style="margin:6px 0"><strong>${esc(q.q)}</strong></p>${q.opts.map((o, i) => `<button class="dlg-opt" data-rootq="${i}">${esc(o)}</button>`).join('')}<div id="rootQfb" class="sm" style="margin-top:6px"></div></div>`;
+          box.querySelectorAll('[data-rootq]').forEach((ob) => ob.addEventListener('click', () => {
+            const ok = +ob.dataset.rootq === q.ans;
+            if (!state.rootProgress) state.rootProgress = {};
+            if (ok) {
+              score++;
+              state.rootProgress[q.rootId] = 'mastered';
+              logLearningEvent('root_mastered', q.rootId, 'library', 'correct');
+            } else {
+              if (state.rootProgress[q.rootId] !== 'mastered') state.rootProgress[q.rootId] = 'practiced';
+              logLearningEvent('root_practiced', q.rootId, 'library', 'retry');
+            }
+            saveState();
+            const fb = document.getElementById('rootQfb');
+            fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+            fb.textContent = (ok ? '✓ Correct! ' : 'Not quite. ') + q.exp;
+            setTimeout(() => { idx++; renderQ(); }, 1050);
+          }));
+        };
+        renderQ();
+      });
+    }
     const ds = document.getElementById('dictSearch');
     if (ds) ds.addEventListener('input', () => { state.dictQuery = ds.value; renderLibrary(); const n = document.getElementById('dictSearch'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
   }
