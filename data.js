@@ -381,6 +381,18 @@ const MEDVILLE_DATA = {
         { id: 'ac-mic', kind: 'prop', icon: '🎙', label: 'Q&A 麦克风', en: 'thoughtful question', ipa: '/ˈθɔːtfəl/', plain: 'great question', zh: '问答缓冲句', root: 'thought + -ful', example: 'That is a very thoughtful question.', exampleZh: '这是一个很深刻的问题。' },
         { id: 'ac-poster', kind: 'prop', icon: '🪧', label: 'Poster 展板', en: 'hazard ratio', ipa: '/ˈhæzərd ˈreɪʃioʊ/', plain: 'relative risk speed', zh: '风险比 (HR)', root: 'HR < 1', example: 'Primary outcome favored therapy with HR 0.66.', exampleZh: 'HR 为 0.66。' }
       ]
+    },
+
+    apartment: {
+      id: 'apartment', name: '学生公寓', en: 'Student Apartment',
+      subtitle: '晨起日常 · 单词复习 · 电话预约 · 急救箱',
+      summary: '像 Murmur Falls 一样从温馨的日常生活空间出发，再走进医学小镇开启值班。',
+      items: [
+        { id: 'apt-bed', kind: 'prop', icon: '🛏️', label: '床铺与闹钟', en: 'bedside alarm', ipa: '/ˈbɛdsaɪd əˈlɑːrm/', plain: 'morning wake-up clock', zh: '床头闹钟与作息', root: 'alarm + routine', example: "Good morning! My hospital shift starts at eight o'clock today.", exampleZh: '早上好！我今天八点开始医院值班。' },
+        { id: 'apt-desk', kind: 'prop', icon: '💻', label: '书桌与复习', en: 'study desk', ipa: '/ˈstʌdi dɛsk/', plain: 'desk for reviewing notes', zh: '医学复习书桌', root: 'flashcard + review', example: 'I review ten medical flashcards at my desk every morning.', exampleZh: '我每天早上在书桌前复习十张医学单词卡。' },
+        { id: 'apt-phone', kind: 'prop', icon: '📞', label: '电话预约', en: 'appointment call', ipa: '/əˈpɔɪntmənt kɔːl/', plain: 'calling the clinic to book', zh: '电话预约挂号', root: 'follow-up', example: 'Hello, I would like to book a follow-up appointment for Friday morning.', exampleZh: '您好，我想预约周五早上的复诊。' },
+        { id: 'apt-kit', kind: 'prop', icon: '🧰', label: '家用急救箱', en: 'first-aid kit', ipa: '/ˌfɜːrst ˈeɪd kɪt/', plain: 'home emergency box', zh: '家庭常备急救箱', root: 'antiseptic + bandage', example: 'Always keep clean bandages, antiseptic wipes, and a thermometer in your kit.', exampleZh: '急救箱里要常备无菌敷料、消毒湿巾和体温计。' }
+      ]
     }
   },
 

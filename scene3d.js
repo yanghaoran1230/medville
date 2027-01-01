@@ -970,7 +970,7 @@
 
     const W = 13.0, D = 10.2;
     const floorTex =
-      roomId === 'ward' || roomId === 'cafe' ? makeWoodTexture() :
+      roomId === 'ward' || roomId === 'cafe' || roomId === 'apartment' ? makeWoodTexture() :
       roomId === 'pharmacy' ? makeTileTexture('#ebf3ef', 'rgba(44,110,83,0.16)', 5) :
       roomId === 'lab' || roomId === 'or' ? makeTileTexture('#e6f0f3', 'rgba(46,100,120,0.16)', 5) :
       roomId === 'peds' ? makeTileTexture('#fbf3e7', 'rgba(217,134,67,0.14)', 5) :
@@ -1496,6 +1496,41 @@
         g.position.set(-3.2, 0, -0.4);
         loadModelById('mdl-anesthesia-machine', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.5 };
+      }
+
+      if (id === 'apt-bed') {
+        const bVis = new THREE.Group();
+        g.userData.visualGroup = bVis;
+        g.add(bVis);
+        addBox(bVis, 1.5, 0.55, 2.1, 0, 0.28, 0, 0x3d9da5);
+        g.position.set(-3.0, 0, -1.8);
+        loadModelById('mdl-apartment-bed', g, { scale: 1.05 });
+        return { mesh: g, yOffset: 1.45 };
+      }
+
+      if (id === 'apt-desk') {
+        const dVis = new THREE.Group();
+        g.userData.visualGroup = dVis;
+        g.add(dVis);
+        addBox(dVis, 1.6, 0.78, 0.78, 0, 0.39, 0, 0xc49a6c);
+        g.position.set(2.8, 0, -2.5);
+        loadModelById('mdl-study-desk', g, { scale: 1.05 });
+        return { mesh: g, yOffset: 1.55 };
+      }
+
+      if (id === 'apt-phone') {
+        addBox(g, 0.5, 0.65, 0.5, 0, 0.32, 0, 0xd9c3a3);
+        addBox(g, 0.3, 0.14, 0.22, 0, 0.72, 0, 0x17394b);
+        g.position.set(-0.2, 0, -3.4);
+        return { mesh: g, yOffset: 1.35 };
+      }
+
+      if (id === 'apt-kit') {
+        addBox(g, 0.62, 0.36, 0.42, 0, 0.18, 0, 0xfaf7f0);
+        addBox(g, 0.26, 0.08, 0.44, 0, 0.18, 0, 0xd9534f, false);
+        addBox(g, 0.08, 0.24, 0.44, 0, 0.18, 0, 0xd9534f, false);
+        g.position.set(2.2, 0, 1.6);
+        return { mesh: g, yOffset: 1.15 };
       }
 
       if (id === 'an-airway') {

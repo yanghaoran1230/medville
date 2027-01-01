@@ -1304,4 +1304,12 @@ const MEDVILLE_AUDIO = {
   "background: incomplete clinical handovers remain a leading source of preventable adverse events. methods: we implemented a standardized sbar checklist across three inpatient wards over six months. results: omission of critical allergy or pending lab information decreased by 42% (p < 0.01). conclusion: brief structured handover training improves team clarity and patient safety.": "assets/audio/n_dd745a382d.mp3",
   "we thank the reviewer for this thoughtful observation. we acknowledge that the modest sample size limits the generalizability of our subgroup findings. therefore, we have tempered our conclusions accordingly and noted that larger multicenter randomized trials are warranted to confirm these preliminary results.": "assets/audio/n_ef1d1daf8a.mp3",
   "blood pressure is written as two numbers. the top number (systolic) measures the pressure when your heart beats. the bottom number (diastolic) measures the pressure when your heart rests between beats. bringing a list of your daily medicines to every visit helps your care team keep your heart healthy.": "assets/audio/n_3e05aa1a18.mp3",
+  "bedside alarm": "assets/audio/n_b6b8a715f8.mp3",
+  "good morning! my hospital shift starts at eight o'clock today.": "assets/audio/n_df8a1620af.mp3",
+  "study desk": "assets/audio/n_6d0bc5c505.mp3",
+  "i review ten medical flashcards at my desk every morning.": "assets/audio/n_0e61739fa7.mp3",
+  "appointment call": "assets/audio/n_fe9a6ca236.mp3",
+  "hello, i would like to book a follow-up appointment for friday morning.": "assets/audio/n_e23b7316bd.mp3",
+  "first-aid kit": "assets/audio/n_581e272e46.mp3",
+  "always keep clean bandages, antiseptic wipes, and a thermometer in your kit.": "assets/audio/n_7f18673329.mp3",
 };

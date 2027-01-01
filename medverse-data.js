@@ -12,6 +12,7 @@ window.MEDVERSE_DATA = {
 
   // 12 Planned Campus Locations (9 full 3D interiors + 3 cross-module hubs)
   campusLocations: [
+    { id: 'apartment', code: '00', name: 'Student Apartment', zh: '学生公寓', icon: '🏠', type: '3d', desc: 'Cozy daily living space: alarm, study desk, appointment call & first-aid kit.' },
     { id: 'town', code: '00', name: 'Medical Campus Plaza', zh: '医学园区广场', icon: '🏛️', type: '3d', desc: 'Explore the full 3D hospital campus and navigate between departments.' },
     { id: 'er', code: '02', name: 'Emergency Department', zh: '急诊科', icon: '🚑', type: '3d', desc: 'Emergency symptoms, triage, vital signs, and acute history taking.' },
     { id: 'ward', code: '04', name: 'Inpatient Ward', zh: '住院病房', icon: '🛏️', type: '3d', desc: 'Ward rounds, nursing assessment, SBAR handover, and discharge.' },

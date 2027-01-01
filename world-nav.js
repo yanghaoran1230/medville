@@ -38,6 +38,10 @@
     ],
     ward: [
       makeBox('ward-bed', -2.2, -1.2, 2.6, 3.7)
+    ],
+    apartment: [
+      makeBox('apt-bed', -3.0, -1.8, 2.6, 2.4),
+      makeBox('apt-desk', 2.8, -2.5, 2.0, 1.2)
     ]
   };
 

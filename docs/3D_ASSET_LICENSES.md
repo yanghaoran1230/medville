@@ -37,6 +37,8 @@
 | `hospital_entrance.glb` | `mdl-hospital-entrance` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\hospital_entrance.blend` | Original / Project-Owned | Covered main hospital entrance canopy, columns, cross emblem & apron (55 KB) | `blender_exported` |
 | `reception_desk.glb` | `mdl-reception-desk` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\reception_desk.blend` | Original / Project-Owned | Stepped reception counter, accessible wing, teal accent & dual monitors (61 KB) | `blender_exported` |
 | `hospital_sign.glb` | `mdl-hospital-sign` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\hospital_sign.blend` | Original / Project-Owned | Freestanding campus monument sign with red cross & teal band (29 KB) | `blender_exported` |
+| `study_desk.glb` | `mdl-study-desk` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\study_desk.blend` | Original / Project-Owned | Oak student desk, laptop, medical textbooks & warm lamp (99 KB) | `blender_exported` |
+| `apartment_bed.glb` | `mdl-apartment-bed` | MedVille Original (Blender 4.2.9 LTS `bpy`) | Local `f:\MedVille-3D\blender\apartment_bed.blend` | Original / Project-Owned | Cozy single bed with teal quilt, nightstand & alarm clock (54 KB) | `blender_exported` |
 
 ### Approved Sourcing Guidelines
 - **Blender Originals:** Maintain `.blend` source files separately outside the GitHub Pages web root (e.g., `MedVille-3D/blender/`).

@@ -12,7 +12,9 @@
     { id: 'portal-er-exit', from: 'er', to: 'town', x: -5.2, z: -2.9, radius: 1.25, label: '出门回广场 · Exit to Plaza' },
     { id: 'portal-er-ward', from: 'er', to: 'ward', x: 5.2, z: -0.6, radius: 1.35, label: '穿过病房走廊 · Ward Corridor' },
     // Ward Interior -> Plaza
-    { id: 'portal-ward-exit', from: 'ward', to: 'town', x: -5.2, z: -2.9, radius: 1.25, label: '出门回广场 · Exit to Plaza' }
+    { id: 'portal-ward-exit', from: 'ward', to: 'town', x: -5.2, z: -2.9, radius: 1.25, label: '出门回广场 · Exit to Plaza' },
+    // Student Apartment -> Plaza
+    { id: 'portal-apt-exit', from: 'apartment', to: 'town', x: -5.2, z: -2.9, radius: 1.25, label: '出门去医院 · Go to Plaza' }
   ];
 
   function getPortalsForZone(zoneId) {
