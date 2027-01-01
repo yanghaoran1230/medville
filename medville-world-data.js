@@ -252,6 +252,141 @@ window.MEDVILLE_WORLD = {
     }
   },
 
+  // Emergency Department Flagship 5-Stage Clinical Encounter (Phase 4: Mr. Chen)
+  erEncounter: {
+    npcId: 'er-patient',
+    title: 'Mr. Chen · ER Shift Encounter',
+    titleZh: 'Mr. Chen · 急诊连续接诊全流程',
+    subtitle: 'Complete 5 authentic clinical stages from greeting to SBAR handover.',
+    stages: [
+      {
+        id: 'enc_intro',
+        step: 1,
+        label: 'Greeting & ID Check',
+        labelZh: '问候与身份核对',
+        patientLine: 'Hello… thank you for coming quickly. I am Robert Chen, born May 14th, 1964.',
+        prompt: 'How do you open the consultation and build rapport?',
+        options: [
+          {
+            text: 'Good morning, Mr. Chen. I am Dr. Lin. Thank you for confirming your date of birth—can you tell me in your own words what brought you in?',
+            ok: true,
+            fb: 'Strong opening: polite introduction, identity check, and an open-ended question.'
+          },
+          {
+            text: 'State your chief complaint immediately so we can rule out acute coronary syndrome.',
+            ok: false,
+            fb: 'Too abrupt and uses medical jargon ("acute coronary syndrome") that may alarm an anxious patient.'
+          },
+          {
+            text: 'Sit back and wait—we will call you once the lab technician arrives.',
+            ok: false,
+            fb: 'Unsafe for chest pain—delayed initial assessment misses time-critical red flags.'
+          }
+        ]
+      },
+      {
+        id: 'enc_opqrst',
+        step: 2,
+        label: 'OPQRST Chest Pain Inquiry',
+        labelZh: 'OPQRST 胸痛问诊',
+        patientLine: 'It started about thirty minutes ago while walking. It feels like heavy pressure right here, spreading down my left arm, and I broke out in a cold sweat.',
+        prompt: 'What should you clarify next about his symptoms?',
+        options: [
+          {
+            text: 'That sounds very uncomfortable. On a scale from 0 to 10, how severe is the pressure right now, and do you also feel short of breath or nauseous?',
+            ok: true,
+            fb: 'Empathy plus focused OPQRST severity (0–10) and key associated red-flag symptoms.'
+          },
+          {
+            text: 'Did you eat anything spicy for breakfast today?',
+            ok: false,
+            fb: 'Prematurely anchors on benign reflux without assessing cardiac severity or dyspnea.'
+          },
+          {
+            text: 'Ignore the arm pain; tell me if your knees hurt too.',
+            ok: false,
+            fb: 'Radiation to the left arm is a classic ACS warning sign and must not be dismissed.'
+          }
+        ]
+      },
+      {
+        id: 'enc_allergy',
+        step: 3,
+        label: 'Allergy & Meds Check',
+        labelZh: '过敏史与用药核查',
+        patientLine: 'I take blood pressure pills every morning. Oh, and I had a bad reaction to penicillin years ago.',
+        prompt: 'How do you safely verify his penicillin allergy?',
+        options: [
+          {
+            text: 'Thank you for telling me. What exact reaction did you get after taking penicillin—for example, a rash, hives, or trouble breathing?',
+            ok: true,
+            fb: 'Best practice: always clarify the specific reaction type before documenting allergy alerts.'
+          },
+          {
+            text: 'Okay, I will skip asking details and just note "no allergies."',
+            ok: false,
+            fb: 'Dangerous documentation error—never ignore or overwrite a reported drug allergy.'
+          },
+          {
+            text: 'Do you remember the chemical half-life of your antihypertensive?',
+            ok: false,
+            fb: 'Unnecessary jargon—patients should be asked the plain name and schedule of pills.'
+          }
+        ]
+      },
+      {
+        id: 'enc_explain',
+        step: 4,
+        label: 'Explain Next Steps',
+        labelZh: '通俗解释检查与吸氧',
+        patientLine: 'Wait—are you going to run tests on me? What is that mask for?',
+        prompt: 'Explain the ECG, troponin blood test, and oxygen mask in plain language:',
+        options: [
+          {
+            text: 'We are going to do a quick heart tracing called an ECG and a blood test to check your heart muscle. This mask gives you extra oxygen to help you breathe comfortably.',
+            ok: true,
+            fb: 'Clear plain language that reduces anxiety and explains every immediate action.'
+          },
+          {
+            text: 'We need urgent serial high-sensitivity troponin assays and 12-lead ST-segment monitoring.',
+            ok: false,
+            fb: 'Accurate medically, but heavy jargon creates fear instead of reassurance.'
+          },
+          {
+            text: 'Just put the mask on and stop asking questions for now.',
+            ok: false,
+            fb: 'Dismissive—always explain procedures calmly so the patient consents and feels safe.'
+          }
+        ]
+      },
+      {
+        id: 'enc_sbar',
+        step: 5,
+        label: 'SBAR Handover',
+        labelZh: 'SBAR 结构化交班',
+        patientLine: 'Nurse Miller joins Bay 3: “Doctor, could you give me a quick handover so I can coordinate with Lab and Cardiology?”',
+        prompt: 'Choose the clearest SBAR summary for the care team:',
+        options: [
+          {
+            text: 'Mr. Chen, 62, Bay 3, has 30 minutes of heavy substernal pressure radiating to his left arm with diaphoresis. BP 148/92, HR 98, SpO₂ 94%; penicillin allergy causing hives. Please confirm the urgent troponin callback with Dr. Wu.',
+            ok: true,
+            fb: 'Crisp SBAR: Situation, Background/vitals, Allergy safety, and a specific Action/Request.'
+          },
+          {
+            text: 'He looks kind of stressed and has been here for a little while. Maybe check his blood sometime.',
+            ok: false,
+            fb: 'Vague and omits patient ID, vital signs, allergy safety, and clear urgency.'
+          },
+          {
+            text: 'I will tell you everything about his engineering career before mentioning his chest pain.',
+            ok: false,
+            fb: 'Leads with non-essential details instead of urgent clinical facts first.'
+          }
+        ]
+      }
+    ]
+  },
+
   // Ambient Overheard Corridor Dialogues (Murmur Falls style!)
   ambientDialogues: [
     {

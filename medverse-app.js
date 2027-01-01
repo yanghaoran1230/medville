@@ -42,6 +42,7 @@
     practicedVocab: [],
     retainedVocab: [],
     erActionsDone: [],
+    erEncounterDone: [],
     unitQuizPassed: {},
     unitDrafts: {},
     abbrFilter: 'ALL',
@@ -79,6 +80,8 @@
   let activeRecognition = null;
   let isRecording = false;
   let currentRightItem = null;
+  let erEncStageIdx = 0;
+  let erEncLastFeedback = null;
 
   function backupRaw(rawStr, reason) {
     if (!rawStr) return;
@@ -98,7 +101,7 @@
     const arrayKeys = [
       'vhFoundIds', 'completedStorySteps', 'completedSideMissions', 'inventory',
       'savedVocab', 'learnedVocab', 'practicedVocab', 'retainedVocab',
-      'erActionsDone', 'completedUnits', 'organsVisited', 'practiceHistory',
+      'erActionsDone', 'erEncounterDone', 'completedUnits', 'organsVisited', 'practiceHistory',
       'readingsDone', 'roomsVisited', 'learningEvents'
     ];
     for (const k of arrayKeys) {
@@ -819,6 +822,10 @@
     const showZhAlways = state.langMode === 'bilingual' || currentZhShown;
     const erAct = WORLD.erObjectActions && WORLD.erObjectActions[item.id];
     const erDone = erAct && state.erActionsDone.includes(item.id);
+    const enc = WORLD.erEncounter && WORLD.erEncounter.npcId === item.id ? WORLD.erEncounter : null;
+    const encDoneList = Array.isArray(state.erEncounterDone) ? state.erEncounterDone : [];
+    const encStage = enc ? enc.stages[Math.min(Math.max(erEncStageIdx, 0), enc.stages.length - 1)] : null;
+    const encAllDone = enc ? enc.stages.every((st) => encDoneList.includes(st.id)) : false;
 
     body.innerHTML = `
       <div class="vc-head">
@@ -839,6 +846,46 @@
         <label>1 · Recognition</label>
         <p><strong>${esc(term)}</strong> ${showZhAlways && zh ? `· ${esc(zh)}` : ''}</p>
       </div>
+
+      ${enc && encStage ? `
+        <div class="enc-box" id="encBox">
+          <div class="enc-head">
+            <span class="mv-kicker" style="margin:0">🩺 ${state.uiLang === 'zh' ? enc.titleZh : enc.title}</span>
+            <span class="badge teal">${encDoneList.length}/${enc.stages.length}</span>
+          </div>
+          <div class="enc-dots">
+            ${enc.stages.map((st, idx) => `<button class="enc-dot ${encDoneList.includes(st.id) ? 'done' : ''} ${idx === erEncStageIdx ? 'active' : ''}" data-enc-dot="${idx}" title="${esc(st.step + '. ' + st.label)}"></button>`).join('')}
+          </div>
+          <p class="sm" style="font-weight:700;color:var(--navy)">${encStage.step}. ${esc(state.uiLang === 'zh' ? encStage.labelZh : encStage.label)}</p>
+          <p class="sm" style="margin-top:5px;line-height:1.65;background:#fff;padding:7px 9px;border-radius:8px;border:1px solid #d5e8ea">
+            ${tokenizeSentence(encStage.patientLine)}
+          </p>
+          <div class="vc-actions" style="margin-top:6px">
+            <button class="mv-btn-secondary sm" id="encPlayLine">🔊 ${t('listen')}</button>
+            <button class="mv-btn-ghost sm" id="encSlowLine">0.75×</button>
+            ${erEncStageIdx < enc.stages.length - 1 ? `<button class="mv-btn-ghost sm" id="encNextStage">Next →</button>` : ''}
+          </div>
+          <p class="sm muted" style="margin-top:6px">${esc(encStage.prompt)}</p>
+          <div>
+            ${encStage.options.map((op, oi) => {
+              const cls = erEncLastFeedback && erEncLastFeedback.stageId === encStage.id && erEncLastFeedback.optIdx === oi
+                ? (op.ok ? 'correct' : 'wrong') : '';
+              return `<button class="enc-opt ${cls}" data-enc-opt="${oi}">${esc(op.text)}</button>`;
+            }).join('')}
+          </div>
+          ${erEncLastFeedback && erEncLastFeedback.stageId === encStage.id ? `
+            <p class="sm" style="margin-top:6px;color:${erEncLastFeedback.ok ? 'var(--success)' : '#9a3412'}">
+              ${erEncLastFeedback.ok ? '✅ ' : '💡 '}${esc(erEncLastFeedback.fb)}
+            </p>
+          ` : ''}
+          ${encAllDone ? `
+            <div class="vc-actions" style="margin-top:8px;padding-top:8px;border-top:1px dashed #b7d7db">
+              <button class="mv-btn-primary sm" id="encGoLab">→ Radiology & Lab (Read-back)</button>
+              <button class="mv-btn-ghost sm" id="encReplay">↺ Replay</button>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
 
       ${erAct ? `
         <div class="vc-layer" style="background:var(--ice);border:1px solid #b7d7db">
@@ -932,6 +979,64 @@
         fb.textContent = `💡 Good try! Compare with model: “${erAct.produceModel}”`;
       }
     });
+
+    // Phase 4: Wire Mr. Chen 5-Stage Clinical Encounter
+    if (enc && encStage) {
+      const encPlay = document.getElementById('encPlayLine');
+      if (encPlay) encPlay.addEventListener('click', () => speak(encStage.patientLine, 1.0, encStage.step === 5 ? 'en-US' : accent));
+      const encSlow = document.getElementById('encSlowLine');
+      if (encSlow) encSlow.addEventListener('click', () => speak(encStage.patientLine, 0.75, encStage.step === 5 ? 'en-US' : accent));
+      const encNext = document.getElementById('encNextStage');
+      if (encNext) encNext.addEventListener('click', () => {
+        erEncStageIdx = Math.min(erEncStageIdx + 1, enc.stages.length - 1);
+        erEncLastFeedback = null;
+        renderObjectOrNpcCard(item);
+      });
+      body.querySelectorAll('[data-enc-dot]').forEach((b) => {
+        b.addEventListener('click', () => {
+          erEncStageIdx = parseInt(b.dataset.encDot, 10) || 0;
+          erEncLastFeedback = null;
+          renderObjectOrNpcCard(item);
+        });
+      });
+      body.querySelectorAll('[data-enc-opt]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const oi = parseInt(b.dataset.encOpt, 10);
+          const opt = encStage.options[oi];
+          if (!opt) return;
+          erEncLastFeedback = { stageId: encStage.id, optIdx: oi, ok: opt.ok, fb: opt.fb };
+          if (opt.ok) {
+            if (!Array.isArray(state.erEncounterDone)) state.erEncounterDone = [];
+            if (!state.erEncounterDone.includes(encStage.id)) {
+              state.erEncounterDone.push(encStage.id);
+              logLearningEvent('er_encounter_step_completed', encStage.id, 'world', 'correct');
+              addXp(8, `ER Encounter: ${encStage.label}`);
+              saveState();
+            }
+            if (erEncStageIdx < enc.stages.length - 1) {
+              setTimeout(() => {
+                if (currentRightItem && currentRightItem.id === 'er-patient') {
+                  erEncStageIdx = Math.min(erEncStageIdx + 1, enc.stages.length - 1);
+                  erEncLastFeedback = null;
+                  renderObjectOrNpcCard(item);
+                }
+              }, 900);
+            }
+          } else {
+            logLearningEvent('er_encounter_step_attempted', encStage.id, 'world', 'retry');
+          }
+          renderObjectOrNpcCard(item);
+        });
+      });
+      const goLab = document.getElementById('encGoLab');
+      if (goLab) goLab.addEventListener('click', () => enterWorld('lab'));
+      const replay = document.getElementById('encReplay');
+      if (replay) replay.addEventListener('click', () => {
+        erEncStageIdx = 0;
+        erEncLastFeedback = null;
+        renderObjectOrNpcCard(item);
+      });
+    }
   }
 
   /* ==================== 2. LEARN (Academy + 3D Anatomy Lab) ==================== */
