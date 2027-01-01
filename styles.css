@@ -361,6 +361,9 @@ button { cursor: pointer; border: none; background: none; }
 .zh-gloss-dock.hidden { display: none !important; }
 @keyframes zgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .zg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.zg-search-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.zg-search-row input { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; background: var(--gray-bg); color: var(--text); }
+.zg-search-row input:focus { outline: none; border-color: var(--teal); background: var(--surface); }
 .zg-close { width: 28px; height: 28px; border-radius: 50%; font-size: 14px; color: var(--muted); }
 .zg-close:hover { background: var(--ice); color: var(--navy); }
 .zg-en { font-size: 14px; font-weight: 800; color: var(--navy); line-height: 1.35; }

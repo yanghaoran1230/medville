@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MedVille World 6.0 — 沉浸式医学英语世界 | MEDVERSE</title>
-  <link rel="stylesheet" href="styles.css?v=20270102f" />
+  <link rel="stylesheet" href="styles.css?v=20270102g" />
 </head>
 <body>
   <!-- Streamlined 5-Tab Global Navigation -->
@@ -208,8 +208,12 @@
   <!-- Toast -->
   <div class="zh-gloss-dock hidden" id="zhGlossDock" role="status" aria-live="polite">
     <div class="zg-head">
-      <span class="mv-kicker" style="margin:0">中文速查</span>
+      <span class="mv-kicker" style="margin:0">中文速查 · 在线词典</span>
       <button class="zg-close" id="zgClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="zg-search-row">
+      <input type="text" id="zgSearchInput" placeholder="输入任意英文单词查词..." aria-label="搜索英文单词" />
+      <button class="mv-btn-primary sm" id="zgSearchBtn">查词</button>
     </div>
     <div class="zg-en" id="zgEn"></div>
     <div class="zg-zh" id="zgZh"></div>
@@ -217,6 +221,7 @@
     <div class="zg-actions">
       <button class="mv-btn-primary sm" id="zgPlay">🔊 朗读</button>
       <button class="mv-btn-secondary sm" id="zgSlow">🐢 0.75×</button>
+      <a class="mv-btn-ghost sm" id="zgOnlineLink" href="https://www.youdao.com/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">🌐 英汉</a>
     </div>
   </div>
   <div class="mv-toast hidden" id="mvToast"></div>
@@ -263,6 +268,6 @@
   <script src="medville-world-content.js?v=20270101i"></script>
   <script src="basic-lexicon.js?v=20270102c"></script>
   <script src="anatomy3d.js"></script>
-  <script src="medverse-app.js?v=20270102e"></script>
+  <script src="medverse-app.js?v=20270102g"></script>
 </body>
 </html>

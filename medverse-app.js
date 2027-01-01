@@ -664,18 +664,28 @@
   }
 
   let lastGlossText = '';
+  let lastGlossAudioUrl = null;
   function showZhGloss(en, zh, sentEn = '', sentZh = '') {
     const dock = document.getElementById('zhGlossDock');
     if (!dock || !en) return;
     lastGlossText = String(sentEn || en).trim();
+    lastGlossAudioUrl = null;
     const enEl = document.getElementById('zgEn');
     const zhEl = document.getElementById('zgZh');
     const sEl = document.getElementById('zgSent');
+    const linkEl = document.getElementById('zgOnlineLink');
     if (enEl) enEl.textContent = String(en);
-    if (zhEl) zhEl.textContent = String(zh || '暂未收录中文释义，可点击朗读');
+    if (zhEl) zhEl.textContent = String(zh || '点击右侧「🌐 英汉」查看权威中文释义');
+    if (linkEl) {
+      const q = encodeURIComponent(String(en).trim().slice(0, 80));
+      linkEl.href = `https://www.youdao.com/result?word=${q}&lang=en`;
+    }
     if (sEl) {
       if (sentEn && sentZh) {
-        sEl.innerHTML = `<div style="color:var(--navy);font-weight:600">${esc(sentEn)}</div><div style="margin-top:2px">${esc(sentZh)}</div>`;
+        sEl.innerHTML = `<div style="color:var(--navy);font-weight:600;cursor:pointer" id="zgWholeSent">${esc(sentEn)}</div><div style="margin-top:2px">${esc(sentZh)}</div>`;
+        sEl.classList.remove('hidden');
+      } else if (sentEn) {
+        sEl.innerHTML = `<div style="color:var(--navy);font-weight:600">${esc(sentEn)}</div>`;
         sEl.classList.remove('hidden');
       } else {
         sEl.classList.add('hidden');
@@ -684,13 +694,74 @@
     dock.classList.remove('hidden');
   }
 
+  async function lookupAnyWordOnline(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    if (!q) return;
+    const low = q.toLowerCase();
+    const lemma = lemmatize(low);
+    const vocab = resolveVocabEntry(low) || resolveVocabEntry(lemma);
+    const lex = WORLD.phraseLexicon[low] || WORLD.phraseLexicon[lemma];
+    const basic = window.MEDVILLE_BASIC_LEXICON ? window.MEDVILLE_BASIC_LEXICON.lookup(low) : null;
+    if (vocab) {
+      showZhGloss(vocab.word, vocab.zh, vocab.example || '', vocab.exampleZh || '');
+      return;
+    }
+    if (lex) {
+      showZhGloss(q, lex.zh, '', lex.def || '');
+      return;
+    }
+    if (basic) {
+      showZhGloss(q, `${basic.zh}（基础高频词 · 原形 ${basic.base}）`);
+      return;
+    }
+    // Live free online dictionary lookup (dictionaryapi.dev) for ANY English word in the world
+    const rootHint = window.MEDVILLE_BASIC_LEXICON ? window.MEDVILLE_BASIC_LEXICON.guessRoot(low) : null;
+    showZhGloss(q, rootHint ? `⏳ 在线查询中…（${rootHint}）` : '⏳ 正在联网查询权威词典…');
+    try {
+      const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(low)}`);
+      if (!resp.ok) throw new Error('not_found');
+      const data = await resp.json();
+      const first = Array.isArray(data) ? data[0] : null;
+      const phon = (first && first.phonetic) || ((first?.phonetics || []).find((p) => p.text)?.text) || '';
+      const audio = ((first?.phonetics || []).find((p) => p.audio)?.audio) || null;
+      const meaning = (first?.meanings || [])[0];
+      const def = (meaning?.definitions || [])[0]?.definition || '';
+      const pos = meaning?.partOfSpeech || '';
+      lastGlossAudioUrl = audio;
+      showZhGloss(
+        `${q}${phon ? ' ' + phon : ''}`,
+        rootHint ? `${rootHint} · 点「🌐 英汉」看中文` : '联网释义已加载（点「🌐 英汉」看中文）',
+        def ? `[${pos}] ${def}` : '',
+        ''
+      );
+      lastGlossText = q;
+      lastGlossAudioUrl = audio;
+    } catch {
+      showZhGloss(q, rootHint ? `词根提示：${rootHint}（点「🌐 英汉」看中文）` : '未在本地词典命中，点「🌐 英汉」立即查询中文释义');
+    }
+  }
+
   document.addEventListener('click', (e) => {
     if (e.target.closest('#zgClose')) {
       document.getElementById('zhGlossDock')?.classList.add('hidden');
     } else if (e.target.closest('#zgPlay')) {
-      if (lastGlossText) speak(lastGlossText, 1.0);
+      if (lastGlossAudioUrl) {
+        new Audio(lastGlossAudioUrl).play().catch(() => speak(lastGlossText, 1.0));
+      } else if (lastGlossText) {
+        speak(lastGlossText, 1.0);
+      }
     } else if (e.target.closest('#zgSlow')) {
       if (lastGlossText) speak(lastGlossText, 0.75);
+    } else if (e.target.closest('#zgSearchBtn')) {
+      lookupAnyWordOnline(document.getElementById('zgSearchInput')?.value || '');
+    } else if (e.target.closest('#zgWholeSent')) {
+      if (lastGlossText) speak(lastGlossText, 1.0);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target && e.target.id === 'zgSearchInput') {
+      lookupAnyWordOnline(e.target.value || '');
     }
   });
 
@@ -712,8 +783,12 @@
     const reg = (lex && lex.register) ? lex.register : (vocab ? 'clinical' : '');
     const saved = state.savedVocab.includes(word);
     if (isMatched && !state.learnedVocab.includes(word)) state.learnedVocab.push(word);
-    // Sync persistent bottom-right / mobile bottom-sheet Chinese quick-gloss dock
-    showZhGloss(word, zh);
+    // Sync persistent bottom-right / mobile bottom-sheet Chinese quick-gloss dock (auto online lookup if missing locally!)
+    if (isMatched) {
+      showZhGloss(word, zh);
+    } else {
+      lookupAnyWordOnline(rawTok);
+    }
     const graph = (window.MEDVILLE_LINKER && window.MEDVILLE_LINKER.getLinksForVocab) ? window.MEDVILLE_LINKER.getLinksForVocab(word) : null;
     const srsRec = state.srsData[word];
     const masteryBadge = !saved ? '' : (!srsRec || srsRec.reps === 0 ? 'NEW' : (srsRec.reps >= 2 && srsRec.intervalDays >= 6 ? 'MASTERED' : 'REVIEWING'));
@@ -1744,7 +1819,10 @@
 
       ${line ? `
         <div class="vc-layer">
-          <label>${state.uiLang === 'zh' ? '2 · 场景例句（点击任意单词查词）' : '2 · Dialogue (Click any word!)'}</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <label style="margin:0">${state.uiLang === 'zh' ? '2 · 场景例句（点击整句按钮看翻译）' : '2 · Dialogue (Click any word!)'}</label>
+            <button type="button" class="chip" id="rcShowWholeSent" style="font-size:11px;padding:2px 8px">译 整句释义</button>
+          </div>
           ${currentSubHidden ? `<p class="sm muted"><em>${state.uiLang === 'zh' ? '字幕已隐藏 — 先盲听试试！' : 'Subtitles hidden — listen first!'}</em></p>` : `<p style="line-height:1.75">${tokenizeSentence(line)}</p>`}
           ${showZhAlways && item.tip ? `<p class="sm muted" style="margin-top:6px">${esc(item.tip)}</p>` : ''}
         </div>
@@ -1826,6 +1904,13 @@
         inp.focus();
       });
     });
+    const wholeBtn = document.getElementById('rcShowWholeSent');
+    if (wholeBtn) {
+      wholeBtn.addEventListener('click', () => {
+        const sentZh = (item.dialogue && item.dialogue.zh) || item.exampleZh || item.tip || item.zh || '';
+        showZhGloss(item.en || item.label || 'Sentence', sentZh, line, sentZh);
+      });
+    }
     const chkBtn = document.getElementById('rcProduceCheck');
     if (chkBtn) chkBtn.addEventListener('click', () => {
       const val = (document.getElementById('rcProduceInput').value || '').trim().toLowerCase();
