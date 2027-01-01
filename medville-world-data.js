@@ -1,0 +1,314 @@
+// MedVille World 2.0 — Unified World, NPC Profiles, Missions, Inventory, Bulletin & i18n Data
+// Layered cleanly on top of MEDVERSE_DATA so all content shares consistent IDs.
+
+window.MEDVILLE_WORLD = {
+  i18n: {
+    zh: {
+      brandSub: '医学英语虚拟世界',
+      navWorld: '世界',
+      navLearn: '课程',
+      navPractice: '练习',
+      navLibrary: '词库',
+      navProgress: '进度',
+      welcomeKicker: '新班次 · 沉浸式医学世界',
+      welcomeTitle: '欢迎回到默医镇 MedVille',
+      welcomeDesc: '你的医院值班即将开始。先进入急诊科领取工牌，遇见第一位患者 Mr. Chen。',
+      enterWorld: '进入 MedVille →',
+      continueTask: '继续上次任务',
+      openBulletin: '今日医学公告',
+      shiftLabel: '今日值班',
+      storylineLabel: '主线病例',
+      sideLabel: '支线科室',
+      dailyLabel: '每日活动',
+      inventoryLabel: '随身物品',
+      mapLabel: '园区地图',
+      modeImmersion: '全英沉浸',
+      modeGuided: '引导模式',
+      modeBilingual: '双语对照',
+      labelsShow: '标签: 常显',
+      labelsHover: '标签: 悬停',
+      labelsHide: '标签: 隐藏',
+      collapseLeft: '收起',
+      expandLeft: '地图/任务',
+      collapseRight: '收起',
+      expandRight: '卡片',
+      plaza: '← 广场',
+      non3d: '2D 列表',
+      view3d: '3D 视图',
+      day: '晴昼',
+      sunset: '黄昏',
+      night: '夜班',
+      orbit: '自由',
+      top: '俯视',
+      follow: '跟随',
+      clickTip: '点击物品或人物学习 · 拖动旋转 · 滚轮缩放 · 点击句子里的任意单词查词',
+      interactionTitle: '点击场景中的物品或人物',
+      interactionDesc: '开启四层学习卡片（识别 → 理解 → 应用 → 练习），或点击对话中的任意单词/医学短语。',
+      listen: '朗读',
+      slow: '0.75× 慢速',
+      fast: '1.15× 较快',
+      repeat: '重播',
+      hideSub: '隐藏字幕',
+      showSub: '显示字幕',
+      showZh: '显示中文',
+      hideZh: '隐藏中文',
+      save: '加入复习',
+      saved: '已收藏',
+      learnSubAcademy: '课程单元 (12)',
+      learnSubAnatomy: '3D 解剖实验室',
+      practiceGuided: '引导式病例练习',
+      practiceVoice: '语音与口语表达',
+      practiceNote: '说明：Guided Practice 为固定病例脚本训练；Voice Practice 支持浏览器实时语音识别（SpeechRecognition）与概念核对，不会伪造 AI 六维评分。',
+      onboardingTitle: '欢迎来到 MedVille 医学英语世界',
+      onboardingSub: '请选择界面语言与学习辅助模式（可随时在顶部切换）',
+      roleLabel: '你的医疗背景',
+      levelLabel: '当前英语水平',
+      langModeLabel: '学习辅助模式',
+      uiLangLabel: '界面语言',
+      startShift: '开始值班 →',
+      skip: '跳过直接进入',
+      disclaimer: '教学声明：本平台所有病例、检验值与公告示例均为虚拟教学内容，仅用于医学英语学习，不构成临床诊疗或用药建议。',
+      progressEmpty: '暂无记录 — 先去 3D 医院完成你的第一次探索或病例练习吧！',
+      realStudyTime: '真实活跃时长',
+      todaysGoal: '今日目标',
+      unassessed: '未测定'
+    },
+    en: {
+      brandSub: 'Medical English World',
+      navWorld: 'World',
+      navLearn: 'Learn',
+      navPractice: 'Practice',
+      navLibrary: 'Library',
+      navProgress: 'Progress',
+      welcomeKicker: 'NEW SHIFT · IMMERSIVE WORLD',
+      welcomeTitle: 'Welcome to MedVille',
+      welcomeDesc: 'Your hospital shift is about to begin. Collect your badge and meet your first patient, Mr. Chen, in the Emergency Department.',
+      enterWorld: 'Enter MedVille →',
+      continueTask: 'Continue Shift',
+      openBulletin: 'Daily Bulletin',
+      shiftLabel: "Today's Shift",
+      storylineLabel: 'Main Storyline',
+      sideLabel: 'Side Missions',
+      dailyLabel: 'Daily Activities',
+      inventoryLabel: 'Inventory',
+      mapLabel: 'Campus Map',
+      modeImmersion: 'Immersion',
+      modeGuided: 'Guided',
+      modeBilingual: 'Bilingual',
+      labelsShow: 'Labels: On',
+      labelsHover: 'Labels: Hover',
+      labelsHide: 'Labels: Off',
+      collapseLeft: 'Hide',
+      expandLeft: 'Map/Tasks',
+      collapseRight: 'Hide',
+      expandRight: 'Card',
+      plaza: '← Plaza',
+      non3d: '2D List',
+      view3d: '3D View',
+      day: 'Day',
+      sunset: 'Sunset',
+      night: 'Night',
+      orbit: 'Orbit',
+      top: 'Top',
+      follow: 'Follow',
+      clickTip: 'Click objects or NPCs to learn · Drag to orbit · Scroll to zoom · Click any word inside dialogue',
+      interactionTitle: 'Click any item or person',
+      interactionDesc: 'Open a 4-layer learning card (Recognition → Understanding → Application → Practice), or tap any word/phrase inside dialogue.',
+      listen: 'Listen',
+      slow: '0.75× Slow',
+      fast: '1.15× Fast',
+      repeat: 'Repeat',
+      hideSub: 'Hide Subtitles',
+      showSub: 'Show Subtitles',
+      showZh: 'Show 中文',
+      hideZh: 'Hide 中文',
+      save: 'Add to Review',
+      saved: 'Saved',
+      learnSubAcademy: 'Academy Units (12)',
+      learnSubAnatomy: '3D Anatomy Lab',
+      practiceGuided: 'Guided Clinical Practice',
+      practiceVoice: 'Voice & Speech Practice',
+      practiceNote: 'Note: Guided Practice uses fixed clinical scripts for transparent checklist feedback. Voice Practice uses real browser SpeechRecognition (where supported) without fabricated AI sub-scores.',
+      onboardingTitle: 'Welcome to MedVille',
+      onboardingSub: 'Choose your UI language and learning support mode (adjustable anytime in the top bar).',
+      roleLabel: 'Medical Background',
+      levelLabel: 'English Level',
+      langModeLabel: 'Learning Support Mode',
+      uiLangLabel: 'Interface Language',
+      startShift: 'Start Shift →',
+      skip: 'Skip for now',
+      disclaimer: 'Educational notice: All cases, lab values, and bulletins are synthetic educational content for medical English learning only—not for clinical diagnosis or treatment.',
+      progressEmpty: 'No records yet — explore the 3D hospital or complete a guided practice to start tracking.',
+      realStudyTime: 'Active Study Time',
+      todaysGoal: "Today's Goal",
+      unassessed: 'Unassessed'
+    }
+  },
+
+  // Multi-word medical phrases & key terms for the Clickable Word Interaction Engine
+  phraseLexicon: {
+    'severe chest pain': { pos: 'medical phrase', zh: '剧烈胸痛', def: 'Intense discomfort or pressure in the chest — always screen for cardiac red flags.', rel: ['chest tightness', 'substernal pain', 'angina'] },
+    'chest pain': { pos: 'medical phrase', zh: '胸痛', def: 'Pain or discomfort located in the anterior thorax.', rel: ['chest tightness', 'dyspnea', 'diaphoresis'] },
+    'chest discomfort': { pos: 'medical phrase', zh: '胸部不适', def: 'Broad patient description covering pain, pressure, squeezing, or fullness.', rel: ['chest pain', 'pressure'] },
+    'short of breath': { pos: 'clinical expression', zh: '气短、喘不上气', def: 'Plain-language phrasing for dyspnea.', rel: ['dyspnea', 'breathlessness'] },
+    'shortness of breath': { pos: 'clinical expression', zh: '呼吸困难 / 气短', def: 'Subjective sensation of uncomfortable or labored breathing.', rel: ['dyspnea', 'orthopnea'] },
+    'left arm': { pos: 'anatomy phrase', zh: '左臂 / 左上肢', def: 'Classic site of radiation in acute coronary syndrome.', rel: ['radiation', 'jaw'] },
+    'heavy pressure': { pos: 'symptom phrase', zh: '沉重压榨感', def: 'Classic visceral quality of myocardial ischemia.', rel: ['tightness', 'squeezing'] },
+    'blood pressure': { pos: 'vital sign', zh: '血压 (BP)', def: 'Force of blood against arterial walls (systolic/diastolic mmHg).', rel: ['hypertension', 'hypotension'] },
+    'critical value': { pos: 'safety term', zh: '危急值', def: 'Abnormal lab result indicating life-threatening risk requiring urgent read-back.', rel: ['read-back', 'troponin'] },
+    'read back': { pos: 'safety action', zh: '口头复述确认', def: 'Closed-loop safety step: repeat exact patient ID and value aloud.', rel: ['critical value', 'handover'] },
+    'read-back': { pos: 'safety action', zh: '口头复述确认', def: 'Closed-loop safety step: repeat exact patient ID and value aloud.', rel: ['critical value', 'handover'] },
+    'penicillin allergy': { pos: 'safety phrase', zh: '青霉素过敏', def: 'Always clarify the exact reaction (hives, rash, airway swelling).', rel: ['hives', 'urticaria'] },
+    'extra pillows': { pos: 'clinical clue', zh: '额外的枕头', def: 'Patient-friendly way to ask about orthopnea.', rel: ['orthopnea', 'heart failure'] },
+    'water pill': { pos: 'plain term', zh: '利尿药（通俗）', def: 'Patient-friendly term for diuretic.', rel: ['diuretic', 'edema'] },
+    'blood thinner': { pos: 'plain term', zh: '抗凝药（通俗）', def: 'Patient-friendly term for anticoagulant.', rel: ['anticoagulant', 'INR'] },
+    'time out': { pos: 'safety protocol', zh: '术前安全核查暂停', def: 'WHO mandatory pause before incision to verify identity, site, and allergies.', rel: ['surgical timeout', 'informed consent'] },
+    'time-out': { pos: 'safety protocol', zh: '术前安全核查暂停', def: 'WHO mandatory pause before incision to verify identity, site, and allergies.', rel: ['surgical timeout', 'informed consent'] },
+    'ear infection': { pos: 'plain term', zh: '中耳炎（通俗）', def: 'Plain-language term for otitis media.', rel: ['otitis media', 'otoscope'] },
+    'water broke': { pos: 'plain term', zh: '破水（通俗）', def: 'Plain-language phrasing for rupture of membranes (ROM).', rel: ['rupture of membranes', 'contractions'] },
+    'sample size': { pos: 'research term', zh: '样本量', def: 'Number of participants included in a clinical study.', rel: ['multicenter', 'generalizability'] },
+    'reference range': { pos: 'lab term', zh: '参考范围', def: 'Expected normal interval for a laboratory measurement.', rel: ['elevated', 'within normal limits'] },
+    'initial assessment': { pos: 'clinical phrase', zh: '初步评估', def: 'First structured evaluation of a patient upon arrival.', rel: ['triage', 'vital signs'] },
+    'swap shifts': { pos: 'campus life', zh: '换班', def: 'Arrange to trade scheduled hospital duties with a colleague.', rel: ['on call', 'long shift'] },
+    'on call': { pos: 'campus life', zh: '值班 / 备班', def: 'Assigned to be available for urgent hospital duties.', rel: ['swap shifts', 'handover'] },
+    'troponin': { pos: 'biomarker', zh: '肌钙蛋白', def: 'Cardiac-specific protein released during myocardial injury.', rel: ['critical value', 'myocardial infarction'] },
+    'elevated': { pos: 'lab adj', zh: '升高 / 偏高', def: 'Higher than the upper limit of the reference range.', rel: ['reference range', 'abnormal'] },
+    'sweating': { pos: 'symptom', zh: '出汗 / 冷汗', def: 'Plain term for diaphoresis.', rel: ['diaphoresis', 'chest pain'] },
+    'hives': { pos: 'symptom', zh: '风团 / 荨麻疹', def: 'Plain term for urticaria, common in allergic reactions.', rel: ['urticaria', 'allergy'] },
+    'penicillin': { pos: 'drug', zh: '青霉素', def: 'Beta-lactam antibiotic; always verify allergy reaction type.', rel: ['allergy', 'hives'] },
+    'contractions': { pos: 'obstetrics', zh: '宫缩', def: 'Rhythmic tightening of the uterus during labor.', rel: ['fetal heart', 'water broke'] },
+    'fever': { pos: 'symptom', zh: '发烧', def: 'Elevated body temperature (pyrexia).', rel: ['ibuprofen', 'red flags'] },
+    'ibuprofen': { pos: 'drug', zh: '布洛芬', def: 'NSAID analgesic/antipyretic; dose pediatrics strictly by weight.', rel: ['weight', 'analgesic'] },
+    'weight': { pos: 'clinical term', zh: '体重', def: 'Essential for safe pediatric dosing (mg/kg) and heart failure monitoring.', rel: ['daily weight', 'diuretic'] },
+    'pillows': { pos: 'clue', zh: '枕头', def: 'Used to quantify orthopnea severity at night.', rel: ['orthopnea', 'dyspnea'] },
+    'bed': { pos: 'hospital noun', zh: '病床', def: 'Hospital bed / bay number used to identify patient location.', rel: ['bay 3', 'ward'] },
+    'morning': { pos: 'time', zh: '早上 / 今晨', def: 'Common onset reference in history taking.', rel: ['onset', 'duration'] },
+    'pain': { pos: 'symptom', zh: '疼痛', def: 'Ask location, onset, character, radiation, severity (0–10).', rel: ['OPQRST', 'analgesic'] },
+    'doctor': { pos: 'role', zh: '医生', def: 'Licensed physician responsible for assessment and care.', rel: ['clinician', 'nurse'] },
+    'ecg': { pos: 'test', zh: '心电图', def: 'Electrocardiogram recording electrical activity of the heart.', rel: ['troponin', 'chest pain'] },
+    'breathless': { pos: 'symptom', zh: '气促 / 喘', def: 'Patient description meaning short of breath.', rel: ['dyspnea', 'oxygen'] },
+    'allergies': { pos: 'safety', zh: '过敏史', def: 'Known drug, contrast, or food allergies (NKDA if none).', rel: ['wristband', 'hives'] },
+    'modest': { pos: 'academic adj', zh: '有限的、适中的', def: 'Polite scholarly adjective describing a relatively small sample.', rel: ['sample size', 'warranted'] },
+    'warranted': { pos: 'academic adj', zh: '有必要的', def: 'Justified or called for (e.g., “Further trials are warranted.”).', rel: ['multicenter', 'future'] }
+  },
+
+  // Rich Recurring NPC Character Profiles
+  npcProfiles: {
+    'er-patient': {
+      name: 'Mr. Robert Chen', role: 'Patient · ER Bay 3', dept: 'Emergency Department',
+      age: 62, accent: 'en-US', personality: 'Anxious, cooperative, plain-language speaker',
+      bg: 'A retired engineer who suddenly developed heavy chest pressure while walking this morning. He does not use medical jargon.',
+      ambient: '“Excuse me… is it normal to feel this pressure down my left arm?”',
+      voiceStyle: 'Older male · moderate-slow pace'
+    },
+    'wd-nurse': {
+      name: 'Sarah Miller', role: 'Charge Nurse', dept: 'Cardiology Ward',
+      age: 32, accent: 'en-US', personality: 'Patient, organized, direct',
+      bg: 'Leads morning ward rounds and nursing handovers. Values clear, concise SBAR communication.',
+      ambient: '“Bed three is waiting for an initial assessment—let’s check his daily weight chart.”',
+      voiceStyle: 'Female professional · clear, moderate'
+    },
+    'lab-drwu': {
+      name: 'Dr. David Wu', role: 'Laboratory Physician', dept: 'Radiology & Lab',
+      age: 41, accent: 'en-US', personality: 'Calm, rigorous, safety-focused',
+      bg: 'Oversees critical lab callbacks and always enforces closed-loop read-back confirmation.',
+      ambient: '“High-sensitivity troponin is elevated—please read back the exact number.”',
+      voiceStyle: 'Male calm · crisp pace'
+    },
+    'ph-pharm': {
+      name: 'Dr. Hannah Park', role: 'Clinical Pharmacist', dept: 'Hospital Pharmacy',
+      age: 35, accent: 'en-US', personality: 'Detail-oriented, supportive',
+      bg: 'Prevents tenfold dosing errors and coaches clinicians away from unsafe abbreviations.',
+      ambient: '“Always write units and daily in full—never U or QD.”',
+      voiceStyle: 'Female clear · steady'
+    },
+    'or-drpark': {
+      name: 'Dr. Min Park', role: 'Anesthesiologist', dept: 'Operating Theatre',
+      age: 44, accent: 'en-US', personality: 'Focused, methodical',
+      bg: 'Leads the WHO Surgical Safety Time-out before every incision.',
+      ambient: '“Team, please pause—let’s confirm identity, site, and allergies.”',
+      voiceStyle: 'Male calm · measured'
+    },
+    'pd-drmaya': {
+      name: 'Dr. Maya Patel', role: 'Pediatrician', dept: 'Pediatrics Clinic',
+      age: 34, accent: 'en-GB', personality: 'Warm, reassuring, parent-centered',
+      bg: 'Specializes in explaining fever red flags and weight-based dosing in calm, simple language.',
+      ambient: '“Parents always feel calmer when we calculate the exact dose by weight.”',
+      voiceStyle: 'Female warm · British English'
+    },
+    'ob-elena': {
+      name: 'Elena Brooks', role: 'Senior Midwife', dept: 'OB/GYN Suite',
+      age: 38, accent: 'en-GB', personality: 'Gentle, attentive, composed',
+      bg: 'Guides expectant mothers through contractions and fetal heart monitoring.',
+      ambient: '“Start by asking how far apart the contractions are and whether her water broke.”',
+      voiceStyle: 'Female gentle · clear'
+    },
+    'cf-barista': {
+      name: 'Leo Navarro', role: 'Lounge Barista', dept: 'Clinician Lounge',
+      age: 28, accent: 'en-US', personality: 'Friendly, upbeat, conversational',
+      bg: 'Knows every resident’s shift schedule and coffee order—great for everyday workplace English.',
+      ambient: '“Rough morning? Are you on call again tonight, or did you swap shifts?”',
+      voiceStyle: 'Male upbeat · casual American'
+    },
+    'ac-reviewer': {
+      name: 'Prof. Martin Adams', role: 'Peer Reviewer & Chair', dept: 'Academic Hall',
+      age: 58, accent: 'en-GB', personality: 'Formal, exacting, fair',
+      bg: 'Asks sharp methodological questions during conference Q&A and manuscript defense.',
+      ambient: '“Your sample size seems modest. Are further multicenter trials warranted?”',
+      voiceStyle: 'Male formal · British academic'
+    }
+  },
+
+  // Coherent Storyline (Mr. Chen's Patient Journey — NOT mixed with unrelated departments!)
+  mainStoryline: {
+    title: 'A Day in the ED — Mr. Chen’s Journey',
+    titleZh: '急诊一日主线 — Mr. Chen 就诊全流程',
+    steps: [
+      { id: 'ms1', room: 'er', target: 'er-badge', title: 'Check in & wear your ID badge', zh: '领取并佩戴急诊值班胸牌', giveItem: 'item_badge', hint: 'Click the clinician badge in the ER.' },
+      { id: 'ms2', room: 'er', target: 'er-patient', title: 'Meet Mr. Chen in Bay 3', zh: '询问患者主诉与胸痛特征', giveItem: 'item_note', hint: 'Click Mr. Chen on the ER bed.' },
+      { id: 'ms3', room: 'er', target: 'er-monitor', title: 'Check vital signs on monitor', zh: '查看心电监护与生命体征', giveItem: 'item_ecg', hint: 'Click the cardiac monitor above the bed.' },
+      { id: 'ms4', room: 'er', target: 'er-allergy', title: 'Verify penicillin allergy band', zh: '核查红色过敏腕带', hint: 'Click the allergy wristband on the table.' },
+      { id: 'ms5', room: 'lab', target: 'lab-drwu', title: 'Confirm critical troponin value', zh: '在检验科复述危急值 (Read-back)', giveItem: 'item_lab', hint: 'Go to Radiology & Lab and speak with Dr. Wu.' },
+      { id: 'ms6', room: 'ward', target: 'wd-sbar', title: 'Handover patient with SBAR', zh: '前往心内科病房完成 SBAR 交班', hint: 'Click the SBAR handover board in the Ward.' },
+      { id: 'ms7', room: 'pharmacy', target: 'ph-poster', title: 'Check safe discharge abbreviations', zh: '前往药房核对用药安全与禁用缩写', giveItem: 'item_rx', hint: 'Click the high-alert abbreviations poster in Pharmacy.' }
+    ]
+  },
+
+  // Independent Side Missions (separate departmental stories!)
+  sideMissions: [
+    { id: 'sm_peds', dept: 'Pediatrics', room: 'peds', target: 'pd-drmaya', title: 'An Anxious Parent', zh: '儿科发热红旗征与体重给药解释' },
+    { id: 'sm_or', dept: 'Operating Theatre', room: 'or', target: 'or-drpark', title: 'WHO Surgical Time-out', zh: '手术切皮前全员安全核查' },
+    { id: 'sm_ob', dept: 'OB/GYN', room: 'obgyn', target: 'ob-elena', title: 'Prenatal Assessment', zh: '宫缩间隔、破水与胎心监测' },
+    { id: 'sm_acad', dept: 'Academic Hall', room: 'academic', target: 'ac-reviewer', title: 'Defending Sample Size', zh: '国际会议 Q&A 与审稿意见礼貌回应' }
+  ],
+
+  // Bite-sized Daily Activities
+  dailyActivities: [
+    { id: 'da_explore', title: 'Discover 3 objects in 3D Hospital', zh: '在 3D 医院探索 3 件物品', goal: 3, kind: 'objects' },
+    { id: 'da_bulletin', title: 'Read today’s MedVille Daily Bulletin', zh: '阅读今日医学公告', goal: 1, kind: 'bulletin' },
+    { id: 'da_coffee', title: 'Have a shift chat in Clinician Lounge', zh: '在医生咖啡厅完成一次职场寒暄', goal: 1, kind: 'room_cafe' },
+    { id: 'da_review', title: 'Review 2 saved vocabulary cards', zh: '复习 2 张已收藏医学词卡', goal: 2, kind: 'srs' }
+  ],
+
+  // Collectible Medical Inventory
+  inventoryDefs: {
+    item_badge: { icon: '🪪', name: 'ID Badge', zh: '值班胸牌', desc: 'Confirms your role as Emergency Physician on shift.' },
+    item_note: { icon: '📋', name: 'Patient Note', zh: '胸痛问诊便签', desc: 'Heavy substernal pressure radiating to left arm, onset 30 min ago.' },
+    item_ecg: { icon: '📈', name: 'ECG Strip', zh: '心电图记录', desc: 'Monitor captured — ready for clinician interpretation.' },
+    item_lab: { icon: '🧪', name: 'Lab Report', zh: '危急值检验单', desc: 'High-sensitivity troponin I elevated at 412 ng/L (read-back confirmed).' },
+    item_rx: { icon: '💊', name: 'Safe Rx Checklist', zh: '用药安全核查表', desc: 'Write “units” and “daily” in full; verify penicillin allergy before orders.' }
+  },
+
+  // MedVille Daily Bulletin (3 Reading Levels)
+  bulletin: {
+    date: 'Edition · Vol. 12',
+    topic: 'The Role of ECG in Initial Chest Pain Assessment',
+    topicZh: '心电图在胸痛初始评估中的作用',
+    notice: 'Educational sample edition — curated for medical English reading practice.',
+    levels: {
+      beginner: 'When a patient arrives with chest pain, the care team checks vital signs and performs an ECG quickly. An ECG records the electrical signals of the heart. It helps doctors see urgent changes and plan the next safe steps.',
+      intermediate: 'In the emergency department, rapid acquisition of a 12-lead ECG is a standard initial step for patients presenting with acute chest discomfort. Alongside focused history taking and serial blood tests such as high-sensitivity troponin, the ECG provides essential time-sensitive information for the clinical team.',
+      advanced: 'Prompt 12-lead electrocardiography remains a cornerstone of early risk stratification in acute chest pain pathways. When integrated with structured symptom assessment (onset, character, radiation, diaphoresis) and serial high-sensitivity cardiac troponin assays, clinicians can distinguish urgent ischemic presentations from lower-risk etiologies and initiate timely care.'
+    }
+  }
+};

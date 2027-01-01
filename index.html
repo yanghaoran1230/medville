@@ -3,73 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEDVERSE — Learn Medicine. Speak Medicine. Live Medicine.</title>
+  <title>MedVille World 2.0 — 沉浸式医学英语世界 | MEDVERSE</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Persistent Global Navigation Bar -->
+  <!-- Streamlined 5-Tab Global Navigation -->
   <header class="mv-nav" id="mvNav">
     <div class="mv-nav-inner">
-      <button class="mv-brand" data-route="home">
+      <button class="mv-brand" data-route="world">
         <span class="mv-brand-mark" aria-hidden="true">M</span>
         <span class="mv-brand-text">
-          <strong>MEDVERSE</strong>
-          <small>Medical English World</small>
+          <strong>MedVille</strong>
+          <small data-i18n="brandSub">医学英语虚拟世界</small>
         </span>
       </button>
 
       <nav class="mv-links" id="mvLinks" aria-label="Primary navigation">
-        <button class="mv-link active" data-route="home">Home</button>
-        <button class="mv-link" data-route="hospital">Virtual Hospital</button>
-        <button class="mv-link" data-route="academy">Medical Academy</button>
-        <button class="mv-link" data-route="anatomy">Anatomy Lab</button>
-        <button class="mv-link" data-route="simulation">AI Simulation</button>
-        <button class="mv-link" data-route="library">Medical Library</button>
-        <button class="mv-link" data-route="learning">My Learning</button>
+        <button class="mv-link active" data-route="world" data-i18n="navWorld">世界</button>
+        <button class="mv-link" data-route="learn" data-i18n="navLearn">课程</button>
+        <button class="mv-link" data-route="practice" data-i18n="navPractice">练习</button>
+        <button class="mv-link" data-route="library" data-i18n="navLibrary">词库</button>
+        <button class="mv-link" data-route="progress" data-i18n="navProgress">进度</button>
       </nav>
 
       <div class="mv-nav-right">
-        <button class="mv-chip" id="btnGlobalAccent" title="Toggle UK / US pronunciation">US</button>
-        <div class="mv-xp-pill" title="Learning XP"><span id="globalXp">0</span> XP</div>
+        <button class="mv-chip lang-toggle" id="btnUiLang" title="切换界面语言 / Switch UI Language">中文</button>
+        <select class="mv-select-chip" id="selLangMode" title="Learning Assistance Mode">
+          <option value="guided">Guided</option>
+          <option value="immersion">Immersion</option>
+          <option value="bilingual">Bilingual</option>
+        </select>
+        <button class="mv-chip" id="btnGlobalAccent" title="Toggle UK / US TTS accent">US</button>
+        <div class="mv-xp-pill" title="Earned XP"><span id="globalXp">0</span> XP</div>
         <button class="mv-menu-toggle" id="btnMobileNav" aria-label="Menu">☰</button>
       </div>
     </div>
   </header>
 
-  <!-- Main SPA View Container -->
+  <!-- Main SPA Views -->
   <main class="mv-main" id="mvMain">
-    <!-- 1. HOME -->
-    <section class="mv-view active" id="view-home"></section>
-
-    <!-- 2. VIRTUAL HOSPITAL (5-zone desktop layout + mobile bottom sheet) -->
-    <section class="mv-view mv-view-full" id="view-hospital">
-      <div class="vh-layout">
-        <!-- Left Rail: Map / Locations / Quest -->
-        <aside class="vh-left">
+    <!-- 1. WORLD (DEFAULT HOMEPAGE — Full-Viewport 3D Medical World!) -->
+    <section class="mv-view mv-view-full active" id="view-world">
+      <div class="vh-layout" id="vhLayout">
+        <!-- Collapsible Left Rail: Shift / Storyline / Map / Inventory -->
+        <aside class="vh-left" id="vhLeft">
           <div class="vh-panel-head">
             <div>
-              <div class="mv-kicker">3D MEDICAL CAMPUS</div>
+              <div class="mv-kicker" id="vhLeftKicker">3D MEDICAL CAMPUS</div>
               <h2 id="vhSceneTitle">Medical Campus Plaza</h2>
             </div>
-            <button class="mv-btn-ghost sm" id="vhBtnNon3D" title="Toggle accessible non-3D list view">2D List</button>
+            <button class="mv-btn-ghost sm" id="btnCollapseLeft" data-i18n="collapseLeft">收起</button>
           </div>
-          <div class="vh-quest-box" id="vhQuestBox"></div>
-          <div class="vh-loc-list" id="vhLocList"></div>
+
+          <div class="rail-tabs" id="vhLeftTabs">
+            <button class="rt-btn active" data-lt="shift" data-i18n="shiftLabel">值班</button>
+            <button class="rt-btn" data-lt="map" data-i18n="mapLabel">地图</button>
+            <button class="rt-btn" data-lt="bag" data-i18n="inventoryLabel">物品</button>
+          </div>
+
+          <div id="vhLeftBody"></div>
         </aside>
 
-        <!-- Center Stage: WebGL 3D World OR Accessible 2D Fallback -->
+        <!-- Center Stage: 70–80%+ 3D World -->
         <div class="vh-center">
           <div id="world3d"></div>
           <div id="labelLayer"></div>
           <div class="vh-fallback hidden" id="vhFallback"></div>
 
-          <!-- Minimal top overlay controls inside 3D stage -->
+          <!-- Top overlay inside 3D stage -->
           <div class="vh-stage-top">
-            <button class="vh-pill-btn" id="vhBtnPlaza">← Plaza</button>
-            <div class="vh-stage-meta" id="vhStageMeta">Click props or NPCs to learn · Drag to orbit · Scroll to zoom</div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="vh-pill-btn hidden" id="btnExpandLeft" data-i18n="expandLeft">地图/任务</button>
+              <button class="vh-pill-btn" id="vhBtnPlaza" data-i18n="plaza">← 广场</button>
+              <button class="vh-pill-btn" id="vhBtnBulletin" data-i18n="openBulletin">📰 公告</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="vh-pill-btn" id="vhBtnLabels">Labels: On</button>
+              <button class="vh-pill-btn" id="vhBtnNon3D" data-i18n="non3d">2D 列表</button>
+              <button class="vh-pill-btn hidden" id="btnExpandRight" data-i18n="expandRight">卡片</button>
+            </div>
           </div>
 
-          <!-- Bottom audio / hint / lighting bar -->
+          <!-- Floating Welcome Card on first plaza arrival (Murmur Falls style!) -->
+          <div class="world-welcome" id="worldWelcome">
+            <div class="ww-top">
+              <span class="mv-kicker" data-i18n="welcomeKicker">新班次 · 沉浸式医学世界</span>
+              <button class="ww-close" id="btnCloseWelcome" aria-label="Close">✕</button>
+            </div>
+            <h2 data-i18n="welcomeTitle">欢迎回到默医镇 MedVille</h2>
+            <p data-i18n="welcomeDesc">你的医院值班即将开始。先进入急诊科领取工牌，遇见第一位患者 Mr. Chen。</p>
+            <div class="ww-lang-row">
+              <span class="sm muted" data-i18n="uiLangLabel">界面语言</span>
+              <div class="chip-wrap">
+                <button class="chip" id="wwLangZh">中文</button>
+                <button class="chip" id="wwLangEn">English</button>
+              </div>
+            </div>
+            <div class="ww-actions">
+              <button class="mv-btn-primary sm" id="btnEnterER" data-i18n="enterWorld">进入 MedVille →</button>
+              <button class="mv-btn-secondary sm" id="btnOpenBulletinCard" data-i18n="openBulletin">今日医学公告</button>
+            </div>
+          </div>
+
+          <!-- Single-line bottom control bar -->
           <div class="vh-stage-bottom">
             <button class="vh-pill-btn" id="vhBtnTime">☀️ Day</button>
             <button class="vh-pill-btn" id="vhBtnCam">🎥 Orbit</button>
@@ -78,93 +114,101 @@
           </div>
         </div>
 
-        <!-- Right Rail: Dynamic Context Panel (Vocab Card / NPC Dialogue / Feedback) -->
+        <!-- Collapsible Right Rail: 4-Layer Object Card / NPC Profile / Clickable Word Card -->
         <aside class="vh-right" id="vhRight">
-          <div class="vh-right-empty">
-            <div class="mv-kicker">INTERACTION PANEL</div>
-            <h3>Click any item or person</h3>
-            <p>Select equipment, posters, or NPCs in the 3D hospital to open full medical vocabulary cards, hear US/UK neural audio, save to your spaced-repetition deck, or practice clinical dialogues.</p>
-            <div class="vh-quick-cards" id="vhQuickCards"></div>
+          <div class="vh-right-bar">
+            <span class="mv-kicker">LEARNING CARD</span>
+            <button class="mv-btn-ghost sm" id="btnCollapseRight" data-i18n="collapseRight">收起</button>
           </div>
+          <div id="vhRightBody"></div>
         </aside>
       </div>
     </section>
 
-    <!-- 3. MEDICAL ACADEMY -->
-    <section class="mv-view" id="view-academy"></section>
+    <!-- 2. LEARN (Academy Units + 3D Anatomy Lab) -->
+    <section class="mv-view" id="view-learn"></section>
 
-    <!-- 4. ANATOMY LAB (3D Layered Human Body) -->
-    <section class="mv-view" id="view-anatomy">
-      <div class="mv-page">
-        <div class="mv-page-head">
-          <div>
-            <div class="mv-kicker">INTERACTIVE 3D ANATOMY</div>
-            <h1>Anatomy Laboratory</h1>
-            <p>Toggle body layers, orbit or zoom the 3D human model, and click any organ for pronunciation, definitions, substructures, and linked courses.</p>
-          </div>
-          <div class="mv-head-actions">
-            <button class="mv-btn-secondary" id="btnAnatomyReset">Reset View</button>
-            <button class="mv-btn-primary" id="btnAnatomyQuiz">Take Anatomy Quiz</button>
-          </div>
-        </div>
+    <!-- 3. PRACTICE (Honest Split: Guided Clinical Practice + Voice & Speech Practice) -->
+    <section class="mv-view" id="view-practice"></section>
 
-        <div class="an-grid">
-          <div class="an-layers card">
-            <h3>System Layers</h3>
-            <p class="muted sm">Show or hide anatomical layers</p>
-            <div id="anatomyLayerList" class="an-layer-list"></div>
-            <div class="an-organ-jumps">
-              <div class="mv-kicker" style="margin:14px 0 8px">QUICK FOCUS</div>
-              <div id="anatomyOrganChips" class="chip-wrap"></div>
-            </div>
-          </div>
-
-          <div class="an-stage card">
-            <div id="anatomy3d"></div>
-            <div class="an-stage-tip">Drag to rotate · Scroll/Pinch to zoom · Click organs to inspect</div>
-          </div>
-
-          <aside class="an-detail card" id="anatomyDetail"></aside>
-        </div>
-
-        <div class="card hidden" id="anatomyQuizBox" style="margin-top:20px"></div>
-      </div>
-    </section>
-
-    <!-- 5. AI CLINICAL SIMULATION -->
-    <section class="mv-view" id="view-simulation"></section>
-
-    <!-- 6. MEDICAL LIBRARY -->
+    <!-- 4. LIBRARY (Unified Searchable Dictionary / Word Roots / Phrasebook / Grammar / Cases / Reading) -->
     <section class="mv-view" id="view-library"></section>
 
-    <!-- 7. MY LEARNING -->
-    <section class="mv-view" id="view-learning"></section>
+    <!-- 5. PROGRESS (Clean Real Stats / Real Timer / SM-2 SRS / Inventory / Backup) -->
+    <section class="mv-view" id="view-progress"></section>
   </main>
 
-  <!-- Toast Notification -->
+  <!-- Inline Clickable Word Popup (Global Word Interaction Engine) -->
+  <div class="word-pop hidden" id="wordPop"></div>
+
+  <!-- MedVille Daily Bulletin Modal -->
+  <div class="mv-modal-mask hidden" id="bulletinModal">
+    <div class="mv-modal">
+      <div class="mv-modal-head">
+        <div>
+          <div class="mv-kicker">MEDVILLE DAILY BULLETIN</div>
+          <h2 id="blTopic"></h2>
+          <p class="sm muted" id="blSub"></p>
+        </div>
+        <button class="mv-btn-ghost sm" id="btnCloseBulletin">✕</button>
+      </div>
+      <div class="chip-wrap" id="blLevelBtns" style="margin:12px 0"></div>
+      <div class="bl-body" id="blBody"></div>
+      <p class="sm muted" id="blNotice" style="margin-top:12px"></p>
+    </div>
+  </div>
+
+  <!-- Lightweight First-Time Onboarding Modal -->
+  <div class="mv-modal-mask hidden" id="onboardingModal">
+    <div class="mv-modal">
+      <div class="mv-kicker">MEDVILLE WORLD 2.0</div>
+      <h2 data-i18n="onboardingTitle" style="color:var(--navy);margin:4px 0">欢迎来到 MedVille 医学英语世界</h2>
+      <p class="sm muted" data-i18n="onboardingSub">请选择界面语言与学习辅助模式（可随时在顶部切换）</p>
+
+      <div class="ob-group">
+        <label data-i18n="uiLangLabel">界面语言</label>
+        <div class="chip-wrap">
+          <button class="chip ob-lang" data-val="zh">中文浏览界面</button>
+          <button class="chip ob-lang" data-val="en">English UI</button>
+        </div>
+      </div>
+      <div class="ob-group">
+        <label data-i18n="roleLabel">你的医疗背景</label>
+        <div class="chip-wrap" id="obRoles"></div>
+      </div>
+      <div class="ob-group">
+        <label data-i18n="langModeLabel">学习辅助模式</label>
+        <div class="chip-wrap" id="obModes"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px;justify-content:flex-end">
+        <button class="mv-btn-ghost sm" id="btnObSkip" data-i18n="skip">跳过直接进入</button>
+        <button class="mv-btn-primary sm" id="btnObStart" data-i18n="startShift">开始值班 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
   <div class="mv-toast hidden" id="mvToast"></div>
 
   <!-- Footer Educational Disclaimer -->
-  <footer class="mv-footer" id="mvFooter">
+  <footer class="mv-footer hidden" id="mvFooter">
     <div class="mv-footer-inner">
-      <div>
-        <strong>MEDVERSE</strong> · Learn Medicine. Speak Medicine. Live Medicine.
-      </div>
-      <div class="mv-disclaimer">
-        Educational notice: All cases, lab values, and AI simulations are synthetic and designed solely for medical English learning—not for clinical diagnosis or treatment. Language scores do not represent clinical competence.
-      </div>
+      <div><strong>MedVille · MEDVERSE</strong> — Learn Medicine. Speak Medicine. Live Medicine.</div>
+      <div class="mv-disclaimer" data-i18n="disclaimer"></div>
     </div>
   </footer>
 
-  <!-- Existing Vendored Libraries & Neural Audio Manifest -->
+  <!-- Vendored Three.js & Existing Audio/3D Engine -->
   <script src="vendor/three.min.js"></script>
   <script src="vendor/GLTFLoader.js"></script>
   <script src="audioManifest.js"></script>
   <script src="data.js"></script>
   <script src="scene3d.js"></script>
 
-  <!-- MEDVERSE Core Modules -->
+  <!-- MEDVERSE / MedVille World 2.0 Modules -->
   <script src="medverse-data.js"></script>
+  <script src="medville-world-data.js"></script>
   <script src="anatomy3d.js"></script>
   <script src="medverse-app.js"></script>
 </body>
