@@ -1312,6 +1312,9 @@
       if (ok) {
         logLearningEvent('communication_practiced', b.dataset.cq, 'practice', 'correct');
         addXp(4, 'Communication Practice');
+      } else {
+        logLearningEvent('communication_attempted', b.dataset.cq, 'practice', 'retry');
+        saveState();
       }
     }));
   }
@@ -1707,7 +1710,7 @@
         ${cStats ? `
         <div class="grid-3" style="margin-bottom:16px">
           <div class="card"><div class="mv-kicker">UNIFIED VOCAB DB</div><h2 style="color:var(--navy);margin:4px 0">${cStats.vocabSaved} / ${cStats.vocabTotal}</h2><p class="sm muted">Saved terms from unified database</p></div>
-          <div class="card"><div class="mv-kicker">MEDICAL ROOTS</div><h2 style="color:var(--navy);margin:4px 0">${cStats.rootsDone} / ${cStats.rootsTotal}</h2><p class="sm muted">Learned or mastered roots</p></div>
+          <div class="card"><div class="mv-kicker">MEDICAL ROOTS</div><h2 style="color:var(--navy);margin:4px 0">${cStats.rootsMastered} / ${cStats.rootsTotal}</h2><p class="sm muted">${cStats.rootsLearned} Learned · ${cStats.rootsPracticed} Practiced · ${cStats.rootsMastered} Mastered</p></div>
           <div class="card"><div class="mv-kicker">READING & COMM</div><h2 style="color:var(--teal-dark);margin:4px 0">${cStats.readingsDone}/${cStats.readingsTotal} · ${cStats.commDone}/${cStats.commTotal}</h2><p class="sm muted">Passages · Communication scenarios</p></div>
         </div>` : ''}
 
