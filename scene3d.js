@@ -1708,11 +1708,20 @@
       }
 
       if (moved) {
-        playerPos.addScaledVector(moveVec, speed * dt);
-        const bx = currentMode === 'town' ? 18 : 5.4;
-        const bz = currentMode === 'town' ? 14 : 4.1;
-        playerPos.x = Math.max(-bx, Math.min(bx, playerPos.x));
-        playerPos.z = Math.max(-bz, Math.min(bz, playerPos.z));
+        const nx = playerPos.x + moveVec.x * speed * dt;
+        const nz = playerPos.z + moveVec.z * speed * dt;
+        if (global.MEDVILLE_NAV && global.MEDVILLE_NAV.resolveMove) {
+          const res = global.MEDVILLE_NAV.resolveMove(nx, nz, currentMode, 0.48);
+          playerPos.x = res.x;
+          playerPos.z = res.z;
+          // Stop click-to-move gently if blocked at destination edge
+          if (res.collided && moveTarget && playerPos.distanceTo(moveTarget) < 1.1) moveTarget = null;
+        } else {
+          const bx = currentMode === 'town' ? 18 : 5.4;
+          const bz = currentMode === 'town' ? 14 : 4.1;
+          playerPos.x = Math.max(-bx, Math.min(bx, nx));
+          playerPos.z = Math.max(-bz, Math.min(bz, nz));
+        }
         playerGroup.position.copy(playerPos);
         playerGroup.rotation.y = Math.atan2(moveVec.x, moveVec.z);
 
@@ -1837,8 +1846,11 @@
     if (hit && callbacks.onSelect) { callbacks.onSelect(hit); return; }
     const pt = hitGround(clientX, clientY);
     if (pt && moveRing) {
-      moveTarget = pt.clone();
-      moveRing.position.set(pt.x, 0.08, pt.z);
+      const safe = (global.MEDVILLE_NAV && global.MEDVILLE_NAV.resolveMove)
+        ? global.MEDVILLE_NAV.resolveMove(pt.x, pt.z, currentMode, 0.5)
+        : { x: pt.x, z: pt.z };
+      moveTarget = new THREE.Vector3(safe.x, pt.y, safe.z);
+      moveRing.position.set(safe.x, 0.08, safe.z);
       moveRing.visible = true; moveRingLife = 1.0;
     }
   }
