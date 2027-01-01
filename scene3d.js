@@ -496,7 +496,7 @@
         puff.position.set(lx, ly, lz); puff.castShadow = true; oakVis.add(puff);
       });
       trunk.userData.keepOnGlbReplace = false;
-      tryLoadGlb('tree_oak.glb', g, { scale: 1.0 });
+      loadModelById('mdl-tree-oak', g, { scale: 1.0 });
     }
     g.position.set(x, 0, z); g.scale.setScalar(scale);
     animatedItems.push({ obj: g, type: 'sway', offset: Math.random() * 6 });
@@ -893,7 +893,7 @@
       wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.3, wz); av.add(wheel);
     }));
     activeGroup.add(amb);
-    tryLoadGlb('ambulance.glb', amb, { scale: 1.0 });
+    loadModelById('mdl-ambulance', amb, { scale: 1.0 });
     animatedItems.push({ obj: beaconR, type: 'blink', offset: 0 });
     animatedItems.push({ obj: beaconB, type: 'blink', offset: 3.14 });
 
@@ -1234,7 +1234,7 @@
           animatedItems.push({ obj: head, type: 'breathe', offset: 0 });
         }
         g.position.set(id === 'er-patient' ? 0 : -3.4, 0, id === 'er-patient' ? -0.4 : -0.6);
-        tryLoadGlb('hospital_bed.glb', g, { scale: 1.0 });
+        loadModelById('mdl-hospital-bed', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.45 };
       }
 
@@ -1250,7 +1250,7 @@
         scr.userData.keepOnGlbReplace = true;
         g.add(scr);
         g.position.set(2.5, 0, -1.6);
-        tryLoadGlb('cardiac_monitor.glb', g, { scale: 1.0 });
+        loadModelById('mdl-cardiac-monitor', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.8 };
       }
 
@@ -1265,7 +1265,7 @@
         const bag = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.52, 0.14), new THREE.MeshStandardMaterial({ color: 0xc2e7f5, transparent: true, opacity: 0.85 }));
         bag.position.set(-0.28, 2.0, 0); ivVis.add(bag);
         g.position.set(2.3, 0, 2.0);
-        tryLoadGlb('iv_stand.glb', g, { scale: 1.0 });
+        loadModelById('mdl-iv-stand', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.8 };
       }
 
@@ -1277,7 +1277,7 @@
         addBox(badgeVis, 0.38, 0.5, 0.08, 0, 1.65, 0.45, 0x1e5b5b);
         addBox(badgeVis, 0.24, 0.12, 0.09, 0, 1.76, 0.46, 0xfaf7f0, false);
         g.position.set(-4.5, 0, -1.55);
-        tryLoadGlb('badge_kiosk.glb', g, { scale: 1.0 });
+        loadModelById('mdl-badge-kiosk', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.35 };
       }
 
@@ -1313,7 +1313,7 @@
         const glow = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.045, 8, 28), new THREE.MeshBasicMaterial({ color: 0x45c4e8 }));
         glow.position.set(0, 1.42, -0.1); ctVis.add(glow);
         g.position.set(-3.4, 0, -0.6);
-        tryLoadGlb('ct_scanner.glb', g, { scale: 1.0 });
+        loadModelById('mdl-ct-scanner', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.9 };
       }
 
@@ -1335,7 +1335,7 @@
           tube.position.set(tx, 1.06, 0); labVis.add(tube);
         });
         g.position.set(3.5, 0, 1.2);
-        tryLoadGlb('blood_draw_station.glb', g, { scale: 1.0 });
+        loadModelById('mdl-blood-draw', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.85 };
       }
 
@@ -1346,7 +1346,7 @@
         addBox(tblVis, 1.32, 0.72, 2.85, 0, 0.36, 0, 0x3b6e8a);
         addBox(tblVis, 1.28, 0.22, 2.78, 0, 0.82, 0, 0x5da2bd);
         g.position.set(-2.6, 0, 0.2);
-        tryLoadGlb('operating_table.glb', g, { scale: 1.0 });
+        loadModelById('mdl-operating-table', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.85 };
       }
 
@@ -1364,7 +1364,7 @@
         const orLight = new THREE.PointLight(0xffffff, 0.9, 6.5);
         orLight.position.y = 2.4; orLight.userData.keepOnGlbReplace = true; g.add(orLight);
         g.position.set(-2.6, 0, 0.2);
-        tryLoadGlb('surgical_lamp.glb', g, { scale: 1.0 });
+        loadModelById('mdl-surgical-lamp', g, { scale: 1.0 });
         return { mesh: g, yOffset: 3.6 };
       }
 
@@ -1375,7 +1375,7 @@
         addBox(trayVis, 1.32, 0.88, 0.92, 0, 0.44, 0, 0xb8c2c4);
         addBox(trayVis, 1.02, 0.08, 0.72, 0, 0.94, 0, 0x4b87a6);
         g.position.set(3.2, 0, 0.4);
-        tryLoadGlb('instrument_cart.glb', g, { scale: 1.0 });
+        loadModelById('mdl-instrument-cart', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.75 };
       }
 
@@ -1389,7 +1389,7 @@
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), mat(0xc48b5c));
         head.position.y = 1.42; bearVis.add(head);
         g.position.set(-3.2, 0, 0.4);
-        tryLoadGlb('teddy_bench.glb', g, { scale: 1.0 });
+        loadModelById('mdl-teddy-bench', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.1 };
       }
 
@@ -1400,7 +1400,7 @@
         addBox(otoVis, 1.22, 0.88, 0.92, 0, 0.44, 0, 0xe8dfd0);
         addBox(otoVis, 0.28, 0.56, 0.24, 0, 1.15, 0, 0x2e6478);
         g.position.set(3.3, 0, 0.2);
-        tryLoadGlb('otoscope_station.glb', g, { scale: 1.0 });
+        loadModelById('mdl-otoscope-station', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.9 };
       }
 
@@ -1416,7 +1416,7 @@
         scr.userData.keepOnGlbReplace = true;
         g.add(scr);
         g.position.set(3.1, 0, -0.4);
-        tryLoadGlb('ctg_monitor.glb', g, { scale: 1.0 });
+        loadModelById('mdl-ctg-monitor', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.68 };
       }
 
@@ -1429,7 +1429,7 @@
         addBox(cfVis, 0.22, 0.22, 0.22, -0.22, 1.02, 0.42, 0xffffff, false);
         addBox(cfVis, 0.22, 0.22, 0.22, 0.22, 1.02, 0.42, 0xeee5d5, false);
         g.position.set(-3.4, 0, -0.4);
-        tryLoadGlb('coffee_machine.glb', g, { scale: 1.0 });
+        loadModelById('mdl-coffee-machine', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.05 };
       }
 
@@ -1461,7 +1461,7 @@
         const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.24, 0.26, 12), mat(0xcfd8da));
         cap.position.y = 1.64; o2Vis.add(cap);
         g.position.set(4.5, 0, 1.2);
-        tryLoadGlb('oxygen_tank.glb', g, { scale: 1.0 });
+        loadModelById('mdl-oxygen-tank', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.25 };
       }
 
@@ -1473,7 +1473,7 @@
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.08, 12, 24), mat(0xc93b2f));
         band.rotation.x = Math.PI / 2; band.position.y = 0.94; allVis.add(band);
         g.position.set(-2.3, 0, 2.0);
-        tryLoadGlb('allergy_cart.glb', g, { scale: 1.0 });
+        loadModelById('mdl-allergy-cart', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.55 };
       }
 
@@ -1491,7 +1491,7 @@
         g.add(anVis);
         addBox(anVis, 1.2, 1.7, 0.85, 0, 0.85, 0, 0xe8edf0);
         g.position.set(-3.2, 0, -0.4);
-        tryLoadGlb('anesthesia_machine.glb', g, { scale: 1.0 });
+        loadModelById('mdl-anesthesia-machine', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.5 };
       }
 
@@ -1501,7 +1501,7 @@
         g.add(awVis);
         addBox(awVis, 1.0, 1.15, 0.8, 0, 0.58, 0, 0x3b6e8a);
         g.position.set(3.2, 0, -0.4);
-        tryLoadGlb('airway_cart.glb', g, { scale: 1.0 });
+        loadModelById('mdl-airway-cart', g, { scale: 1.0 });
         return { mesh: g, yOffset: 1.95 };
       }
 
@@ -1515,7 +1515,7 @@
         scr.userData.keepOnGlbReplace = true;
         g.add(scr);
         g.position.set(0.4, 0, -2.4);
-        tryLoadGlb('cardiac_monitor.glb', g, { scale: 1.0 });
+        loadModelById('mdl-cardiac-monitor', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.75 };
       }
 
@@ -1525,7 +1525,7 @@
         g.add(podVis);
         addBox(podVis, 0.96, 1.22, 0.72, 0, 0.61, 0, 0x806046);
         g.position.set(-3.2, 0, 0.6);
-        tryLoadGlb('academic_podium.glb', g, { scale: 1.0 });
+        loadModelById('mdl-academic-podium', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.0 };
       }
 
@@ -1537,9 +1537,9 @@
         g.userData.visualGroup = npcVis;
         g.add(npcVis);
         if (id === 'wd-nurse' || id === 'ob-elena') {
-          tryLoadGlb('nurse_avatar.glb', g, { scale: 1.08 });
+          loadModelById('mdl-nurse-avatar', g, { scale: 1.08 });
         } else if (id === 'lab-drwu' || id === 'ph-pharmacist' || id === 'or-drpark' || id === 'an-drliu' || id === 'pd-drmaya') {
-          tryLoadGlb('doctor_avatar.glb', g, { scale: 1.08 });
+          loadModelById('mdl-doctor-avatar', g, { scale: 1.08 });
         }
         if (id === 'ph-pharmacist' || id === 'cf-barista') {
           const slatMat = new THREE.MeshStandardMaterial({ map: makeSlatTexture(), roughness: 0.78 });
@@ -1591,10 +1591,10 @@
       if (id !== 'wd-scale') addBox(genVis, 0.68, 0.48, 0.52, 0, 1.12, 0, preset[2]);
       if (id === 'wd-echo') {
         addBox(genVis, 1.12, 0.74, 0.16, 0, 1.48, 0, 0x243b4a);
-        tryLoadGlb('ultrasound_cart.glb', g, { scale: 1.0 });
+        loadModelById('mdl-ultrasound-cart', g, { scale: 1.0 });
       }
       if (id === 'wd-scale') {
-        tryLoadGlb('clinical_scale.glb', g, { scale: 1.0 });
+        loadModelById('mdl-clinical-scale', g, { scale: 1.0 });
       }
       g.position.set(preset[0], 0, preset[1]);
       return { mesh: g, yOffset: id === 'wd-echo' ? 2.25 : 1.85 };
@@ -1936,6 +1936,8 @@
     if (!rootObj) return;
     rootObj.traverse((node) => {
       if (node.isMesh) {
+        // World 6.0 Step 1: Never dispose geometry/material shared from glbCache clones
+        if (node.userData && node.userData.isSharedGlb) return;
         if (node.geometry && typeof node.geometry.dispose === 'function') node.geometry.dispose();
         const mats = Array.isArray(node.material) ? node.material : (node.material ? [node.material] : []);
         mats.forEach((m) => { if (m && typeof m.dispose === 'function') m.dispose(); });
@@ -1963,6 +1965,7 @@
         c.castShadow = true;
         c.receiveShadow = true;
         c.frustumCulled = true;
+        c.userData.isSharedGlb = true;
         if (targetGroup.userData && targetGroup.userData.interactEntry) {
           c.userData.interactEntry = targetGroup.userData.interactEntry;
         }
