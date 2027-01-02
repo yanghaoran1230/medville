@@ -1578,7 +1578,7 @@
         scr.userData.keepOnGlbReplace = true;
         g.add(scr);
         g.position.set(3.1, 0, -0.4);
-        loadModelById('mdl-ctg-monitor', g, { scale: 1.0 });
+        loadModelById('mdl-ctg-monitor-r1', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.68 };
       }
 
@@ -1795,10 +1795,10 @@
       if (id !== 'wd-scale') addBox(genVis, 0.68, 0.48, 0.52, 0, 1.12, 0, preset[2]);
       if (id === 'wd-echo') {
         addBox(genVis, 1.12, 0.74, 0.16, 0, 1.48, 0, 0x243b4a);
-        loadModelById('mdl-ultrasound-cart', g, { scale: 1.0 });
+        loadModelById('mdl-ultrasound-cart-r1', g, { scale: 1.0 });
       }
       if (id === 'wd-scale') {
-        loadModelById('mdl-clinical-scale', g, { scale: 1.0 });
+        loadModelById('mdl-clinical-scale-r1', g, { scale: 1.0 });
       }
       g.position.set(preset[0], 0, preset[1]);
       return { mesh: g, yOffset: id === 'wd-echo' ? 2.25 : 1.85 };
