@@ -1327,6 +1327,13 @@
 
   let vitalsState = { hr: 98, sys: 148, dia: 92, spo2: 94, temp: 37.0 };
 
+  let vitalsQuiz = { active: false, idx: 0, msg: '' };
+  const VITALS_CHALLENGES = [
+    { prompt: '把监护仪调到「低氧报警」：血氧 SpO₂ ≤ 89%，且心率 HR ≥ 115 bpm', check: (v) => v.spo2 <= 89 && v.hr >= 115, hint: '提示：拖低 SpO₂ 或点「低氧」预设' },
+    { prompt: '模拟「脓毒症高热休克」：体温 ≥ 39.0°C 且收缩压 SBP < 90 mmHg', check: (v) => v.temp >= 39.0 && v.sys < 90, hint: '提示：点「高热」预设或调高体温、调低收缩压' },
+    { prompt: '恢复为「正常生命体征」：HR 60–90、SBP < 130、SpO₂ ≥ 97%、Temp < 37.3', check: (v) => v.hr >= 60 && v.hr <= 90 && v.sys < 130 && v.spo2 >= 97 && v.temp < 37.3, hint: '提示：点「正常」预设即可验证' }
+  ];
+
   function openVitalsWorkshop() {
     const body = document.getElementById('vhRightBody');
     if (!body) return;
@@ -1343,12 +1350,19 @@
       if (window.MedVille3D && window.MedVille3D.setVitals) {
         window.MedVille3D.setVitals({ hr: v.hr, sys: v.sys, dia: v.dia, spo2: v.spo2 });
       }
+      const ch = vitalsQuiz.active ? VITALS_CHALLENGES[vitalsQuiz.idx] : null;
       body.innerHTML = `
         <div class="vc-layer">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <label style="margin:0">📈 ${state.uiLang === 'zh' ? '体征播报工坊' : 'Vitals Reader'}</label>
             <span class="vitals-status ${stCls}">${stTxt}</span>
           </div>
+          ${ch ? `
+            <div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--ice);border:1px solid var(--border);font-size:12px">
+              <strong>🎯 你的回合 (${vitalsQuiz.idx + 1}/${VITALS_CHALLENGES.length})：</strong>${esc(ch.prompt)}
+              ${vitalsQuiz.msg ? `<div style="margin-top:4px;font-weight:600;color:var(--teal-dark)">${esc(vitalsQuiz.msg)}</div>` : ''}
+            </div>
+          ` : ''}
           <div class="chip-wrap" style="margin:8px 0">
             <button class="chip" data-vp="normal">${state.uiLang === 'zh' ? '正常' : 'Normal'}</button>
             <button class="chip" data-vp="chen">Mr. Chen</button>
@@ -1366,6 +1380,7 @@
           <div class="vc-actions">
             <button class="mv-btn-primary sm" id="vrSpeak">🔊 ${state.uiLang === 'zh' ? '朗读' : 'Read'}</button>
             <button class="mv-btn-secondary sm" id="vrSlow">0.75×</button>
+            <button class="mv-btn-secondary sm" id="vrQuiz">${vitalsQuiz.active ? '✅ 提交核验' : '🎯 挑战模式'}</button>
             <button class="mv-btn-ghost sm" id="vrBack">← ${state.uiLang === 'zh' ? '返回' : 'Back'}</button>
           </div>
         </div>`;
@@ -1390,6 +1405,26 @@
         vitalsState = Object.assign({}, presets[b.dataset.vp] || presets.chen);
         render();
       }));
+      document.getElementById('vrQuiz')?.addEventListener('click', () => {
+        if (!vitalsQuiz.active) {
+          vitalsQuiz = { active: true, idx: 0, msg: '' };
+          render();
+          return;
+        }
+        const cur = VITALS_CHALLENGES[vitalsQuiz.idx];
+        if (cur && cur.check(vitalsState)) {
+          awardOnce(`workshop:vitals:${vitalsQuiz.idx}`, 5, `Vitals Challenge ${vitalsQuiz.idx + 1}`);
+          if (vitalsQuiz.idx + 1 < VITALS_CHALLENGES.length) {
+            vitalsQuiz = { active: true, idx: vitalsQuiz.idx + 1, msg: '✅ 达标！已进入下一题' };
+          } else {
+            vitalsQuiz = { active: false, idx: 0, msg: '' };
+            toast('🎉 体征播报挑战全部通关！');
+          }
+        } else {
+          vitalsQuiz.msg = `💡 还没达标 — ${cur ? cur.hint : ''}`;
+        }
+        render();
+      });
       document.getElementById('vrSpeak')?.addEventListener('click', () => speak(sentence, 1.0));
       document.getElementById('vrSlow')?.addEventListener('click', () => speak(sentence, 0.75));
       document.getElementById('vrBack')?.addEventListener('click', () => {
@@ -1401,6 +1436,12 @@
   }
 
   let opqrstState = { score: 7, onset: 'sudden', quality: 'heavy pressure', region: 'chest', rad: 'left arm' };
+  let opqrstQuiz = { active: false, idx: 0, msg: '' };
+  const OPQRST_CHALLENGES = [
+    { quote: '“It started all of a sudden like a heavy rock on my chest, spreading down my left arm.”', check: (o) => o.onset === 'sudden' && o.quality === 'heavy pressure' && o.rad === 'left arm', hint: '提示：sudden + heavy pressure + left arm' },
+    { quote: '“It feels like a burning sensation spreading to my jaw, slowly getting worse.”', check: (o) => o.onset === 'gradual' && o.quality === 'burning' && o.rad === 'jaw', hint: '提示：gradual + burning + jaw' },
+    { quote: '“It’s a sharp pain in my chest that stays in one spot — doesn’t spread anywhere.”', check: (o) => o.quality === 'sharp' && o.rad === 'no radiation', hint: '提示：sharp + no radiation' }
+  ];
 
   function openOpqrstWorkshop() {
     const body = document.getElementById('vhRightBody');
@@ -1412,12 +1453,19 @@
       const o = opqrstState;
       const line = `The patient reports ${o.onset} ${o.quality} pain in the ${o.region}, radiating to the ${o.rad}, rated ${o.score} out of 10.`;
       const stCls = o.score >= 7 ? 'critical' : o.score >= 4 ? 'warning' : 'normal';
+      const ch = opqrstQuiz.active ? OPQRST_CHALLENGES[opqrstQuiz.idx] : null;
       body.innerHTML = `
         <div class="vc-layer">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <label style="margin:0">🩹 疼痛与 OPQRST 工坊</label>
             <span class="vitals-status ${stCls}">${faces[o.score]} ${o.score}/10 · ${sevLabel(o.score)}</span>
           </div>
+          ${ch ? `
+            <div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--ice);border:1px solid var(--border);font-size:12px">
+              <strong>🎯 患者原话 (${opqrstQuiz.idx + 1}/${OPQRST_CHALLENGES.length})：</strong>${esc(ch.quote)}
+              ${opqrstQuiz.msg ? `<div style="margin-top:4px;font-weight:600;color:var(--teal-dark)">${esc(opqrstQuiz.msg)}</div>` : ''}
+            </div>
+          ` : ''}
           <div class="vitals-row" style="margin-top:8px">
             <label><span>S · 疼痛评分 (0–10)</span><strong>${o.score}</strong></label>
             <input type="range" id="opScore" min="0" max="10" value="${o.score}">
@@ -1432,6 +1480,7 @@
           <div class="vc-actions">
             <button class="mv-btn-primary sm" id="opSpeak">🔊 朗读</button>
             <button class="mv-btn-secondary sm" id="opSlow">0.75×</button>
+            <button class="mv-btn-secondary sm" id="opQuiz">${opqrstQuiz.active ? '✅ 提交核验' : '🎯 挑战模式'}</button>
             <button class="mv-btn-ghost sm" id="opBack">← 返回</button>
           </div>
         </div>`;
@@ -1439,6 +1488,26 @@
       body.querySelectorAll('[data-op-on]').forEach((b) => b.addEventListener('click', () => { opqrstState.onset = b.dataset.opOn; render(); }));
       body.querySelectorAll('[data-op-q]').forEach((b) => b.addEventListener('click', () => { opqrstState.quality = b.dataset.opQ; render(); }));
       body.querySelectorAll('[data-op-r]').forEach((b) => b.addEventListener('click', () => { opqrstState.rad = b.dataset.opR; render(); }));
+      document.getElementById('opQuiz')?.addEventListener('click', () => {
+        if (!opqrstQuiz.active) {
+          opqrstQuiz = { active: true, idx: 0, msg: '' };
+          render();
+          return;
+        }
+        const cur = OPQRST_CHALLENGES[opqrstQuiz.idx];
+        if (cur && cur.check(opqrstState)) {
+          awardOnce(`workshop:opqrst:${opqrstQuiz.idx}`, 5, `OPQRST Challenge ${opqrstQuiz.idx + 1}`);
+          if (opqrstQuiz.idx + 1 < OPQRST_CHALLENGES.length) {
+            opqrstQuiz = { active: true, idx: opqrstQuiz.idx + 1, msg: '✅ 匹配正确！已进入下一题' };
+          } else {
+            opqrstQuiz = { active: false, idx: 0, msg: '' };
+            toast('🎉 OPQRST 问诊挑战全部通关！');
+          }
+        } else {
+          opqrstQuiz.msg = `💡 再对照原话试试 — ${cur ? cur.hint : ''}`;
+        }
+        render();
+      });
       document.getElementById('opSpeak')?.addEventListener('click', () => { speak(line, 1.0); awardOnce('workshop:opqrst', 5, 'Completed OPQRST Workshop'); });
       document.getElementById('opSlow')?.addEventListener('click', () => speak(line, 0.75));
       document.getElementById('opBack')?.addEventListener('click', () => {
@@ -1775,11 +1844,19 @@
             setTimeout(() => speak(nxt.en || nxt.label, 1.0), 420);
           }
         } else {
+          // Phase B: Auto-queue missed Find-it target into SM-2 SRS review queue
+          const missedWord = target.en || target.label;
+          if (missedWord) {
+            if (!state.savedVocab.includes(missedWord)) state.savedVocab.push(missedWord);
+            state.srsData[missedWord] = { intervalDays: 0, ease: 2.5, reps: 0, nextDue: Date.now() };
+            saveState();
+          }
+          logLearningEvent('findit_miss', target.id, 'world', 'wrong');
           findItState.feedback = {
             ok: false,
             msg: state.uiLang === 'zh'
-              ? `💡 不是这个 — 你点的是「${item.en || item.label}」（${item.label || item.zh || ''}），再找找看！`
-              : `💡 Not that one — you clicked "${item.en || item.label}". Try again!`
+              ? `💡 不是这个 — 你点的是「${item.en || item.label}」（${item.label || item.zh || ''}）。已将目标词自动加入待复习队列！`
+              : `💡 Not that one — you clicked "${item.en || item.label}". Added target to your SRS review queue!`
           };
         }
         renderFindItCard();
@@ -1973,11 +2050,14 @@
         </div>
       ` : `
         <div class="vc-layer">
-          <label>${state.uiLang === 'zh' ? '4 · 练习与收藏' : '4 · Practice & Save'}</label>
-          <div class="vc-actions" style="margin-top:4px">
+          <label>${state.uiLang === 'zh' ? '4 · 练习、跟读对比与收藏' : '4 · Practice, Shadow & Save'}</label>
+          <div class="vc-actions" style="margin-top:4px;flex-wrap:wrap">
+            <button class="mv-btn-ghost sm" id="rcSelfRec">🎤 ${state.uiLang === 'zh' ? '录自己跟读' : 'Record Me'}</button>
+            <button class="mv-btn-ghost sm hidden" id="rcSelfPlay">▶ ${state.uiLang === 'zh' ? '听我的录音' : 'Play Mine'}</button>
             <button class="mv-btn-ghost sm" id="rcSave">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
             <button class="mv-btn-secondary sm" id="rcPractice">${state.uiLang === 'zh' ? '去病例练习 →' : 'Practice Case →'}</button>
           </div>
+          <div id="rcRecNote" class="sm muted" style="margin-top:4px"></div>
         </div>
       `}
     `;
@@ -1990,6 +2070,45 @@
       }
     });
     document.getElementById('rcSlow').addEventListener('click', () => speak(line || term, 0.75, accent));
+    // Phase B: Pure client-side MediaRecorder self-record & replay (zero upload, zero fake AI score)
+    const recBtn = document.getElementById('rcSelfRec');
+    const playMineBtn = document.getElementById('rcSelfPlay');
+    const recNote = document.getElementById('rcRecNote');
+    let localRec = null;
+    let localRecChunks = [];
+    let localRecUrl = null;
+    recBtn?.addEventListener('click', async () => {
+      if (localRec && localRec.state === 'recording') {
+        localRec.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        if (recNote) recNote.textContent = state.uiLang === 'zh' ? '当前浏览器不支持录音对比，请使用新版 Chrome / Edge / Safari。' : 'Self-recording is unavailable in this browser.';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        localRecChunks = [];
+        localRec = new MediaRecorder(stream);
+        localRec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) localRecChunks.push(ev.data); };
+        localRec.onstop = () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          if (localRecUrl) URL.revokeObjectURL(localRecUrl);
+          localRecUrl = URL.createObjectURL(new Blob(localRecChunks, { type: localRec.mimeType || 'audio/webm' }));
+          playMineBtn?.classList.remove('hidden');
+          if (recBtn) recBtn.textContent = state.uiLang === 'zh' ? '🎤 重新录音' : '🎤 Re-record';
+          if (recNote) recNote.textContent = state.uiLang === 'zh' ? '已录制（仅存本机浏览器，未上传）：点击上方「听我的录音」对比原声' : 'Recorded locally (not uploaded). Compare with native audio.';
+        };
+        localRec.start();
+        if (recBtn) recBtn.textContent = state.uiLang === 'zh' ? '⏹ 停止录音' : '⏹ Stop';
+        if (recNote) recNote.textContent = state.uiLang === 'zh' ? '正在录音… 读完请点「停止录音」' : 'Recording… tap Stop when done.';
+      } catch {
+        if (recNote) recNote.textContent = state.uiLang === 'zh' ? '未取得麦克风权限，请在浏览器设置中允许后重试。' : 'Microphone permission denied.';
+      }
+    });
+    playMineBtn?.addEventListener('click', () => {
+      if (localRecUrl) new Audio(localRecUrl).play().catch(() => {});
+    });
     document.getElementById('rcFast').addEventListener('click', () => speak(line || term, 1.15, accent));
     document.getElementById('rcToggleSub').addEventListener('click', () => { currentSubHidden = !currentSubHidden; renderObjectOrNpcCard(item); });
     document.getElementById('rcToggleZh').addEventListener('click', () => { currentZhShown = !showZhAlways; renderObjectOrNpcCard(item); });
