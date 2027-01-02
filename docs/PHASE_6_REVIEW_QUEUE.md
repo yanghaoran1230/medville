@@ -1,6 +1,6 @@
 # MedVille Phase 6 — 医学内容循证审核队列 (`PHASE_6_REVIEW_QUEUE.md`)
 
-**生成时间**：2027-01-02T03:29:43.345Z
+**生成时间**：2027-01-02T03:30:34.680Z
 **当前状态统计（全库 1074 词）**：`draft: 1074` · `language_reviewed: 0` · `medical_reviewed: 0` · `approved: 0`
 
 > **诚实声明**：本队列仅用于排定人工审核优先级，**不包含任何伪造引用 URL 或虚假审核结论**。

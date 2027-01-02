@@ -186,6 +186,105 @@
       url: 'https://medlineplus.gov/childrenshealth.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 3 (14 live-verified HTTP 200 OK sources on 2027-01-02)
+    'med-hypertension': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'High Blood Pressure',
+      url: 'https://medlineplus.gov/highbloodpressure.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pneumonia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pneumonia',
+      url: 'https://medlineplus.gov/pneumonia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pneumothorax': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Collapsed Lung (Pneumothorax)',
+      url: 'https://medlineplus.gov/collapsedlung.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-angina': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Angina',
+      url: 'https://medlineplus.gov/angina.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-atrial-fibrillation': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Atrial Fibrillation',
+      url: 'https://medlineplus.gov/atrialfibrillation.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pericarditis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pericardial Disorders',
+      url: 'https://medlineplus.gov/pericardialdisorders.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-endocarditis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Endocarditis',
+      url: 'https://medlineplus.gov/endocarditis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cardiomyopathy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cardiomyopathy',
+      url: 'https://medlineplus.gov/cardiomyopathy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-thrombosis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Deep Vein Thrombosis',
+      url: 'https://medlineplus.gov/deepveinthrombosis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-warfarin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Warfarin',
+      url: 'https://medlineplus.gov/druginfo/meds/a682277.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-heparin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Heparin',
+      url: 'https://medlineplus.gov/druginfo/meds/a682826.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-anaphylaxis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Anaphylaxis',
+      url: 'https://medlineplus.gov/anaphylaxis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-mri': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'MRI Scans',
+      url: 'https://medlineplus.gov/mriscans.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-heartburn': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Heartburn',
+      url: 'https://medlineplus.gov/heartburn.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
