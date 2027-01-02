@@ -11,7 +11,7 @@
     style.id = 'mv-arch-style';
     style.textContent = `
       .mv-arch-dock {
-        position: absolute; left: 12px; bottom: 12px; z-index: 28;
+        position: absolute; left: 12px; bottom: 64px; z-index: 28;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         color: #f8fafc; pointer-events: auto;
       }
@@ -98,6 +98,8 @@
     const dot = dock.querySelector('#mvArchDot');
     const pillText = dock.querySelector('#mvArchPillText');
     const onlineText = dock.querySelector('#mvArchOnlineText');
+    const demoBtn = dock.querySelector('#mvArchDemoBtn');
+    const wsBtn = dock.querySelector('#mvArchWsBtn');
     const emotesBox = dock.querySelector('#mvArchEmotes');
     const fsrsStat = dock.querySelector('#mvArchFsrsStat');
     const fsrsCard = dock.querySelector('#mvArchFsrsCard');
@@ -107,8 +109,8 @@
       renderFsrs();
     });
     dock.querySelector('#mvArchClose').addEventListener('click', () => card.classList.add('hidden'));
-    dock.querySelector('#mvArchDemoBtn').addEventListener('click', () => online.startDemo());
-    dock.querySelector('#mvArchWsBtn').addEventListener('click', () => online.connect('ws://127.0.0.1:8787/ws'));
+    demoBtn.addEventListener('click', () => online.startDemo());
+    wsBtn.addEventListener('click', () => online.connect('ws://127.0.0.1:8787/ws'));
 
     Object.entries(global.MedVilleOnline.PRESET_EMOTES).forEach(([key, info]) => {
       const b = document.createElement('button');
@@ -119,6 +121,9 @@
     });
 
     function renderOnline(snap) {
+      const isLive = snap.status === 'open' || snap.status === 'connecting' || snap.status === 'waiting';
+      demoBtn.classList.toggle('primary', snap.status === 'demo');
+      wsBtn.classList.toggle('primary', isLive);
       dot.className = 'mv-arch-dot ' + (snap.status === 'open' ? 'live' : snap.status === 'demo' ? 'demo' : '');
       const st = global.MedVilleFSRS.getStats();
       const label =
