@@ -1190,18 +1190,18 @@
     sunBeam.position.set(-3.2, 0.04, 0.9);
     shellVis.add(sunBeam);
 
-    // Full-room Blender 5.3.1 cutaway architectural shells (11/11 ALL indoor rooms!)
+    // Full-room Blender 5.3.1 furnished dioramas (11/11 ALL indoor rooms!)
     const ROOM_SHELL_MODELS = {
-      anesthesia: 'mdl-anesthesia-shell-r1',
-      er: 'mdl-er-shell-r1',
-      obgyn: 'mdl-obgyn-shell-r1',
-      peds: 'mdl-pediatrics-shell-r1',
+      anesthesia: 'mdl-anesthesia-full-r1',
+      er: 'mdl-er-full-r1',
+      obgyn: 'mdl-obgyn-full-r1',
+      peds: 'mdl-pediatrics-full-r1',
       ward: 'mdl-ward-full-r1',
-      cafe: 'mdl-cafe-shell-r1',
-      academic: 'mdl-academic-shell-r1',
+      cafe: 'mdl-cafe-full-r1',
+      academic: 'mdl-academic-full-r1',
       pharmacy: 'mdl-pharmacy-full-r1',
       or: 'mdl-or-full-r1',
-      lab: 'mdl-lab-shell-r1',
+      lab: 'mdl-lab-full-r1',
       apartment: 'mdl-apartment-full-r1'
     };
     if (ROOM_SHELL_MODELS[roomId]) {
@@ -1283,7 +1283,7 @@
       erCeilMod.position.set(0, 3.88, -D / 2 - 2.1);
       erCeilMod.userData.visualGroup = new THREE.Group();
       erCeilMod.add(erCeilMod.userData.visualGroup);
-      activeGroup.add(erCeilMod);
+      shellVis.add(erCeilMod);
       loadModelById('mdl-ceiling-module', erCeilMod, { scale: 1.0 });
 
       // Connected Hospital Corridor Wing -> Inpatient Ward (clickable doorway portal)
@@ -1551,8 +1551,15 @@
         ring.position.set(0, 1.42, -0.35); ring.castShadow = true; ctVis.add(ring);
         const glow = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.045, 8, 28), new THREE.MeshBasicMaterial({ color: 0x45c4e8 }));
         glow.position.set(0, 1.42, -0.1); ctVis.add(glow);
-        g.position.set(-3.4, 0, -0.6);
-        loadModelById('mdl-ct-scanner', g, { scale: 1.0 });
+        // Full Blender CT scanner is already built into lab_full_r1.glb — keep invisible clickable hitbox only!
+        ctVis.visible = false;
+        const hitBox = new THREE.Mesh(
+          new THREE.BoxGeometry(2.8, 2.4, 3.0),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
+        );
+        hitBox.position.set(0, 1.2, 0);
+        g.add(hitBox);
+        g.position.set(-1.1, 0, -1.6);
         return { mesh: g, yOffset: 2.9 };
       }
 
