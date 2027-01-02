@@ -3043,10 +3043,20 @@
             scene: (e.links && e.links.scenes && e.links.scenes[0]) ? e.links.scenes[0] : 'er'
           }))
         : DATA.vocabulary;
-      const list = sourceEntries.filter((v) => !q || [v.word, v.zh, v.definition, v.root, v.specialty, v.uk, v.us, (v.collocations || []).join(' '), (v.synonyms || []).join(' '), (v.related || []).join(' ')].join(' ').toLowerCase().includes(q));
+      const sourcedTotal = sourceEntries.filter((v) => Array.isArray(v.source) && v.source.length > 0).length;
+      const list = sourceEntries.filter((v) => {
+        if (state.dictOnlySourced && !(Array.isArray(v.source) && v.source.length > 0)) return false;
+        return !q || [v.word, v.zh, v.definition, v.root, v.specialty, v.uk, v.us, (v.collocations || []).join(' '), (v.synonyms || []).join(' '), (v.related || []).join(' ')].join(' ').toLowerCase().includes(q);
+      });
       body = `
         <div class="search-bar"><input id="dictSearch" value="${esc(state.dictQuery)}" placeholder="Search ${sourceEntries.length} terms: English, 中文, root, UK/US spelling, synonym, category..." /></div>
-        <p class="sm muted" style="margin-bottom:10px">Showing <strong>${list.length}</strong> / ${sourceEntries.length} unified medical terms</p>
+        <div class="dict-filter-bar">
+          <div class="dict-filter-pills">
+            <button class="dict-filter-pill ${!state.dictOnlySourced ? 'active' : ''}" id="dictFilterAll">${state.uiLang === 'zh' ? '全部词条' : 'All'} (${sourceEntries.length})</button>
+            <button class="dict-filter-pill ${state.dictOnlySourced ? 'active' : ''}" id="dictFilterSourced">✓ ${state.uiLang === 'zh' ? '已核验权威来源' : 'Verified Sources'} (${sourcedTotal})</button>
+          </div>
+          <p class="sm muted" style="margin:0">${state.uiLang === 'zh' ? '当前显示' : 'Showing'} <strong>${list.length}</strong> / ${sourceEntries.length}</p>
+        </div>
         <div class="grid-2">${list.map((v) => {
           const saved = state.savedVocab.includes(v.word);
           return `<div class="card">
@@ -3059,7 +3069,16 @@
             ${v.example ? `<p class="sm" style="margin-top:6px;color:var(--navy)"><em>“${esc(v.example)}”</em>${state.langMode !== 'immersion' && v.exampleZh ? `<br><span class="muted">${esc(v.exampleZh)}</span>` : ''}</p>` : ''}
             ${v.related && v.related.length ? `<p class="sm muted" style="margin-top:4px"><strong>Related:</strong> ${v.related.map(esc).join(' · ')}</p>` : ''}
             ${v.polysemy ? `<div class="skill-box"><h4>Polysemy</h4>${v.polysemy.slice(0, 3).map((p) => `<p class="sm"><strong>${esc(p.ctx)}:</strong> ${esc(p.meaning)}</p>`).join('')}</div>` : ''}
-            ${Array.isArray(v.source) && v.source.length ? `<p class="sm muted" style="margin-top:6px">📎 ${state.uiLang === 'zh' ? '权威参考（草稿待审校）：' : 'Ref (draft): '}${v.source.map((ref) => `<a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal-dark);font-weight:600;text-decoration:underline">${esc(ref.institution)} · ${esc(ref.title)}</a>`).join(' · ')}</p>` : ''}
+            ${Array.isArray(v.source) && v.source.length ? `
+              <div class="ev-box">
+                <div class="ev-head">
+                  <span class="ev-badge">✓ ${state.uiLang === 'zh' ? '循证来源已核验 · 草稿待医师终审' : 'Source Verified · Draft'}</span>
+                  ${v.source[0].verifiedDate ? `<span class="ev-date">HTTP 200 · ${esc(v.source[0].verifiedDate)}</span>` : ''}
+                </div>
+                <div class="ev-links">
+                  ${v.source.map((ref) => `<a class="ev-link" href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(ref.institution)} · ${esc(ref.title)}</a>`).join('')}
+                </div>
+              </div>` : ''}
             <div class="vc-actions">
               <button class="mv-btn-primary sm" data-say="${esc(v.word)}">🔊 ${t('listen')}</button>
               <button class="mv-btn-ghost sm" data-save="${esc(v.word)}">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
@@ -3301,6 +3320,8 @@
     }
     const ds = document.getElementById('dictSearch');
     if (ds) ds.addEventListener('input', () => { state.dictQuery = ds.value; renderLibrary(); const n = document.getElementById('dictSearch'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+    document.getElementById('dictFilterAll')?.addEventListener('click', () => { state.dictOnlySourced = false; renderLibrary(); });
+    document.getElementById('dictFilterSourced')?.addEventListener('click', () => { state.dictOnlySourced = true; renderLibrary(); });
   }
 
   /* ==================== 5. PROGRESS (Clean Real Data + Real Timer + SM-2 SRS) ==================== */
