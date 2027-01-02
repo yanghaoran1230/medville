@@ -1196,11 +1196,11 @@
       er: 'mdl-er-shell-r1',
       obgyn: 'mdl-obgyn-shell-r1',
       peds: 'mdl-pediatrics-shell-r1',
-      ward: 'mdl-ward-shell-r1',
+      ward: 'mdl-ward-full-r1',
       cafe: 'mdl-cafe-shell-r1',
       academic: 'mdl-academic-shell-r1',
-      pharmacy: 'mdl-pharmacy-shell-r1',
-      or: 'mdl-or-shell-r1',
+      pharmacy: 'mdl-pharmacy-full-r1',
+      or: 'mdl-or-full-r1',
       lab: 'mdl-lab-shell-r1',
       apartment: 'mdl-apartment-full-r1'
     };
@@ -1217,22 +1217,22 @@
     const cal = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 0.08), [mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), new THREE.MeshBasicMaterial({ map: calTex }), mat(0xe0d8c8)]);
     cal.position.set(-4.0, 2.48, -D / 2 + 0.22); shellVis.add(cal);
 
-    // 生活感装饰细节（垃圾桶、盆栽、圆凳、地毯包边、吊灯）
-    activeGroup.add(makePlantPot(W / 2 - 0.85, -D / 2 + 0.85));
-    activeGroup.add(makePlantPot(-W / 2 + 0.85, D / 2 - 0.85));
+    // 生活感装饰细节（垃圾桶、盆栽、圆凳、地毯包边、吊灯） — moved into shellVis so full Blender rooms stay spotless!
+    shellVis.add(makePlantPot(W / 2 - 0.85, -D / 2 + 0.85));
+    shellVis.add(makePlantPot(-W / 2 + 0.85, D / 2 - 0.85));
     // Move legacy center floor rug pad into shellVis so real Blender vinyl/parquet/carpet floors stay 100% clean!
     addBox(shellVis, 5.2, 0.04, 4.0, 0, 0.02, 0.5, roomId === 'cafe' ? 0xd9c2a3 : 0xdde5e4, false);
     addBox(shellVis, 4.8, 0.05, 3.6, 0, 0.025, 0.5, roomId === 'cafe' ? 0xe8d5bc : 0xeaf0ef, false);
     const trash = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.52, 12), mat(0xd8dcdc, 0.4, 0.4));
-    trash.position.set(5.4, 0.26, -3.6); activeGroup.add(trash);
+    trash.position.set(5.4, 0.26, -3.6); shellVis.add(trash);
     // 医生滚轮圆凳
     const stoolTop = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 16), mat(0x1e5b5b));
-    stoolTop.position.set(-1.6, 0.52, 2.1); activeGroup.add(stoolTop);
+    stoolTop.position.set(-1.6, 0.52, 2.1); shellVis.add(stoolTop);
     const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 0.5, 10), mat(0xb8c2c4));
-    stoolLeg.position.set(-1.6, 0.25, 2.1); activeGroup.add(stoolLeg);
+    stoolLeg.position.set(-1.6, 0.25, 2.1); shellVis.add(stoolLeg);
 
     // 生活感建筑细节：红灭火器、暖色吊灯、Snellen 视力表、EXIT 磨砂玻璃门、玻璃药柜、骨架模型
-    activeGroup.add(makeFireExtinguisher(5.5, -4.1));
+    shellVis.add(makeFireExtinguisher(5.5, -4.1));
     // EXIT 磨砂玻璃门（点击返回 3D 医院广场，致敬 Murmur Falls！）
     const exitDoor = new THREE.Group();
     exitDoor.userData.visualGroup = new THREE.Group();
@@ -1322,7 +1322,7 @@
         cw.rotation.z = Math.PI / 2; cw.position.set(wx, 0.1, wz); cart.add(cw);
       });
       cart.position.set(4.5, 0, -2.5);
-      activeGroup.add(cart);
+      shellVis.add(cart);
     }
 
     // 候诊双椅细节（急诊/儿科/妇产）
@@ -1351,7 +1351,7 @@
         cab.add(b);
       });
       cab.position.set(-4.0, 0, -D / 2 + 0.28);
-      activeGroup.add(cab);
+      shellVis.add(cab);
     }
 
     // 咖啡厅专属：3D 吊挂黑板菜单与双人圆桌
@@ -1370,8 +1370,8 @@
     }
 
     if (roomId === 'pharmacy' || roomId === 'cafe') {
-      activeGroup.add(makePendantLamp(-1.2, 3.1, 0.2));
-      activeGroup.add(makePendantLamp(1.2, 3.1, 0.2));
+      shellVis.add(makePendantLamp(-1.2, 3.1, 0.2));
+      shellVis.add(makePendantLamp(1.2, 3.1, 0.2));
     }
     if (roomId === 'er' || roomId === 'peds') {
       const snellenMat = roomId === 'peds'
