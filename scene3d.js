@@ -1381,10 +1381,10 @@
           pl.userData.keepOnGlbReplace = true;
         }
         if (id === 'er-patient') {
-          const blanket = addBox(g, 2.04, 0.28, 1.85, 0, 1.22, 0.55, 0x5c8fa1);
+          const blanket = addBox(g, 2.04, 0.28, 1.85, 0, 1.48, 0.55, 0x5c8fa1);
           blanket.userData.keepOnGlbReplace = true;
           const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), mat(0xf0c7a5));
-          head.position.set(0, 1.42, -0.92); head.castShadow = true; head.userData.keepOnGlbReplace = true; g.add(head);
+          head.position.set(0, 1.66, -0.92); head.castShadow = true; head.userData.keepOnGlbReplace = true; g.add(head);
           animatedItems.push({ obj: head, type: 'breathe', offset: 0 });
         }
         g.position.set(id === 'er-patient' ? 0 : -3.4, 0, id === 'er-patient' ? -0.4 : -0.6);
