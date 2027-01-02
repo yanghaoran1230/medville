@@ -1828,6 +1828,168 @@
       url: 'https://www.ncbi.nlm.nih.gov/books/NBK325/',
       verifiedDate: '2027-01-03',
       httpStatus: 200
+    }],
+    // Batch 14 (2027-01-03): 23 Respiratory, Airway, Critical Care & Heart Anatomy terms (all live HTTP 200 verified; med-ventilator skipped after 404)
+    'med-systole': [{
+      institution: 'NCBI StatPearls',
+      title: 'Physiology, Cardiac Cycle',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK459353/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-septum': [{
+      institution: 'NCBI StatPearls',
+      title: 'Anatomy, Thorax, Heart',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK470256/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-vena-cava': [{
+      institution: 'NCBI StatPearls',
+      title: 'Anatomy, Thorax, Superior Vena Cava',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK507752/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-bradypnea': [{
+      institution: 'NCBI StatPearls',
+      title: 'Bradypnea',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK537306/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-hypoxemia': [{
+      institution: 'NCBI StatPearls',
+      title: 'Hypoxemia',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK551617/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-hypercapnia': [{
+      institution: 'NCBI StatPearls',
+      title: 'Hypercapnia',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK500012/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-larynx': [{
+      institution: 'NCBI StatPearls',
+      title: 'Anatomy, Head and Neck, Larynx',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK538202/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-pharynx': [{
+      institution: 'NCBI StatPearls',
+      title: 'Anatomy, Head and Neck, Pharynx',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK544262/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-pleura': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pleural Disorders',
+      url: 'https://medlineplus.gov/pleuraldisorders.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-rhinitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Allergic rhinitis',
+      url: 'https://medlineplus.gov/ency/article/000813.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-epistaxis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Nosebleed',
+      url: 'https://medlineplus.gov/ency/article/003106.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-chest-xray': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Chest x-ray',
+      url: 'https://medlineplus.gov/ency/article/003804.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-spirometry': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pulmonary function tests',
+      url: 'https://medlineplus.gov/ency/article/003853.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-abg': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Blood gases',
+      url: 'https://medlineplus.gov/ency/article/003855.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-inhaler': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'How to use an inhaler',
+      url: 'https://medlineplus.gov/ency/patientinstructions/000041.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-bronchodilator': [{
+      institution: 'NCBI StatPearls',
+      title: 'Bronchodilators',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK538282/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-corticosteroid': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Steroids',
+      url: 'https://medlineplus.gov/steroids.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-nebulizer': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'How to use a nebulizer',
+      url: 'https://medlineplus.gov/ency/patientinstructions/000006.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-intubation': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Endotracheal intubation',
+      url: 'https://medlineplus.gov/ency/article/003449.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-nasal-cannula': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Oxygen Therapy',
+      url: 'https://medlineplus.gov/oxygentherapy.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-bronchoscopy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Bronchoscopy',
+      url: 'https://medlineplus.gov/ency/article/003857.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-chest-tube': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Chest tube insertion',
+      url: 'https://medlineplus.gov/ency/article/002947.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-tracheostomy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Tracheostomy',
+      url: 'https://medlineplus.gov/ency/article/002955.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
     }]
   };
 
