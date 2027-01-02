@@ -1,0 +1,11 @@
+{
+  "job_id": "NS_CORRIDOR_R03_PROD",
+  "blend_file": "F:\\MedVille-3D\\blender\\Nurse_Station\\hospital_corridor_r3_53.blend",
+  "scene_name": "Nurse_Station",
+  "preset": "PRODUCTION",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["HC_CAM_01_Hall_Hero", "HC_CAM_02_Nurse_Station"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Production\\Nurse_Station\\Round_03"
+}
