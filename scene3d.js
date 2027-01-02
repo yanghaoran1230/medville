@@ -1076,10 +1076,10 @@
 
     scene.add(activeGroup);
 
-    camTarget.set(0, 6.2, -13.0);
+    camTarget.set(0, 7.4, -14.0);
     camYaw = 0.34;
-    camPitch = cameraMode === 'top' ? 1.15 : 0.42;
-    camDist = cameraMode === 'top' ? 56 : 48;
+    camPitch = cameraMode === 'top' ? 1.15 : 0.40;
+    camDist = cameraMode === 'top' ? 58 : 53;
   }
 
   /* ==================== 2. v4 真实有人味的 9 间剖面室 ==================== */
@@ -1188,10 +1188,10 @@
       loadModelById(ROOM_SHELL_MODELS[roomId], shellHost, { scale: 1.0 });
     }
 
-    // 高对比度 JAN 2027 墙面日历
+    // Move legacy JAN 2027 wall calendar into shellVis so it never clips Blender backwall features
     const calTex = makePosterTexture('JAN 2027', ['M  T  W  T  F  S', ' 4  5  6  7  8  9', '11 12 13 14 15 16'], '#8e2d24', '#ffffff');
     const cal = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 0.08), [mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), new THREE.MeshBasicMaterial({ map: calTex }), mat(0xe0d8c8)]);
-    cal.position.set(-4.0, 2.48, -D / 2 + 0.22); activeGroup.add(cal);
+    cal.position.set(-4.0, 2.48, -D / 2 + 0.22); shellVis.add(cal);
 
     // 生活感装饰细节（垃圾桶、盆栽、圆凳、地毯包边、吊灯）
     activeGroup.add(makePlantPot(W / 2 - 0.85, -D / 2 + 0.85));
@@ -1350,11 +1350,14 @@
       activeGroup.add(makePendantLamp(1.2, 3.1, 0.2));
     }
     if (roomId === 'er' || roomId === 'peds') {
+      const snellenMat = roomId === 'peds'
+        ? new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
+        : [mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), new THREE.MeshBasicMaterial({ map: makeSnellenTexture() }), mat(0xe0d8c8)];
       const snellen = new THREE.Mesh(
         new THREE.BoxGeometry(0.95, 1.45, 0.08),
-        [mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), mat(0xe0d8c8), new THREE.MeshBasicMaterial({ map: makeSnellenTexture() }), mat(0xe0d8c8)]
+        snellenMat
       );
-      snellen.position.set(5.2, 2.2, -D / 2 + 0.24);
+      snellen.position.set(roomId === 'peds' ? 3.8 : 5.2, 2.2, -D / 2 + 0.24);
       activeGroup.add(snellen);
       registerInteractable(snellen, {
         type: 'eyetest', id: 'snellen-chart',
@@ -1501,9 +1504,13 @@
           'cf-spikes': ['SPIKES GUIDE', ['S  Setting up', 'P  Perception', 'I  Invitation', 'K/E/S Plain + Empathy'], '#b57c3a'],
           'ac-imrad': ['IMRaD PAPER WALL', ['I  Background / Gap', 'M  Methods (Past)', 'R  Results (HR / P)', 'D  Discussion / Reply'], '#455f78']
         }[id] || ['CLINICAL GUIDE', ['Tap to read'], '#1e5b5b'];
+        const hideLegacyBoard = id === 'cf-spikes' || id === 'ac-imrad';
+        const boardMat = hideLegacyBoard
+          ? new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
+          : [mat(0xdfd7c8), mat(0xdfd7c8), mat(0xdfd7c8), mat(0xdfd7c8), new THREE.MeshBasicMaterial({ map: makePosterTexture(cfg[0], cfg[1], cfg[2]) }), mat(0xdfd7c8)];
         const board = new THREE.Mesh(
           new THREE.BoxGeometry(3.25, 1.95, 0.14),
-          [mat(0xdfd7c8), mat(0xdfd7c8), mat(0xdfd7c8), mat(0xdfd7c8), new THREE.MeshBasicMaterial({ map: makePosterTexture(cfg[0], cfg[1], cfg[2]) }), mat(0xdfd7c8)]
+          boardMat
         );
         board.position.y = 2.38; g.add(board);
         g.position.set(0, 0, -D / 2 + 0.24);
@@ -1892,10 +1899,12 @@
 
     scene.add(activeGroup);
 
-    camTarget.set(roomId === 'er' ? 0.9 : 0, 1.5, -0.3);
-    camYaw = 0.52;
-    camPitch = cameraMode === 'top' ? 1.18 : 0.5;
-    camDist = cameraMode === 'top' ? (roomId === 'er' ? 21.5 : 19.5) : (roomId === 'er' ? 20.5 : 17.8);
+    const roomTargetX = roomId === 'er' ? 0.8 : (roomId === 'cafe' || roomId === 'academic' ? 0.0 : 0.0);
+    const roomTargetY = roomId === 'academic' ? 2.1 : 1.7;
+    camTarget.set(roomTargetX, roomTargetY, -0.8);
+    camYaw = roomId === 'academic' ? 0.36 : 0.48;
+    camPitch = cameraMode === 'top' ? 1.18 : 0.44;
+    camDist = cameraMode === 'top' ? (roomId === 'er' ? 21.5 : 19.5) : (roomId === 'er' ? 20.8 : 18.6);
   }
 
   function updateQuestArrowPosition() {
