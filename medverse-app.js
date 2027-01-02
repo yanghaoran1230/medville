@@ -3353,6 +3353,22 @@
             </div>`;
         })()}
 
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div>
+              <div class="mv-kicker">${state.uiLang === 'zh' ? '每日 5 分钟热身 · QUICK SHIFT WARM-UP' : '5-MINUTE SHIFT WARM-UP'}</div>
+              <h3 style="color:var(--navy);margin-top:2px">⏱️ ${state.uiLang === 'zh' ? '今日 5 分钟晨交班热身（不用选择，按顺序点）' : 'Today’s 5-Min Shift Warm-Up'}</h3>
+            </div>
+            <button class="mv-btn-primary sm" id="btnStartWarmup">🚀 ${state.uiLang === 'zh' ? '一键开始热身' : 'Start Warm-Up'}</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">
+            <button class="vocab-mini" data-warmup-step="findit"><strong>1 · 🎧 听音寻物 (1 min)</strong><span>${state.uiLang === 'zh' ? 'ER 快速练 5 词' : 'ER 5-item By ear'}</span></button>
+            <button class="vocab-mini" data-warmup-step="srs"><strong>2 · 🔁 闪卡复习 (2 min)</strong><span>${dueCount} ${state.uiLang === 'zh' ? '张待复习' : 'due cards'}</span></button>
+            <button class="vocab-mini" data-warmup-step="register"><strong>3 · ⇄ 口述↔病历 (1 min)</strong><span>${state.uiLang === 'zh' ? '练 2 组语域转换' : '2 Register Bridge pairs'}</span></button>
+            <button class="vocab-mini" data-warmup-step="sbar"><strong>4 · 📝 SBAR 交班 (1 min)</strong><span>${state.uiLang === 'zh' ? '四要素自检收尾' : '4-element checklist'}</span></button>
+          </div>
+        </div>
+
         <div class="grid-2" style="margin-bottom:16px">
           <div class="card">
             <h3 style="color:var(--navy);margin-bottom:10px">${state.uiLang === 'zh' ? '今日推荐学习计划（自适应）' : 'Daily Learning Plan (Adaptive)'}</h3>
@@ -3466,6 +3482,25 @@
     `;
 
     el.querySelectorAll('[data-plan-go]').forEach((b) => b.addEventListener('click', () => navigate(b.dataset.planGo, { tab: b.dataset.planTab, sub: b.dataset.planSub })));
+    document.getElementById('btnStartWarmup')?.addEventListener('click', () => {
+      navigate('world', { room: 'er' });
+      setWorldMode('findit');
+      startFindIt('er', true, 5);
+    });
+    el.querySelectorAll('[data-warmup-step]').forEach((b) => b.addEventListener('click', () => {
+      const s = b.dataset.warmupStep;
+      if (s === 'findit') {
+        navigate('world', { room: 'er' });
+        setWorldMode('findit');
+        startFindIt('er', true, 5);
+      } else if (s === 'srs') {
+        document.getElementById('srsCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (s === 'register') {
+        navigate('practice', { sub: 'register' });
+      } else if (s === 'sbar') {
+        navigate('practice', { sub: 'sbar' });
+      }
+    }));
     el.querySelectorAll('[data-plan-unit]').forEach((b) => b.addEventListener('click', () => navigate('learn', { sub: 'academy', unitId: b.dataset.planUnit })));
 
     const sc = document.getElementById('srsCard');
