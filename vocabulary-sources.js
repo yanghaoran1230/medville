@@ -2019,6 +2019,13 @@
       url: 'https://medlineplus.gov/ency/article/003449.htm',
       verifiedDate: '2027-01-03',
       httpStatus: 200
+    }],
+    'med-stomach': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Stomach Disorders',
+      url: 'https://medlineplus.gov/stomachdisorders.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
     }]
   };
 
