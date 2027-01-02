@@ -1,0 +1,11 @@
+{
+  "job_id": "PHARMACY_R02_PROD",
+  "blend_file": "F:\\MedVille-Art\\blender\\scenes\\pharmacy\\pharmacy_r2_53.blend",
+  "scene_name": "PHARMACY",
+  "preset": "PRODUCTION",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["PH_CAM_01_Hero_Wide"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Production\\Pharmacy\\Round_02"
+}
