@@ -1528,7 +1528,7 @@
           'cf-spikes': ['SPIKES GUIDE', ['S  Setting up', 'P  Perception', 'I  Invitation', 'K/E/S Plain + Empathy'], '#b57c3a'],
           'ac-imrad': ['IMRaD PAPER WALL', ['I  Background / Gap', 'M  Methods (Past)', 'R  Results (HR / P)', 'D  Discussion / Reply'], '#455f78']
         }[id] || ['CLINICAL GUIDE', ['Tap to read'], '#1e5b5b'];
-        const hideLegacyBoard = id === 'cf-spikes' || id === 'ac-imrad';
+        const hideLegacyBoard = id === 'cf-spikes' || id === 'ac-imrad' || id === 'ph-poster' || id === 'or-poster';
         const boardMat = hideLegacyBoard
           ? new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
           : [mat(0xdfd7c8), mat(0xdfd7c8), mat(0xdfd7c8), mat(0xdfd7c8), new THREE.MeshBasicMaterial({ map: makePosterTexture(cfg[0], cfg[1], cfg[2]) }), mat(0xdfd7c8)];
@@ -1586,13 +1586,14 @@
       }
 
       if (id === 'or-table') {
-        const tblVis = new THREE.Group();
-        g.userData.visualGroup = tblVis;
-        g.add(tblVis);
-        addBox(tblVis, 1.32, 0.72, 2.85, 0, 0.36, 0, 0x3b6e8a);
-        addBox(tblVis, 1.28, 0.22, 2.78, 0, 0.82, 0, 0x5da2bd);
-        g.position.set(-2.6, 0, 0.2);
-        loadModelById('mdl-or-table-r1', g, { scale: 1.45 });
+        // Real Blender surgical tables are built into or_full_r1.glb — keep invisible clickable hitbox only!
+        const hitBox = new THREE.Mesh(
+          new THREE.BoxGeometry(1.6, 1.2, 2.8),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
+        );
+        hitBox.position.set(0, 0.6, 0);
+        g.add(hitBox);
+        g.position.set(-2.2, 0, 0.6);
         return { mesh: g, yOffset: 1.85 };
       }
 
@@ -1847,16 +1848,28 @@
       }
 
       const preset = {
-        'ph-thin': [-3.6, -1.0, 0xb44437],
-        'ph-diuretic': [-3.4, 1.8, 0x3b8566],
-        'ph-insulin': [3.4, -1.0, 0x457b9d],
-        'ph-cuff': [3.5, 1.8, 0xd49424],
-        'wd-ankles': [3.2, -0.8, 0xe8c3a5],
-        'wd-echo': [-3.2, 2.0, 0x4a6978],
-        'wd-scale': [3.2, 2.0, 0x9aa9ac],
+        'ph-thin': [-1.8, -1.0, 0xb44437],
+        'ph-diuretic': [-2.6, 0.4, 0x3b8566],
+        'ph-insulin': [1.8, -1.0, 0x457b9d],
+        'ph-cuff': [2.2, 0.8, 0xd49424],
+        'wd-ankles': [1.6, -0.5, 0xe8c3a5],
+        'wd-echo': [-2.4, 1.4, 0x4a6978],
+        'wd-scale': [1.5, 1.8, 0x9aa9ac],
         'ac-mic': [-3.2, 0.6, 0x806046],
         'ac-poster': [3.2, -0.4, 0x1e5b5b]
       }[id] || [0, 0, 0x1e5b5b];
+
+      if (id === 'ph-thin' || id === 'ph-diuretic' || id === 'ph-insulin' || id === 'ph-cuff') {
+        // Full pharmacy shelves & stocked boxes are built into pharmacy_full_r1.glb — keep invisible clickable hitbox only!
+        const hitBox = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 1.5, 1.2),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
+        );
+        hitBox.position.set(0, 0.75, 0);
+        g.add(hitBox);
+        g.position.set(preset[0], 0, preset[1]);
+        return { mesh: g, yOffset: 1.85 };
+      }
 
       if (id === 'ac-poster') {
         const panel = new THREE.Mesh(new THREE.BoxGeometry(2.25, 2.65, 0.12), [mat(0xdad3c6), mat(0xdad3c6), mat(0xdad3c6), mat(0xdad3c6), new THREE.MeshBasicMaterial({ map: makePosterTexture('POSTER PITCH', ['HR 0.66', '95% CI 0.51–0.85', 'P = 0.001'], '#1e5b5b', '#ffffff') }), mat(0xdad3c6)]);
