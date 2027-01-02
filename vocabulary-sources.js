@@ -764,6 +764,147 @@
       url: 'https://medlineplus.gov/pinkeye.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 7 (20 live-verified HTTP 200 OK sources on 2027-01-02)
+    'med-thyroid': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Thyroid Diseases',
+      url: 'https://medlineplus.gov/thyroiddiseases.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hypothyroidism': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hypothyroidism',
+      url: 'https://medlineplus.gov/hypothyroidism.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hyperthyroidism': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hyperthyroidism',
+      url: 'https://medlineplus.gov/hyperthyroidism.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-gerd': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'GERD',
+      url: 'https://medlineplus.gov/gerd.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-obesity': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Obesity',
+      url: 'https://medlineplus.gov/obesity.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-leukemia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Leukemia',
+      url: 'https://medlineplus.gov/leukemia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-lymphoma': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Lymphoma',
+      url: 'https://medlineplus.gov/lymphoma.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-tia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Transient Ischemic Attack',
+      url: 'https://medlineplus.gov/transientischemicattack.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-embolism': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pulmonary Embolism',
+      url: 'https://medlineplus.gov/pulmonaryembolism.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-respiratory-failure': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Respiratory Failure',
+      url: 'https://medlineplus.gov/respiratoryfailure.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-atelectasis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Collapsed Lung / Atelectasis',
+      url: 'https://medlineplus.gov/collapsedlung.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pleural-effusion': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pleural Disorders',
+      url: 'https://medlineplus.gov/pleuraldisorders.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hypoglycemia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hypoglycemia',
+      url: 'https://medlineplus.gov/hypoglycemia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hyperglycemia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hyperglycemia',
+      url: 'https://medlineplus.gov/hyperglycemia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-dka': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Diabetic Ketoacidosis',
+      url: 'https://medlineplus.gov/ency/article/000320.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-metformin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Metformin',
+      url: 'https://medlineplus.gov/druginfo/meds/a696005.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-morphine': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Morphine',
+      url: 'https://medlineplus.gov/druginfo/meds/a682133.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-fentanyl': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Fentanyl',
+      url: 'https://medlineplus.gov/druginfo/meds/a605043.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-naloxone': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Naloxone',
+      url: 'https://medlineplus.gov/druginfo/meds/a612022.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-epinephrine': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Epinephrine Injection',
+      url: 'https://medlineplus.gov/druginfo/meds/a603002.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
