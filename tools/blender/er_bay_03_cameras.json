@@ -1,0 +1,80 @@
+{
+  "scene_id": "ER_BAY_03",
+  "scene_name": "Emergency Department — Bay 3",
+  "root_collection": "ER_BAY_03_MASTER",
+  "units": "METERS",
+  "default_blender_version": "5.3.1",
+  "cameras": [
+    {
+      "name": "ERB3_CAM_00_MASTER",
+      "type": "PERSP",
+      "lens_mm": 35.0,
+      "sensor_width_mm": 36.0,
+      "location": [0.0, -3.65, 1.52],
+      "target": [0.0, 1.45, 1.15],
+      "purpose": "Primary wide view: full bay, stretcher, headwall gas system, monitor, cart, curtain, and floor clearance"
+    },
+    {
+      "name": "ERB3_CAM_01_BED_3Q",
+      "type": "PERSP",
+      "lens_mm": 50.0,
+      "sensor_width_mm": 36.0,
+      "location": [2.05, -2.05, 1.38],
+      "target": [0.0, 0.25, 0.85],
+      "purpose": "Three-quarter front bed check: mattress, rails, hydraulic base, brake pedal, casters, bedding"
+    },
+    {
+      "name": "ERB3_CAM_02_MONITOR",
+      "type": "PERSP",
+      "lens_mm": 85.0,
+      "sensor_width_mm": 36.0,
+      "location": [-1.25, -1.15, 1.58],
+      "target": [-1.05, 1.35, 1.55],
+      "purpose": "Close-up of patient monitor bezel, waveforms (ECG/SpO2/Resp), knobs, articulated arm, and cable routing"
+    },
+    {
+      "name": "ERB3_CAM_03_WALL_SYSTEM",
+      "type": "PERSP",
+      "lens_mm": 50.0,
+      "sensor_width_mm": 36.0,
+      "location": [0.25, -1.65, 1.42],
+      "target": [0.0, 2.05, 1.32],
+      "purpose": "Headwall medical gas outlets (O2/Air/Vac), duplex emergency power, suction canisters, diagnostic board"
+    },
+    {
+      "name": "ERB3_CAM_04_CART",
+      "type": "PERSP",
+      "lens_mm": 50.0,
+      "sensor_width_mm": 36.0,
+      "location": [0.65, -1.55, 1.25],
+      "target": [1.85, 0.55, 0.78],
+      "purpose": "Treatment/crash cart close-up: drawer seams, pulls, caster contact, sharps/suction side accessories"
+    },
+    {
+      "name": "ERB3_CAM_05_CEILING",
+      "type": "PERSP",
+      "lens_mm": 35.0,
+      "sensor_width_mm": 36.0,
+      "location": [0.0, -2.85, 1.15],
+      "target": [0.0, 1.25, 2.95],
+      "purpose": "Ceiling grid, linear/recessed lighting, HVAC diffuser, fire sprinkler, curtain track & boom mount"
+    },
+    {
+      "name": "ERB3_CAM_06_TOP",
+      "type": "ORTHO",
+      "ortho_scale": 8.4,
+      "location": [0.0, -0.35, 6.2],
+      "target": [0.0, -0.35, 0.0],
+      "purpose": "Orthographic top-down layout check: bed/cart/IV clearances and egress walkway width"
+    },
+    {
+      "name": "ERB3_CAM_07_INTERACTION",
+      "type": "PERSP",
+      "lens_mm": 35.0,
+      "sensor_width_mm": 36.0,
+      "location": [-1.45, -0.85, 1.56],
+      "target": [0.15, 0.35, 1.08],
+      "purpose": "Clinician bedside POV matching real MedVille learning/inspection interaction angle"
+    }
+  ]
+}
