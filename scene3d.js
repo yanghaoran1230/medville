@@ -1088,17 +1088,27 @@
       roomId === 'academic' ? makeTileTexture('#e9edf2', 'rgba(30,91,91,0.12)', 5) :
       makeTileTexture('#f2ece1', 'rgba(150,136,112,0.18)', 5);
 
+    const shellVis = new THREE.Group();
+    shellVis.name = 'ProceduralRoomShell';
+    activeGroup.add(shellVis);
     const floor = new THREE.Mesh(
       new THREE.BoxGeometry(W, 0.28, D),
       new THREE.MeshStandardMaterial({ map: floorTex, roughness: roomId === 'ward' || roomId === 'cafe' || roomId === 'apartment' ? 0.62 : 0.48, metalness: 0.04 })
     );
     floor.position.y = -0.14; floor.receiveShadow = true;
-    activeGroup.add(floor);
-    groundMesh = floor;
+    shellVis.add(floor);
+    // Keep invisible raycast floor plane always active even when Blender shell replaces shellVis
+    const rayFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(W, D),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    rayFloor.rotation.x = -Math.PI / 2; rayFloor.position.y = 0.01;
+    activeGroup.add(rayFloor);
+    groundMesh = rayFloor;
 
     const wallColor = roomId === 'pharmacy' ? 0xe5efe9 : roomId === 'cafe' ? 0xf6e9d7 : roomId === 'lab' || roomId === 'or' ? 0xe2ebf0 : roomId === 'peds' ? 0xfcf2e5 : roomId === 'obgyn' ? 0xf8ebec : roomId === 'academic' ? 0xe4e8ed : 0xf4ede1;
-    addBox(activeGroup, W, 3.9, 0.3, 0, 1.95, -D / 2, wallColor);
-    addBox(activeGroup, 0.3, 3.9, D, -W / 2, 1.95, 0, wallColor);
+    addBox(shellVis, W, 3.9, 0.3, 0, 1.95, -D / 2, wallColor);
+    addBox(shellVis, 0.3, 3.9, D, -W / 2, 1.95, 0, wallColor);
     // 护墙板腰线（Murmur Falls 经典鼠尾草绿 / 临床灰蓝分区墙面）
     const wainscotColor =
       roomId === 'pharmacy' ? 0xcad8cf :
@@ -1107,18 +1117,18 @@
       roomId === 'peds' ? 0xf0d5ba :
       roomId === 'obgyn' ? 0xe8cdd2 :
       0xcfd8d6;
-    addBox(activeGroup, W, 1.05, 0.32, 0, 0.525, -D / 2 + 0.01, wainscotColor, false);
-    addBox(activeGroup, 0.32, 1.05, D, -W / 2 + 0.01, 0.525, 0, wainscotColor, false);
-    addBox(activeGroup, W, 0.24, 0.36, 0, 0.12, -D / 2 + 0.03, 0xb8aa92, false);
-    addBox(activeGroup, 0.36, 0.24, D, -W / 2 + 0.03, 0.12, 0, 0xb8aa92, false);
-    addBox(activeGroup, W, 0.09, 0.36, 0, 1.06, -D / 2 + 0.03, 0xfaf7f0, false);
-    addBox(activeGroup, 0.36, 0.09, D, -W / 2 + 0.03, 1.06, 0, 0xfaf7f0, false);
-    addBox(activeGroup, W + 0.1, 0.12, 0.36, 0, 3.94, -D / 2, 0xb8aa92, false);
-    addBox(activeGroup, 0.36, 0.12, D + 0.1, -W / 2, 3.94, 0, 0xb8aa92, false);
+    addBox(shellVis, W, 1.05, 0.32, 0, 0.525, -D / 2 + 0.01, wainscotColor, false);
+    addBox(shellVis, 0.32, 1.05, D, -W / 2 + 0.01, 0.525, 0, wainscotColor, false);
+    addBox(shellVis, W, 0.24, 0.36, 0, 0.12, -D / 2 + 0.03, 0xb8aa92, false);
+    addBox(shellVis, 0.36, 0.24, D, -W / 2 + 0.03, 0.12, 0, 0xb8aa92, false);
+    addBox(shellVis, W, 0.09, 0.36, 0, 1.06, -D / 2 + 0.03, 0xfaf7f0, false);
+    addBox(shellVis, 0.36, 0.09, D, -W / 2 + 0.03, 1.06, 0, 0xfaf7f0, false);
+    addBox(shellVis, W + 0.1, 0.12, 0.36, 0, 3.94, -D / 2, 0xb8aa92, false);
+    addBox(shellVis, 0.36, 0.12, D + 0.1, -W / 2, 3.94, 0, 0xb8aa92, false);
 
     // 阳光格子窗 + 窗帘 + 斜射阳光光束
     const winMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.85, 2.6), new THREE.MeshBasicMaterial({ map: makeWindowTexture() }));
-    winMesh.position.set(-W / 2 + 0.04, 2.25, 0.9); activeGroup.add(winMesh);
+    winMesh.position.set(-W / 2 + 0.04, 2.25, 0.9); shellVis.add(winMesh);
     // Soft exterior courtyard foliage backdrop outside window (eliminates white fog void)
     const extCanvas = document.createElement('canvas'); extCanvas.width = 128; extCanvas.height = 96;
     const ectx = extCanvas.getContext('2d');
@@ -1132,16 +1142,25 @@
     );
     extBackdrop.rotation.y = Math.PI / 2;
     extBackdrop.position.set(-W / 2 - 1.15, 2.25, 0.9);
-    activeGroup.add(extBackdrop);
-    addBox(activeGroup, 0.18, 2.3, 0.38, -W / 2 + 0.24, 2.1, -0.55, 0xfaf7f0, false);
-    addBox(activeGroup, 0.18, 2.3, 0.38, -W / 2 + 0.24, 2.1, 2.35, 0xfaf7f0, false);
+    shellVis.add(extBackdrop);
+    addBox(shellVis, 0.18, 2.3, 0.38, -W / 2 + 0.24, 2.1, -0.55, 0xfaf7f0, false);
+    addBox(shellVis, 0.18, 2.3, 0.38, -W / 2 + 0.24, 2.1, 2.35, 0xfaf7f0, false);
     const sunBeam = new THREE.Mesh(
       new THREE.PlaneGeometry(3.8, 2.6),
       new THREE.MeshBasicMaterial({ color: 0xfff7dc, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
     );
     sunBeam.rotation.x = -Math.PI / 2;
     sunBeam.position.set(-3.2, 0.04, 0.9);
-    activeGroup.add(sunBeam);
+    shellVis.add(sunBeam);
+
+    // Pilot full-room Blender 5.3.1 architectural shell (glossy teal glass backwall, stainless door, NFPA 99 gases)
+    if (roomId === 'anesthesia') {
+      const shellHost = new THREE.Group();
+      shellHost.name = 'BlenderAnesthesiaShellHost';
+      shellHost.userData.visualGroup = shellVis;
+      activeGroup.add(shellHost);
+      loadModelById('mdl-anesthesia-shell-r1', shellHost, { scale: 1.0 });
+    }
 
     // 高对比度 JAN 2027 墙面日历
     const calTex = makePosterTexture('JAN 2027', ['M  T  W  T  F  S', ' 4  5  6  7  8  9', '11 12 13 14 15 16'], '#8e2d24', '#ffffff');

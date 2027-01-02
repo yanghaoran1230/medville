@@ -981,12 +981,35 @@
     return WORLD.mainStoryline.steps.find((s) => !state.completedStorySteps.includes(s.id)) || WORLD.mainStoryline.steps[0];
   }
 
+  function showRoomCyclesPreview(roomId) {
+    const PREVIEW_IDS = new Set(['town', 'er', 'corridor', 'pharmacy', 'or', 'apartment', 'ward', 'lab', 'anesthesia', 'peds', 'obgyn', 'cafe', 'academic']);
+    if (!PREVIEW_IDS.has(roomId)) return;
+    const stage = document.querySelector('.vh-center');
+    if (!stage) return;
+    let el = document.getElementById('roomPreviewFlash');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'roomPreviewFlash';
+      stage.appendChild(el);
+    }
+    const loc = DATA.campusLocations.find((x) => x.id === roomId);
+    const title = loc ? `${loc.name}${state.langMode !== 'immersion' && loc.zh ? ' · ' + loc.zh : ''}` : roomId.toUpperCase();
+    el.innerHTML = `<img src="assets/scene_previews/${roomId}.jpg" alt="${esc(title)}" /><div class="rpf-badge">Blender 5.3.1 Cycles 实景 · ${esc(title)}</div>`;
+    el.classList.remove('fade-out', 'hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => {
+      el.classList.add('fade-out');
+      el._t2 = setTimeout(() => el.classList.add('hidden'), 450);
+    }, 850);
+  }
+
   function enterWorld(roomId) {
     if (roomId) state.vhRoom = roomId;
     if (!state.roomsVisited.includes(state.vhRoom)) state.roomsVisited.push(state.vhRoom);
     updateRailCollapseUI();
     renderWorldLeft();
     renderWorldRightEmpty();
+    if (roomId) showRoomCyclesPreview(state.vhRoom);
 
     const welcome = document.getElementById('worldWelcome');
     if (welcome) welcome.classList.toggle('hidden', state.welcomeDismissed || state.vhRoom !== 'town');
@@ -1084,12 +1107,15 @@
     }
 
     if (state.vhLeftTab === 'map') {
-      body.innerHTML = DATA.campusLocations.map((l) => `
-        <button class="vh-loc-btn ${l.id === state.vhRoom ? 'active' : ''}" data-loc="${l.id}">
-          <span class="loc-ic">${l.icon}</span>
-          <div><strong>${esc(l.name)}</strong>${state.langMode !== 'immersion' ? `<span>${esc(l.zh)}</span>` : ''}</div>
-        </button>
-      `).join('');
+      const PREVIEW_IDS = new Set(['town', 'er', 'corridor', 'pharmacy', 'or', 'apartment', 'ward', 'lab', 'anesthesia', 'peds', 'obgyn', 'cafe', 'academic']);
+      body.innerHTML = DATA.campusLocations.map((l) => {
+        const hasPreview = PREVIEW_IDS.has(l.id);
+        return `
+        <button class="vh-loc-btn ${hasPreview ? 'has-preview' : ''} ${l.id === state.vhRoom ? 'active' : ''}" data-loc="${l.id}">
+          ${hasPreview ? `<img class="vh-loc-thumb" src="assets/scene_previews/${l.id}.jpg" alt="${esc(l.name)}" loading="lazy" />` : `<span class="loc-ic">${l.icon}</span>`}
+          <div class="vh-loc-meta"><strong>${esc(l.name)}</strong>${state.langMode !== 'immersion' ? `<span>${esc(l.zh)}</span>` : ''}</div>
+        </button>`;
+      }).join('');
       body.querySelectorAll('[data-loc]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const item = DATA.campusLocations.find((x) => x.id === btn.dataset.loc);
