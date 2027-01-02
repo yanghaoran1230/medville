@@ -905,6 +905,168 @@
       url: 'https://medlineplus.gov/druginfo/meds/a603002.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 8: Core Laboratory Tests (23 live-verified HTTP 200 OK sources on 2027-01-02)
+    'med-troponin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Troponin Test',
+      url: 'https://medlineplus.gov/lab-tests/troponin-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-albumin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Albumin Blood Test',
+      url: 'https://medlineplus.gov/lab-tests/albumin-blood-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-bilirubin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Bilirubin Blood Test',
+      url: 'https://medlineplus.gov/lab-tests/bilirubin-blood-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-creatinine': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Creatinine Test',
+      url: 'https://medlineplus.gov/lab-tests/creatinine-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-bun': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'BUN (Blood Urea Nitrogen)',
+      url: 'https://medlineplus.gov/lab-tests/bun-blood-urea-nitrogen/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pt': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Prothrombin Time Test and INR',
+      url: 'https://medlineplus.gov/lab-tests/prothrombin-time-test-and-inr-ptinr/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-inr': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Prothrombin Time Test and INR',
+      url: 'https://medlineplus.gov/lab-tests/prothrombin-time-test-and-inr-ptinr/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hba1c': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hemoglobin A1c (HbA1c) Test',
+      url: 'https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cbc': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Complete Blood Count (CBC)',
+      url: 'https://medlineplus.gov/lab-tests/complete-blood-count-cbc/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cmp': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Comprehensive Metabolic Panel (CMP)',
+      url: 'https://medlineplus.gov/lab-tests/comprehensive-metabolic-panel-cmp/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-tsh': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'TSH Test',
+      url: 'https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-esr': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'ESR Test',
+      url: 'https://medlineplus.gov/lab-tests/erythrocyte-sedimentation-rate-esr/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-crp': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'CRP Test',
+      url: 'https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ferritin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Ferritin Blood Test',
+      url: 'https://medlineplus.gov/lab-tests/ferritin-blood-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-lipase': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Lipase Tests',
+      url: 'https://medlineplus.gov/lab-tests/lipase-tests/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-d-dimer': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'D-Dimer Test',
+      url: 'https://medlineplus.gov/lab-tests/d-dimer-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-bnp': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Natriuretic Peptide Tests (BNP)',
+      url: 'https://medlineplus.gov/lab-tests/natriuretic-peptide-tests-bnp-nt-probnp/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-lactate': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Lactate Test',
+      url: 'https://medlineplus.gov/lab-tests/lactate-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cholesterol': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cholesterol Levels',
+      url: 'https://medlineplus.gov/lab-tests/cholesterol-levels/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hemoglobin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hemoglobin Test',
+      url: 'https://medlineplus.gov/lab-tests/hemoglobin-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hematocrit': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hematocrit Test',
+      url: 'https://medlineplus.gov/lab-tests/hematocrit-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-sodium': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Sodium Blood Test',
+      url: 'https://medlineplus.gov/lab-tests/sodium-blood-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-potassium': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Potassium Blood Test',
+      url: 'https://medlineplus.gov/lab-tests/potassium-blood-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
