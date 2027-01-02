@@ -1824,7 +1824,7 @@
 
     body.innerHTML = `
       <div class="vc-head">
-        <div class="mv-kicker">${npc ? 'CHARACTER · NPC' : (erAct ? erAct.tier + ' OBJECT' : 'DISCOVERABLE OBJECT')}</div>
+        <div class="mv-kicker">${npc ? (state.uiLang === 'zh' ? '人物 · NPC' : 'CHARACTER · NPC') : (erAct ? erAct.tier + (state.uiLang === 'zh' ? ' 核心物品' : ' OBJECT') : (state.uiLang === 'zh' ? '可探索物品' : 'DISCOVERABLE OBJECT'))}</div>
         <div class="vc-word">${esc(npc ? npc.name : term)}</div>
         <div class="vc-meta">${esc(npc ? `${npc.role} · Age ${npc.age}` : (item.ipa || state.vhRoom.toUpperCase()))}</div>
       </div>
@@ -2407,7 +2407,7 @@
         ${isComm ? renderCommScenarios() : `
         <div class="sim-layout">
           <div class="card">
-            <div class="mv-kicker" style="margin-bottom:8px">FIXED CASES</div>
+            <div class="mv-kicker" style="margin-bottom:8px">${state.uiLang === 'zh' ? '固定教学病例' : 'FIXED CASES'}</div>
             ${DATA.simulations.map((s) => `
               <button class="vocab-mini" style="margin-bottom:7px;${s.id === c.id ? 'border-color:var(--teal);background:var(--ice)' : ''}" data-scase="${s.id}">
                 <strong>${esc(s.code)} — ${esc(s.name)}</strong>
@@ -2415,9 +2415,9 @@
               </button>
             `).join('')}
             <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px">
-              <div class="mv-kicker">CASE FACTS (FIXED)</div>
+              <div class="mv-kicker">${state.uiLang === 'zh' ? '固定病例信息' : 'CASE FACTS (FIXED)'}</div>
               <ul class="sm muted" style="margin:6px 0 0 16px">${c.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-              <button class="mv-btn-ghost sm" style="width:100%;margin-top:10px" id="pRestart">↺ Restart</button>
+              <button class="mv-btn-ghost sm" style="width:100%;margin-top:10px" id="pRestart">${state.uiLang === 'zh' ? '↺ 重新开始' : '↺ Restart'}</button>
             </div>
           </div>
 
@@ -2444,12 +2444,12 @@
                 ${state.simTranscript.map((m) => `
                   <div class="sim-bubble ${m.role}">
                     ${m.role === 'patient' ? `<strong>${esc(c.name)}:</strong> ${tokenizeSentence(m.text)} <button class="mv-btn-ghost sm" style="margin-left:6px;padding:1px 6px" data-psay="${esc(m.text)}">🔊</button>`
-                      : m.role === 'coach' ? `<strong>Feedback:</strong> ${esc(m.text)}`
-                      : `<strong>You:</strong> ${esc(m.text)}`}
+                      : m.role === 'coach' ? `<strong>${state.uiLang === 'zh' ? '反馈：' : 'Feedback:'}</strong> ${esc(m.text)}`
+                      : `<strong>${state.uiLang === 'zh' ? '你：' : 'You:'}</strong> ${esc(m.text)}`}
                   </div>
                 `).join('')}
               </div>
-              <p class="sm" style="color:var(--teal-dark);font-weight:600;margin-bottom:6px">Step goal: ${esc(stage.prompt)}</p>
+              <p class="sm" style="color:var(--teal-dark);font-weight:600;margin-bottom:6px">${state.uiLang === 'zh' ? '本步目标：' : 'Step goal: '}${esc(stage.prompt)}</p>
 
               ${!isVoice ? stage.options.map((opt, idx) => `<button class="dlg-opt" data-popt="${idx}">${esc(opt.text)}</button>`).join('') : `
                 <div class="sim-input-row">
@@ -2528,7 +2528,7 @@
             <p class="sm muted" style="margin-top:5px"><strong>Your task:</strong> ${esc(rp.task)}</p>
             <textarea id="rp-in-${sc.id}" rows="2" placeholder="Type your English clinical reply here..." style="width:100%;margin-top:5px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;font-family:inherit;resize:vertical"></textarea>
             <div class="vc-actions" style="margin-top:5px">
-              <button class="mv-btn-primary sm" data-rp-check="${sc.id}">Check Key Concepts</button>
+              <button class="mv-btn-primary sm" data-rp-check="${sc.id}">${state.uiLang === 'zh' ? '检查关键要点' : 'Check Key Concepts'}</button>
               <button class="mv-btn-ghost sm" data-csay="${esc(rp.modelReply)}" data-cacc="${esc(npc ? npc.accent : '')}">🔊 ${state.uiLang === 'zh' ? '听参考回答' : 'Model Answer'}</button>
             </div>
             <div id="rp-fb-${sc.id}" class="sm" style="margin-top:6px"></div>
@@ -2650,14 +2650,15 @@
   /* ==================== 4. LIBRARY (Unified Searchable Reference) ==================== */
   function renderLibrary() {
     const el = document.getElementById('view-library');
+    const isZh = state.uiLang === 'zh';
     const tabs = [
-      ['dictionary', 'Dictionary'],
-      ['roots', 'Word Roots'],
-      ['expressions', 'Phrasebook'],
-      ['grammar', 'Grammar'],
-      ['abbreviations', 'Abbreviations'],
-      ['cases', 'Cases (10)'],
-      ['reading', 'Reading Room']
+      ['dictionary', isZh ? '医学词典' : 'Dictionary'],
+      ['roots', isZh ? '词根词缀' : 'Word Roots'],
+      ['expressions', isZh ? '常用表达' : 'Phrasebook'],
+      ['grammar', isZh ? '医学语法' : 'Grammar'],
+      ['abbreviations', isZh ? '缩写规范' : 'Abbreviations'],
+      ['cases', isZh ? '病例库 (10)' : 'Cases (10)'],
+      ['reading', isZh ? '分级阅读' : 'Reading Room']
     ];
     let body = '';
     if (state.libraryTab === 'dictionary') {
@@ -3099,9 +3100,9 @@
 
         ${cStats ? `
         <div class="grid-3" style="margin-bottom:16px">
-          <div class="card"><div class="mv-kicker">UNIFIED VOCAB & SRS</div><h2 style="color:var(--navy);margin:4px 0">${cStats.vocabSaved} / ${cStats.vocabTotal}</h2><p class="sm muted">Saved · ${dueCount} due · ${state.srsReviewedToday || 0} reviewed today</p></div>
-          <div class="card"><div class="mv-kicker">MEDICAL ROOTS & READING</div><h2 style="color:var(--navy);margin:4px 0">${cStats.rootsMastered}/${cStats.rootsTotal} · ${cStats.readingsDone}/${cStats.readingsTotal}</h2><p class="sm muted">Roots (${cStats.rootsLearned}L/${cStats.rootsPracticed}P/${cStats.rootsMastered}M) · Passages</p></div>
-          <div class="card"><div class="mv-kicker">COMM, ROLE PLAY & ENCOUNTERS</div><h2 style="color:var(--teal-dark);margin:4px 0">${cStats.commDone}/${cStats.commTotal} · ${cStats.rolePlayDone}/${cStats.rolePlayTotal}</h2><p class="sm muted">MCQ · Role Play · Encounters: ${cStats.encDone}/${cStats.encTotal}</p></div>
+          <div class="card"><div class="mv-kicker">${state.uiLang === 'zh' ? '词库与间隔复习' : 'UNIFIED VOCAB & SRS'}</div><h2 style="color:var(--navy);margin:4px 0">${cStats.vocabSaved} / ${cStats.vocabTotal}</h2><p class="sm muted">${state.uiLang === 'zh' ? `已收藏 · ${dueCount} 待复习 · 今日已复习 ${state.srsReviewedToday || 0}` : `Saved · ${dueCount} due · ${state.srsReviewedToday || 0} reviewed today`}</p></div>
+          <div class="card"><div class="mv-kicker">${state.uiLang === 'zh' ? '词根与分级阅读' : 'MEDICAL ROOTS & READING'}</div><h2 style="color:var(--navy);margin:4px 0">${cStats.rootsMastered}/${cStats.rootsTotal} · ${cStats.readingsDone}/${cStats.readingsTotal}</h2><p class="sm muted">${state.uiLang === 'zh' ? `词根（已学${cStats.rootsLearned}/已练${cStats.rootsPracticed}/掌握${cStats.rootsMastered}）· 阅读篇数` : `Roots (${cStats.rootsLearned}L/${cStats.rootsPracticed}P/${cStats.rootsMastered}M) · Passages`}</p></div>
+          <div class="card"><div class="mv-kicker">${state.uiLang === 'zh' ? '沟通、角色扮演与接诊' : 'COMM, ROLE PLAY & ENCOUNTERS'}</div><h2 style="color:var(--teal-dark);margin:4px 0">${cStats.commDone}/${cStats.commTotal} · ${cStats.rolePlayDone}/${cStats.rolePlayTotal}</h2><p class="sm muted">${state.uiLang === 'zh' ? `选择题 · 角色扮演 · 接诊：${cStats.encDone}/${cStats.encTotal}` : `MCQ · Role Play · Encounters: ${cStats.encDone}/${cStats.encTotal}`}</p></div>
         </div>
         ${Array.isArray(window.MEDVILLE_ROTATIONS) ? `
           <div class="card" style="margin-bottom:16px">
