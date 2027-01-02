@@ -1153,13 +1153,22 @@
     sunBeam.position.set(-3.2, 0.04, 0.9);
     shellVis.add(sunBeam);
 
-    // Pilot full-room Blender 5.3.1 architectural shell (glossy teal glass backwall, stainless door, NFPA 99 gases)
-    if (roomId === 'anesthesia') {
+    // Full-room Blender 5.3.1 cutaway architectural shells (replaces plain JS addBox walls & floors!)
+    const ROOM_SHELL_MODELS = {
+      anesthesia: 'mdl-anesthesia-shell-r1',
+      er: 'mdl-er-shell-r1',
+      obgyn: 'mdl-obgyn-shell-r1',
+      peds: 'mdl-pediatrics-shell-r1',
+      ward: 'mdl-ward-shell-r1',
+      cafe: 'mdl-cafe-shell-r1',
+      academic: 'mdl-academic-shell-r1'
+    };
+    if (ROOM_SHELL_MODELS[roomId]) {
       const shellHost = new THREE.Group();
-      shellHost.name = 'BlenderAnesthesiaShellHost';
+      shellHost.name = `BlenderShellHost_${roomId}`;
       shellHost.userData.visualGroup = shellVis;
       activeGroup.add(shellHost);
-      loadModelById('mdl-anesthesia-shell-r1', shellHost, { scale: 1.0 });
+      loadModelById(ROOM_SHELL_MODELS[roomId], shellHost, { scale: 1.0 });
     }
 
     // 高对比度 JAN 2027 墙面日历
