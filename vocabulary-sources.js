@@ -1412,6 +1412,133 @@
       url: 'https://medlineplus.gov/painrelievers.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 11 (18 live-verified HTTP 200 OK sources on 2027-01-02 — 218 total!)
+    'med-pulse-oximeter': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pulse Oximetry',
+      url: 'https://medlineplus.gov/lab-tests/pulse-oximetry/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-venipuncture': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Blood Testing (Venipuncture)',
+      url: 'https://medlineplus.gov/lab-tests/what-you-need-to-know-about-blood-testing/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-chills': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Chills',
+      url: 'https://medlineplus.gov/ency/article/003091.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-oxygen-saturation': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pulse Oximetry (SpO2)',
+      url: 'https://medlineplus.gov/lab-tests/pulse-oximetry/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-beta-blocker': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'High Blood Pressure / Medications',
+      url: 'https://medlineplus.gov/highbloodpressure.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-angiography': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Coronary Angiography',
+      url: 'https://medlineplus.gov/ency/article/003876.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-stent': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Angioplasty and Stents',
+      url: 'https://medlineplus.gov/angioplasty.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pulse': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pulse',
+      url: 'https://medlineplus.gov/ency/article/003399.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-prescription': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Medicines',
+      url: 'https://medlineplus.gov/medicines.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-dosage': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Medicines & Safe Dosing',
+      url: 'https://medlineplus.gov/medicines.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-informed-consent': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Informed Consent',
+      url: 'https://medlineplus.gov/ency/patientinstructions/000445.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-rupture-of-membranes': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Premature Rupture of Membranes',
+      url: 'https://medlineplus.gov/ency/patientinstructions/000512.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-tachypnea': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Breathing Problems',
+      url: 'https://medlineplus.gov/breathingproblems.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hypoxia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Oxygen Therapy',
+      url: 'https://medlineplus.gov/oxygentherapy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ischemia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Coronary Artery Disease',
+      url: 'https://medlineplus.gov/coronaryarterydisease.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-capillary': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Vascular Diseases',
+      url: 'https://medlineplus.gov/vasculardiseases.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-vein': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Vascular Diseases',
+      url: 'https://medlineplus.gov/vasculardiseases.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-antipyretic': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Fever',
+      url: 'https://medlineplus.gov/fever.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 

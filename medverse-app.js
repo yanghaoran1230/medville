@@ -658,6 +658,7 @@
           related: hit.relatedLabels || [],
           category: hit.category || [],
           scenes: (hit.links && Array.isArray(hit.links.scenes)) ? hit.links.scenes : [],
+          source: Array.isArray(hit.source) ? hit.source : [],
           reviewStatus: hit.reviewStatus || 'draft'
         };
       }
@@ -901,6 +902,7 @@
         return pair ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--ice);font-size:12px"><div>🗣️ 患者常说：<strong>${esc(pair[0])}</strong></div><div>🩺 病历写法：<strong>${esc(pair[1])}</strong></div></div>` : '';
       })()}
       ${vocab && vocab.root ? `<p class="sm" style="margin-top:4px"><em>${state.uiLang === 'zh' ? '构词：' : 'Formation: '}</em>${esc(vocab.root)}</p>` : ''}
+      ${vocab && Array.isArray(vocab.source) && vocab.source.length ? `<div style="margin-top:6px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:11.5px;color:var(--muted)">📎 ${state.uiLang === 'zh' ? '参考来源（草稿待临床审校）：' : 'Ref (draft, pending clinical review): '}${vocab.source.map((ref) => `<a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal-dark);font-weight:600;text-decoration:underline">${esc(ref.institution)}</a>`).join(' · ')}</div>` : ''}
       ${rel && rel.length ? `<div class="chip-wrap" style="margin-top:8px">${rel.slice(0, 4).map((r) => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
       ${linkChips.length ? `<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px"><div class="mv-kicker" style="margin-bottom:4px">${state.uiLang === 'zh' ? '关联模块' : 'LINKED MODULES'}</div><div class="chip-wrap">${linkChips.join('')}</div></div>` : ''}
       <div class="vc-actions" style="margin-top:10px">
@@ -2693,6 +2695,8 @@
             related: e.relatedLabels || [],
             synonyms: e.synonyms || [],
             polysemy: e.polysemy || null,
+            source: Array.isArray(e.source) ? e.source : [],
+            reviewStatus: e.reviewStatus || 'draft',
             scene: (e.links && e.links.scenes && e.links.scenes[0]) ? e.links.scenes[0] : 'er'
           }))
         : DATA.vocabulary;
@@ -2712,6 +2716,7 @@
             ${v.example ? `<p class="sm" style="margin-top:6px;color:var(--navy)"><em>“${esc(v.example)}”</em>${state.langMode !== 'immersion' && v.exampleZh ? `<br><span class="muted">${esc(v.exampleZh)}</span>` : ''}</p>` : ''}
             ${v.related && v.related.length ? `<p class="sm muted" style="margin-top:4px"><strong>Related:</strong> ${v.related.map(esc).join(' · ')}</p>` : ''}
             ${v.polysemy ? `<div class="skill-box"><h4>Polysemy</h4>${v.polysemy.slice(0, 3).map((p) => `<p class="sm"><strong>${esc(p.ctx)}:</strong> ${esc(p.meaning)}</p>`).join('')}</div>` : ''}
+            ${Array.isArray(v.source) && v.source.length ? `<p class="sm muted" style="margin-top:6px">📎 ${state.uiLang === 'zh' ? '权威参考（草稿待审校）：' : 'Ref (draft): '}${v.source.map((ref) => `<a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal-dark);font-weight:600;text-decoration:underline">${esc(ref.institution)} · ${esc(ref.title)}</a>`).join(' · ')}</p>` : ''}
             <div class="vc-actions">
               <button class="mv-btn-primary sm" data-say="${esc(v.word)}">🔊 ${t('listen')}</button>
               <button class="mv-btn-ghost sm" data-save="${esc(v.word)}">${saved ? '✓ ' + t('saved') : '＋ ' + t('save')}</button>
