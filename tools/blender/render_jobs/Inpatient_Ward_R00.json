@@ -1,6 +1,6 @@
 {
-  "job_id": "INPATIENT_WARD_R00_REVIEW",
-  "blend_file": "F:\\MedVille-3D\\blender\\Inpatient_Ward\\inpatient_ward_r0_53.blend",
+  "job_id": "INPATIENT_WARD_R01_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\Inpatient_Ward\\inpatient_ward_r1_53.blend",
   "scene_name": "INPATIENT_WARD",
   "preset": "REVIEW",
   "pass": "BEAUTY",
@@ -10,5 +10,5 @@
     "WD_CAM_01_Room_Hero",
     "WD_CAM_02_Headwall_Bed"
   ],
-  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Inpatient_Ward\\Round_00"
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Inpatient_Ward\\Round_01"
 }
