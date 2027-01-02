@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:16:57.471Z",
+  "generatedAt": "2027-01-02T03:18:47.542Z",
   "models": {
     "glbFilesOnDisk": 35,
     "manifestEntries": 35,
@@ -45,20 +45,19 @@
     "colliderCoveredRooms": [
       "town",
       "er",
-      "ward",
-      "apartment"
-    ],
-    "colliderMissingRooms": [
       "lab",
       "pharmacy",
+      "ward",
       "or",
       "anesthesia",
       "peds",
       "obgyn",
       "cafe",
-      "academic"
+      "academic",
+      "apartment"
     ],
-    "portals": 9,
+    "colliderMissingRooms": [],
+    "portals": 10,
     "worldContentLinks": {
       "totalObjects": 61,
       "withModel": 30,

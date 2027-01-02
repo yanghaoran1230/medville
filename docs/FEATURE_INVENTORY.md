@@ -16,9 +16,9 @@
 | 轻量 3D 医护工装换色 | ✅ | 刷手服配色、白大褂开关、肤色、发色（`updateAvatar`） |
 | 探索 / 寻物（含 `By ear` 纯听音） / 任务 3 模式 | ✅ | `By ear` 自动隐藏 3D 标签，支持 `5 词快速练 / 全部` 与镜头提示 |
 | 5 大互动工坊 | ✅ | `Vitals Reader`（联动 3D 心电监护仪）、`OPQRST`、`Safe Dosing`、`Clinical Time & Shift`、`Word Roots Lab` |
-| 碰撞导航（`world-nav.js`） | ⚠️ | 已覆盖 `town`, `er`, `ward`, `apartment`；剩余 8 科室待补 |
-| 传送门（`world-zones.js`） | ⚠️ | 共 9 个传送门；待补 `town → apartment` |
-| 2D 无障碍列表（`#vhFallback`） | ⚠️ | 已绑定当前房间并隐藏底栏；急诊 `Snellen 视力表` 待补入 |
+| 碰撞导航（`world-nav.js`） | ✅ | 已实现 **12/12** 全区域覆盖（广场 + 10 科室 + 公寓） |
+| 传送门（`world-zones.js`） | ✅ | 共 **10** 个传送门（含 `town ↔ apartment`、`er → ward` 等） |
+| 2D 无障碍列表（`#vhFallback`） | ✅ | 已绑定当前房间、隐藏底栏，并补齐急诊/儿科 `Snellen 视力表` |
 | 持续无缝单场景 `ZoneManager` | ❌ | 目前仍按房间切换重构场景（Phase 1 规划） |
 
 ## 2. Learn / Academy（课程与解剖实验室）

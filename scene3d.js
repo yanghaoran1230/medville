@@ -652,15 +652,12 @@
     const enTitle = entry.type === 'building'
       ? (BLDG_EN[entry.id] || entry.labelText)
       : (entry.subText || entry.labelText);
-    const zhSub = entry.labelText || '';
+    const zhTitle = entry.labelText || enTitle;
     if (langMode === 'immersion') {
       return `<span class="l3-zh">${enTitle}</span>`;
     }
-    if (langMode === 'bilingual') {
-      return `<span class="l3-zh">${enTitle}</span>${zhSub && zhSub !== enTitle ? `<span class="l3-en sub">${zhSub}</span>` : ''}`;
-    }
-    // guided: English primary + subtle Chinese hint
-    return `<span class="l3-zh">${enTitle}</span>${zhSub && zhSub !== enTitle ? `<span class="l3-en sub">${zhSub}</span>` : ''}`;
+    // Keep Chinese-first consistent across plaza & all 11 rooms (guided & bilingual)
+    return `<span class="l3-zh">${zhTitle}</span>${enTitle && enTitle !== zhTitle ? `<span class="l3-en">${enTitle}</span>` : ''}`;
   }
 
   function setLangMode(mode) {
@@ -1773,7 +1770,7 @@
       }
       if (entry.labelEl) {
         entry.labelEl.className = 'label-3d' + (entry.found ? ' found' : '') + (entry.isTarget ? ' target' : '');
-        entry.labelEl.innerHTML = `<span class="l3-zh">${entry.labelText}</span>${entry.subText ? `<span class="l3-en">${entry.subText}</span>` : ''}`;
+        entry.labelEl.innerHTML = formatLabelHtml(entry);
       }
     });
     updateQuestArrowPosition();

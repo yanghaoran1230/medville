@@ -42,6 +42,48 @@
     apartment: [
       makeBox('apt-bed', -3.0, -1.8, 2.6, 2.4),
       makeBox('apt-desk', 2.8, -2.5, 2.0, 1.2)
+    ],
+    lab: [
+      makeBox('lab-ct', -3.4, -0.6, 2.6, 2.8),
+      makeBox('lab-tubes', 3.5, 1.2, 1.6, 1.2),
+      makeBox('lab-drwu', 0, -0.8, 1.1, 1.0)
+    ],
+    pharmacy: [
+      makeBox('ph-counter', 0, 0.18, 3.8, 1.2),
+      makeBox('ph-thin', -3.6, -1.0, 1.6, 1.2),
+      makeBox('ph-diuretic', -3.4, 1.8, 1.6, 1.2),
+      makeBox('ph-insulin', 3.4, -1.0, 1.6, 1.2),
+      makeBox('ph-cuff', 3.5, 1.8, 1.6, 1.2)
+    ],
+    or: [
+      makeBox('or-table', -2.6, 0.2, 1.7, 3.0),
+      makeBox('or-tray', 3.2, 0.4, 1.5, 1.1),
+      makeBox('or-drpark', 0, -0.8, 1.1, 1.0)
+    ],
+    anesthesia: [
+      makeBox('an-machine', -3.2, -0.4, 1.5, 1.1),
+      makeBox('an-airway', 3.2, -0.4, 1.3, 1.0),
+      makeBox('an-capno', 0.4, -2.4, 1.4, 0.9),
+      makeBox('an-drliu', 0, -0.8, 1.1, 1.0)
+    ],
+    peds: [
+      makeBox('pd-bear', -3.2, 0.4, 1.3, 1.3),
+      makeBox('pd-oto', 3.3, 0.2, 1.4, 1.1),
+      makeBox('pd-drmaya', 0, -0.8, 1.1, 1.0)
+    ],
+    obgyn: [
+      makeBox('ob-ctg', 3.1, -0.4, 1.4, 1.1),
+      makeBox('ob-elena', 0, -0.8, 1.1, 1.0)
+    ],
+    cafe: [
+      makeBox('cf-counter', 0, 0.18, 3.8, 1.2),
+      makeBox('cf-espresso', -3.4, -0.4, 2.0, 1.2),
+      makeBox('cf-board', 3.6, -0.6, 1.8, 0.7)
+    ],
+    academic: [
+      makeBox('ac-mic', -3.2, 0.6, 1.2, 1.0),
+      makeBox('ac-poster', 3.2, -0.4, 2.2, 0.8),
+      makeBox('ac-reviewer', 0, -0.8, 1.1, 1.0)
     ]
   };
 

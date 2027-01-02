@@ -5,23 +5,12 @@
 
 ---
 
-## P1 — 下一阶段优先处理（Phase 1）
+## P1 — 下一阶段优先处理（Phase 1 后续 / Phase 5）
 
-### 1. `world-nav.js` 仅覆盖 4 / 12 个区域
-- **已覆盖**：`town`, `er`, `ward`, `apartment`
-- **待补齐**：`lab`, `pharmacy`, `or`, `anesthesia`, `peds`, `obgyn`, `cafe`, `academic`
-- **影响**：上述 8 个科室目前仅靠矩形边界限制移动，缺少家具/设备 AABB 碰撞体。
+### 1. 剩余少量初学者 UI 汉化
+- **说明**：`3D 解剖实验室` 控件、引导式病例练习子标签、`词库` 7 个英文 Tab 及部分随身物品说明仍有待进一步汉化。
 
-### 2. `world-zones.js` 缺少 `town → apartment` 入口传送门
-- **现状**：已有 `apartment → town` 出口传送门，但广场侧尚无步行进入学生公寓的触发门（目前通过地图/列表切换进入）。
-
-### 3. 剩余少量 UI 与 QA 收尾项
-- **ER `2D 列表`**：急诊 `Snellen 视力表` 尚未列入无障碍列表。
-- **病房标签语序**：住院病房部分标签仍为英文在前（如 `orthopnea · 三个枕头`），与急诊/公寓（中文在前）不统一。
-- **`1280×800` 顶部导航**：在部分状态下需复核主导航 5 项是否在默认 `A` 字号下始终不折入 `☰`。
-- **初学者中文 UI**：`3D 解剖实验室` 控件、引导式病例练习子标签、`词库` 7 个英文 Tab 及部分随身物品说明仍有待进一步汉化。
-
-### 4. `medville-world-content.js` 仍含模糊子串匹配回退
+### 2. `medville-world-content.js` 仍含模糊子串匹配回退
 - **位置**：`medville-world-content.js:findVocabIds()`
 - **说明**：部分未显式映射的物体通过 `q.includes(w)` 回退查找词汇；Phase 5 应改为显式 `objectId → vocabId` 精确映射表。
 

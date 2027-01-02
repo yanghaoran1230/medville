@@ -1133,7 +1133,12 @@
             <strong>${esc(it.icon ? it.icon + ' ' : '')}${esc(it.en || it.label || it.id)}</strong>
             ${state.langMode !== 'immersion' ? `<span>${esc(it.label || it.zh || '')}</span>` : ''}
           </button>
-        `).join('') : DATA.campusLocations.filter((l) => l.type === '3d' && l.id !== 'town').map((l) => `
+        `).join('') + (state.vhRoom === 'er' || state.vhRoom === 'peds' ? `
+          <button class="card vocab-mini" data-fb-eyetest="snellen-chart">
+            <strong>👁️ Snellen Eye Chart</strong>
+            ${state.langMode !== 'immersion' ? `<span>Snellen 视力表 · 点击测视力</span>` : ''}
+          </button>
+        ` : '') : DATA.campusLocations.filter((l) => l.type === '3d' && l.id !== 'town').map((l) => `
           <button class="card vocab-mini" data-fb-room="${l.id}">
             <strong>${l.icon} ${esc(l.zh || l.name)}</strong>
             <span>${esc(l.name)} · ${esc(l.desc)}</span>
@@ -1149,6 +1154,9 @@
         const it = items.find((x) => x.id === b.dataset.fbItem);
         if (it) handleWorldSelect({ type: 'item', item: it });
       });
+    });
+    fb.querySelectorAll('[data-fb-eyetest]').forEach((b) => {
+      b.addEventListener('click', () => handleWorldSelect({ type: 'eyetest', id: b.dataset.fbEyetest }));
     });
   }
 
