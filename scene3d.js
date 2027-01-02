@@ -209,11 +209,11 @@
     timeOfDay = mode || (timeOfDay === 'day' ? 'sunset' : timeOfDay === 'sunset' ? 'night' : 'day');
     if (!hemiLight || !sunLight || !fillLight) return timeOfDay;
     if (timeOfDay === 'day') {
-      hemiLight.color.setHex(0xfffaf0); hemiLight.groundColor.setHex(0xa89274); hemiLight.intensity = 0.56;
-      sunLight.color.setHex(0xffefc8); sunLight.intensity = 1.28;
-      fillLight.intensity = 0.24;
-      if (scene.fog) scene.fog.color.setHex(currentMode === 'town' ? 0xdbeaf0 : 0xefe9dd);
-      if (renderer) renderer.toneMappingExposure = 0.92;
+      hemiLight.color.setHex(0xf2f6fa); hemiLight.groundColor.setHex(0x4a3f34); hemiLight.intensity = 0.42;
+      sunLight.color.setHex(0xffebd0); sunLight.intensity = 1.58;
+      fillLight.color.setHex(0xa8d4f0); fillLight.intensity = 0.44;
+      if (scene.fog) scene.fog.color.setHex(currentMode === 'town' ? 0xdbeaf0 : 0x111a21);
+      if (renderer) renderer.toneMappingExposure = 1.04;
     } else if (timeOfDay === 'sunset') {
       hemiLight.color.setHex(0xffd7b5); hemiLight.groundColor.setHex(0x8c644d); hemiLight.intensity = 0.72;
       sunLight.color.setHex(0xffa96b); sunLight.intensity = 1.15;
@@ -329,30 +329,54 @@
     return g;
   }
 
+  function makeArchStudioBackdropTexture() {
+    const c = document.createElement('canvas'); c.width = 16; c.height = 256;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.0, '#1e2c36');
+    g.addColorStop(0.45, '#131d25');
+    g.addColorStop(1.0, '#0b1116');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
   function createStudioEnvMap(rendererRef) {
     try {
       const pmrem = new THREE.PMREMGenerator(rendererRef);
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0xf4eee2);
-      const skyCard = new THREE.Mesh(
-        new THREE.PlaneGeometry(30, 30),
-        new THREE.MeshBasicMaterial({ color: 0xdff2fa, side: THREE.DoubleSide })
+      // High-contrast ArchViz studio base so metals, glass & varnished wood catch crisp speculars
+      envScene.background = new THREE.Color(0x1b242c);
+      const ceilingSoftbox = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 18),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
       );
-      skyCard.position.set(0, 10, 0); skyCard.rotation.x = Math.PI / 2;
-      envScene.add(skyCard);
-      const warmCard = new THREE.Mesh(
-        new THREE.PlaneGeometry(30, 30),
-        new THREE.MeshBasicMaterial({ color: 0xffe4bd, side: THREE.DoubleSide })
+      ceilingSoftbox.position.set(0, 11, 0); ceilingSoftbox.rotation.x = Math.PI / 2;
+      envScene.add(ceilingSoftbox);
+      const warmKey = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 14),
+        new THREE.MeshBasicMaterial({ color: 0xffe9c7, side: THREE.DoubleSide })
       );
-      warmCard.position.set(10, 4, 8); warmCard.lookAt(0, 0, 0);
-      envScene.add(warmCard);
+      warmKey.position.set(12, 5, 9); warmKey.lookAt(0, 0, 0);
+      envScene.add(warmKey);
+      const coolWindow = new THREE.Mesh(
+        new THREE.PlaneGeometry(20, 12),
+        new THREE.MeshBasicMaterial({ color: 0xbce0f7, side: THREE.DoubleSide })
+      );
+      coolWindow.position.set(-13, 4, -5); coolWindow.lookAt(0, 0, 0);
+      envScene.add(coolWindow);
+      const rimStrip = new THREE.Mesh(
+        new THREE.PlaneGeometry(26, 4),
+        new THREE.MeshBasicMaterial({ color: 0xdff2ff, side: THREE.DoubleSide })
+      );
+      rimStrip.position.set(0, 7, -14); rimStrip.lookAt(0, 0, 0);
+      envScene.add(rimStrip);
       const floorCard = new THREE.Mesh(
-        new THREE.PlaneGeometry(30, 30),
-        new THREE.MeshBasicMaterial({ color: 0xbda788, side: THREE.DoubleSide })
+        new THREE.PlaneGeometry(36, 36),
+        new THREE.MeshBasicMaterial({ color: 0x4c3f32, side: THREE.DoubleSide })
       );
       floorCard.position.set(0, -10, 0); floorCard.rotation.x = Math.PI / 2;
       envScene.add(floorCard);
-      const tex = pmrem.fromScene(envScene, 0.04).texture;
+      const tex = pmrem.fromScene(envScene, 0.035).texture;
       pmrem.dispose();
       return tex;
     } catch (e) {
@@ -1087,9 +1111,9 @@
     clearWorld();
     const room = MEDVILLE_DATA.rooms[roomId];
     if (!room) return;
-    scene.fog = new THREE.Fog(0xefe9dd, 28, 58);
+    scene.fog = new THREE.Fog(0x111a21, 34, 72);
     activeGroup = new THREE.Group();
-    activeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(52, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf0e9dc, side: THREE.BackSide })));
+    activeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(58, 24, 16), new THREE.MeshBasicMaterial({ map: makeArchStudioBackdropTexture(), side: THREE.BackSide })));
 
     const W = 13.0, D = 10.2;
     const floorTex =
@@ -2268,23 +2292,26 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.96;
+      renderer.toneMappingExposure = 1.04;
     }
     const envTex = createStudioEnvMap(renderer);
     if (envTex) scene.environment = envTex;
     container.appendChild(renderer.domElement);
 
-    hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xb8a384, 0.58);
+    hemiLight = new THREE.HemisphereLight(0xf2f6fa, 0x4a3f34, 0.42);
     scene.add(hemiLight);
-    sunLight = new THREE.DirectionalLight(0xffecc2, 1.24);
+    sunLight = new THREE.DirectionalLight(0xffebd0, 1.58);
     sunLight.position.set(18, 30, 20); sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.normalBias = 0.025;
+    sunLight.shadow.radius = 2.5;
     sunLight.shadow.camera.near = 2; sunLight.shadow.camera.far = 85;
     sunLight.shadow.camera.left = -30; sunLight.shadow.camera.right = 30;
     sunLight.shadow.camera.top = 30; sunLight.shadow.camera.bottom = -30;
     scene.add(sunLight);
 
-    fillLight = new THREE.DirectionalLight(0xc2e2f5, 0.30);
+    fillLight = new THREE.DirectionalLight(0xa8d4f0, 0.44);
     fillLight.position.set(-18, 12, -16); scene.add(fillLight);
 
     raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2();
@@ -2371,6 +2398,18 @@
         c.receiveShadow = true;
         c.frustumCulled = true;
         c.userData.isSharedGlb = true;
+        // Global ArchViz PBR material enhancer: richer IBL reflections & realistic metal/roughness contrast
+        const mats = Array.isArray(c.material) ? c.material : [c.material];
+        mats.forEach((m) => {
+          if (!m || !('envMapIntensity' in m)) return;
+          if (m.metalness >= 0.45) {
+            m.envMapIntensity = 1.65;
+            m.roughness = Math.min(m.roughness, 0.32);
+          } else {
+            m.envMapIntensity = 1.22;
+          }
+          m.needsUpdate = true;
+        });
         if (targetGroup.userData && targetGroup.userData.interactEntry) {
           c.userData.interactEntry = targetGroup.userData.interactEntry;
         }
