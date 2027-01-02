@@ -1,0 +1,14 @@
+{
+  "job_id": "CAMPUS_PLAZA_R00_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\Hospital_Campus\\campus_plaza_r0_53.blend",
+  "scene_name": "HOSPITAL_CAMPUS",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": [
+    "CP_CAM_01_Aerial_Hero",
+    "CP_CAM_02_Plaza_EyeLevel"
+  ],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Hospital_Campus\\Round_00"
+}
