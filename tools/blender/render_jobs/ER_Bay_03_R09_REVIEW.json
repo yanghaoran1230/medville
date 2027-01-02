@@ -1,0 +1,11 @@
+{
+  "job_id": "ERB3_R09_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\ER_Bay_03\\ER_Bay_03_enriched_53.blend",
+  "scene_name": "ER_BAY_03",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["ER_CAM_01_Entrance_Wide", "ER_CAM_02_Patient_Bay3", "ERB3_CAM_06_TOP"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\ER_Bay_03\\Round_09"
+}
