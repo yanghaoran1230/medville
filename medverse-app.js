@@ -1156,7 +1156,19 @@
       });
     });
     fb.querySelectorAll('[data-fb-eyetest]').forEach((b) => {
-      b.addEventListener('click', () => handleWorldSelect({ type: 'eyetest', id: b.dataset.fbEyetest }));
+      b.addEventListener('click', () => handleWorldSelect({
+        type: 'eyetest',
+        id: b.dataset.fbEyetest,
+        item: {
+          id: 'snellen-chart',
+          en: 'Snellen Eye Chart',
+          label: 'Snellen 视力表',
+          zh: 'Snellen 视力表',
+          ipa: '/ˈsnɛlən aɪ tʃɑːrt/',
+          def: 'Standard wall chart used to measure visual acuity (e.g., 20/20 vision) during physical exams.',
+          example: 'Please cover your left eye and read the lowest line you can see on the Snellen chart.'
+        }
+      }));
     });
   }
 
@@ -1824,7 +1836,7 @@
 
     body.innerHTML = `
       <div class="vc-head">
-        <div class="mv-kicker">${npc ? (state.uiLang === 'zh' ? '人物 · NPC' : 'CHARACTER · NPC') : (erAct ? erAct.tier + (state.uiLang === 'zh' ? ' 核心物品' : ' OBJECT') : (state.uiLang === 'zh' ? '可探索物品' : 'DISCOVERABLE OBJECT'))}</div>
+        <div class="mv-kicker">${npc ? (state.uiLang === 'zh' ? '人物 · NPC' : 'CHARACTER · NPC') : (erAct ? (state.uiLang === 'zh' ? `${({ INTERACTIVE: '互动', CORE: '核心', STANDARD: '标准', ESSENTIAL: '必备' }[String(erAct.tier || '').toUpperCase()] || '')}核心物品` : `${erAct.tier} OBJECT`) : (state.uiLang === 'zh' ? '可探索物品' : 'DISCOVERABLE OBJECT'))}</div>
         <div class="vc-word">${esc(npc ? npc.name : term)}</div>
         <div class="vc-meta">${esc(npc ? `${npc.role} · Age ${npc.age}` : (item.ipa || state.vhRoom.toUpperCase()))}</div>
       </div>
@@ -3438,14 +3450,17 @@
         state.landingDismissed = true; saveState();
         landing.classList.add('hidden');
         enterWorld('town');
+        showOnboardingIfNeeded();
       });
       document.getElementById('mlEnterEr')?.addEventListener('click', () => {
         state.landingDismissed = true; saveState();
         landing.classList.add('hidden');
         enterWorld('er');
+        showOnboardingIfNeeded();
       });
+    } else {
+      showOnboardingIfNeeded();
     }
-    showOnboardingIfNeeded();
   }
 
   document.addEventListener('DOMContentLoaded', init);
