@@ -1853,7 +1853,7 @@
             updatePharmacyTray(0, false);
           }
         }
-        g.position.set(0, 0, -0.8);
+        g.position.set(id === 'wd-nurse' ? -1.45 : 0, 0, id === 'wd-nurse' ? 0.55 : -0.8);
         return { mesh: g, yOffset: 2.38 };
       }
 
