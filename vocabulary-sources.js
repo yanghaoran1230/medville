@@ -1539,6 +1539,133 @@
       url: 'https://medlineplus.gov/fever.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 12 (2027-01-03): Completing 100% source coverage for vocabulary-batch-01.js (all live HTTP 200 verified)
+    'med-left-ventricle': [{
+      institution: 'NCBI StatPearls',
+      title: 'Anatomy, Thorax, Heart',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK470256/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-right-atrium': [{
+      institution: 'NCBI StatPearls',
+      title: 'Anatomy, Thorax, Heart',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK470256/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-myocardium': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Heart Diseases',
+      url: 'https://medlineplus.gov/heartdiseases.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-trachea': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Tracheal Disorders',
+      url: 'https://medlineplus.gov/trachealdisorders.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-bronchus': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Bronchial Disorders',
+      url: 'https://medlineplus.gov/bronchialdisorders.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-alveolus': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Alveoli',
+      url: 'https://medlineplus.gov/ency/imagepages/8675.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-diaphragm': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Diaphragm and lungs',
+      url: 'https://medlineplus.gov/ency/imagepages/19380.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-sternum': [{
+      institution: 'NCBI StatPearls',
+      title: 'Anatomy, Thorax, Sternum',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK541141/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-cardiac-output': [{
+      institution: 'NCBI StatPearls',
+      title: 'Physiology, Cardiac Output',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK470455/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-gas-exchange': [{
+      institution: 'NCBI StatPearls',
+      title: 'Physiology, Gas Exchange',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK545177/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-perfusion': [{
+      institution: 'NCBI StatPearls',
+      title: 'Physiology, Perfusion',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK539880/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-respiration': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Breathing Problems',
+      url: 'https://medlineplus.gov/breathingproblems.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-triage': [{
+      institution: 'NCBI StatPearls',
+      title: 'Emergency Department Triage',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK557583/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-defibrillator': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Implantable cardioverter-defibrillator',
+      url: 'https://medlineplus.gov/ency/article/007370.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-crash-cart': [{
+      institution: 'NCBI StatPearls',
+      title: 'Cardiopulmonary Resuscitation (CPR)',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK482165/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-chief-complaint': [{
+      institution: 'NCBI StatPearls',
+      title: 'History Taking',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK534248/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-empathy': [{
+      institution: 'NCBI StatPearls',
+      title: 'Doctor-Patient Communication',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK442006/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-read-back': [{
+      institution: 'AHRQ PSNet',
+      title: 'Handoffs and Signouts',
+      url: 'https://psnet.ahrq.gov/primer/handoffs-and-signouts',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
     }]
   };
 
