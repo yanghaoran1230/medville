@@ -1,0 +1,11 @@
+{
+  "job_id": "PEDIATRICS_R00_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\Pediatrics\\pediatrics_r0_53.blend",
+  "scene_name": "PEDIATRICS",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["PD_CAM_01_Hero", "PD_CAM_02_Teddy_Snellen"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Pediatrics\\Round_00"
+}
