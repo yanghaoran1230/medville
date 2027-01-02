@@ -1,0 +1,13 @@
+{
+  "job_id": "APARTMENT_R01_REVIEW",
+  "blend_file": "F:\\MedVille-Art\\blender\\scenes\\student_apartment\\apartment_r1_53.blend",
+  "scene_name": "APARTMENT",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": [
+    "SA_CAM_01_Living_Hero"
+  ],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Apartment\\Round_01"
+}

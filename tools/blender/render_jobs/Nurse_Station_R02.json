@@ -1,0 +1,15 @@
+{
+  "job_id": "NS_CORRIDOR_R02_REVIEW",
+  "blend_file": "F:\\MedVille-Art\\blender\\scenes\\hospital_corridor\\hospital_corridor_r2.blend",
+  "scene_name": "NURSE_STATION",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": [
+    "HC_CAM_01_Hall_Hero",
+    "HC_CAM_02_Nurse_Station",
+    "HC_CAM_03_Room_Threshold"
+  ],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Nurse_Station\\Round_02"
+}
