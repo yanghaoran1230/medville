@@ -1990,6 +1990,35 @@
       url: 'https://medlineplus.gov/ency/article/002955.htm',
       verifiedDate: '2027-01-03',
       httpStatus: 200
+    }],
+    // Batch 15 (2027-01-03): Verified HTTP-200 entries only (rate-limited URLs withheld until re-verified)
+    'med-auscultation-s1s2': [{
+      institution: 'NCBI Clinical Methods',
+      title: 'The First and Second Heart Sounds',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK333/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-peptic-ulcer': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Peptic Ulcer',
+      url: 'https://medlineplus.gov/pepticulcer.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-bronchiole': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Bronchial Disorders',
+      url: 'https://medlineplus.gov/bronchialdisorders.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-ventilator': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Endotracheal intubation and ventilation',
+      url: 'https://medlineplus.gov/ency/article/003449.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
     }]
   };
 
