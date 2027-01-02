@@ -1178,7 +1178,7 @@
       pharmacy: 'mdl-pharmacy-shell-r1',
       or: 'mdl-or-shell-r1',
       lab: 'mdl-lab-shell-r1',
-      apartment: 'mdl-apartment-shell-r1'
+      apartment: 'mdl-apartment-full-r1'
     };
     if (ROOM_SHELL_MODELS[roomId]) {
       const shellHost = new THREE.Group();
@@ -1714,8 +1714,8 @@
         g.userData.visualGroup = bVis;
         g.add(bVis);
         addBox(bVis, 1.5, 0.55, 2.1, 0, 0.28, 0, 0x3d9da5);
-        g.position.set(-3.0, 0, -1.8);
-        loadModelById('mdl-apartment-bed', g, { scale: 1.05 });
+        g.position.set(-4.4, 0, 1.4);
+        loadModelById('mdl-apartment-bed', g, { scale: 0.92 });
         return { mesh: g, yOffset: 1.45 };
       }
 
@@ -1724,30 +1724,24 @@
         g.userData.visualGroup = dVis;
         g.add(dVis);
         addBox(dVis, 1.6, 0.78, 0.78, 0, 0.39, 0, 0xc49a6c);
-        g.position.set(2.8, 0, -2.5);
-        loadModelById('mdl-study-desk', g, { scale: 1.05 });
+        g.position.set(4.5, 0, 2.9);
+        loadModelById('mdl-study-desk', g, { scale: 0.92 });
         return { mesh: g, yOffset: 1.55 };
       }
 
       if (id === 'apt-phone') {
-        addBox(g, 0.5, 0.65, 0.5, 0, 0.32, 0, 0xd9c3a3);
-        addBox(g, 0.3, 0.14, 0.22, 0, 0.72, 0, 0x17394b);
-        g.position.set(-0.2, 0, -3.4);
-        return { mesh: g, yOffset: 1.35 };
+        // Rest cleanly on the real Blender Nordic kitchen countertop!
+        addBox(g, 0.36, 0.16, 0.26, 0, 0.08, 0, 0x17394b);
+        g.position.set(-2.0, 1.08, -3.55);
+        return { mesh: g, yOffset: 0.85 };
       }
 
       if (id === 'apt-kit') {
         addBox(g, 0.62, 0.36, 0.42, 0, 0.18, 0, 0xfaf7f0);
         addBox(g, 0.26, 0.08, 0.44, 0, 0.18, 0, 0xd9534f, false);
         addBox(g, 0.08, 0.24, 0.44, 0, 0.18, 0, 0xd9534f, false);
-        g.position.set(2.2, 0, 1.6);
-        // Photoreal Student Apartment Sofa (Blender 5.3.1 GLB)
-        const aptSofa = new THREE.Group();
-        aptSofa.position.set(0.0, 0, 2.5);
-        aptSofa.userData.visualGroup = new THREE.Group();
-        aptSofa.add(aptSofa.userData.visualGroup);
-        activeGroup.add(aptSofa);
-        loadModelById('mdl-apt-sofa-r1', aptSofa, { scale: 1.15 });
+        g.position.set(2.0, 0, 2.8);
+        // Full Nordic sofa, coffee table, rug, kitchen, dining set & palm are now inside apartment_full_r1.glb!
         return { mesh: g, yOffset: 1.15 };
       }
 
