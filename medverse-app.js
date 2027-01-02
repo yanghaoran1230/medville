@@ -2547,6 +2547,7 @@
     const stage = c.stages[state.simStageIdx];
     const isVoice = state.practiceSubTab === 'voice';
     const isComm = state.practiceSubTab === 'comm';
+    const isReg = state.practiceSubTab === 'register';
 
     el.innerHTML = `
       <div class="mv-page">
@@ -2557,12 +2558,13 @@
             <p class="sm muted">${t('practiceNote')}</p>
           </div>
           <div class="tabs" style="border:none;margin:0;padding:0">
-            <button class="tab-btn ${!isVoice && !isComm ? 'active' : ''}" data-psub="guided">${t('practiceGuided')}</button>
+            <button class="tab-btn ${!isVoice && !isComm && !isReg ? 'active' : ''}" data-psub="guided">${t('practiceGuided')}</button>
             <button class="tab-btn ${isVoice ? 'active' : ''}" data-psub="voice">${t('practiceVoice')}</button>
-            <button class="tab-btn ${isComm ? 'active' : ''}" data-psub="comm">Communication (8)</button>
+            <button class="tab-btn ${isComm ? 'active' : ''}" data-psub="comm">${state.uiLang === 'zh' ? '临床沟通 (8)' : 'Communication (8)'}</button>
+            <button class="tab-btn ${isReg ? 'active' : ''}" data-psub="register">${state.uiLang === 'zh' ? '⇄ 口述↔病历 (15)' : 'Register Bridge (15)'}</button>
           </div>
         </div>
-        ${isComm ? renderCommScenarios() : `
+        ${isComm ? renderCommScenarios() : isReg ? renderRegisterBridge() : `
         <div class="sim-layout">
           <div class="card">
             <div class="mv-kicker" style="margin-bottom:8px">${state.uiLang === 'zh' ? '固定教学病例' : 'FIXED CASES'}</div>
@@ -2625,6 +2627,7 @@
 
     el.querySelectorAll('[data-psub]').forEach((b) => b.addEventListener('click', () => { state.practiceSubTab = b.dataset.psub; renderPractice(); }));
     if (isComm) { bindCommEvents(el); return; }
+    if (isReg) { bindRegisterBridgeEvents(el); return; }
     el.querySelectorAll('[data-scase]').forEach((b) => b.addEventListener('click', () => { selectSimCase(b.dataset.scase); renderPractice(); }));
     document.getElementById('pRestart').addEventListener('click', () => { selectSimCase(c.id); renderPractice(); });
     el.querySelectorAll('[data-psay]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.psay)));
@@ -2649,6 +2652,69 @@
     if (hintBtn) hintBtn.addEventListener('click', () => { const inp = document.getElementById('pFreeInput'); if (inp) inp.value = stage.options[0].text; });
     const micBtn = document.getElementById('btnMic');
     if (micBtn) micBtn.addEventListener('click', toggleSpeechRecognition);
+  }
+
+  const REGISTER_BRIDGE_ITEMS = [
+    { id: 'rb1', dir: 'p2c', dept: '急诊科 ER', prompt: '“It feels like a heavy weight is sitting on my chest and I’m drenched in cold sweat.”', zh: '患者原话：“胸口像压了块重石头，直冒冷汗。”', opts: ['Substernal crushing chest pain with diaphoresis.', 'Mild upper abdominal burning after meals.', 'Localized sharp chest wall tenderness.'], ans: 0, note: '压榨性胸痛 = substernal crushing chest pain；大汗淋漓 = diaphoresis。' },
+    { id: 'rb2', dir: 'p2c', dept: '心内科 Ward', prompt: '“I need to sleep propped up on three pillows or I feel like I can’t breathe.”', zh: '患者原话：“我必须垫三个枕头才能睡，否则喘不过气。”', opts: ['Orthopnea (three-pillow).', 'Postural dizziness upon standing.', 'Intermittent nocturnal cough.'], ans: 0, note: '端坐呼吸 = orthopnea；常提示心衰肺淤血。' },
+    { id: 'rb3', dir: 'p2c', dept: '心内科 Ward', prompt: '“Both of my ankles are really puffy, and my finger leaves a dent when I press.”', zh: '患者原话：“两边脚踝肿得很厉害，按下去一个坑。”', opts: ['Bilateral pitting pedal edema.', 'Localized calf erythema.', 'Generalized urticaria.'], ans: 0, note: '双侧凹陷性水肿 = bilateral pitting edema。' },
+    { id: 'rb4', dir: 'p2c', dept: '急诊科 ER', prompt: '“My heart feels like it’s racing and skipping beats.”', zh: '患者原话：“感觉心跳飞快，还老漏跳。”', opts: ['Palpitations.', 'Hemoptysis.', 'Dysphagia.'], ans: 0, note: '心悸 = palpitations。' },
+    { id: 'rb5', dir: 'p2c', dept: '呼吸/急诊', prompt: '“I’m short of breath just walking to the bathroom.”', zh: '患者原话：“走去卫生间都气喘吁吁。”', opts: ['Exertional dyspnea.', 'Rest tremor.', 'Nocturia.'], ans: 0, note: '劳力性呼吸困难 = exertional dyspnea。' },
+    { id: 'rb6', dir: 'p2c', dept: '消化科', prompt: '“My stool looked black and sticky like tar yesterday.”', zh: '患者原话：“昨天大便发黑发黏，像柏油一样。”', opts: ['Melena.', 'Hematochezia.', 'Steatorrhea.'], ans: 0, note: '黑便/柏油便 = melena（提示上消化道出血可能）。' },
+    { id: 'rb7', dir: 'p2c', dept: '呼吸科', prompt: '“I coughed up bright red blood this morning.”', zh: '患者原话：“今天早上咳出鲜红色血痰。”', opts: ['Hemoptysis.', 'Hematemesis.', 'Epistaxis.'], ans: 0, note: '咯血 = hemoptysis；呕血 = hematemesis；鼻出血 = epistaxis。' },
+    { id: 'rb8', dir: 'p2c', dept: '急诊/神经', prompt: '“Everything went dark and I passed out for a few seconds.”', zh: '患者原话：“眼前一黑，昏过去了几秒钟。”', opts: ['Brief episode of syncope.', 'Persistent vertigo.', 'Generalized tonic seizure.'], ans: 0, note: '晕厥 = syncope。' },
+    { id: 'rb9', dir: 'c2p', dept: '药房 Pharmacy', prompt: 'Chart note: “Take furosemide 40 mg PO once daily.”', zh: '如何用大白话向患者解释？', opts: ['Take one water pill by mouth every morning to help clear extra fluid.', 'Take this pill under your tongue only when chest pain starts.', 'Take this antibiotic until the fever stops.'], ans: 0, note: 'furosemide 利尿药常向患者通俗解释为 water pill（排水药）。' },
+    { id: 'rb10', dir: 'c2p', dept: '药房 Pharmacy', prompt: 'Chart note: “Hold warfarin if active bleeding or INR > 4.0.”', zh: '如何向患者解释红旗征？', opts: ['This blood thinner stops clots, so call us right away for unusual bleeding or dark stools.', 'This pill lowers your blood pressure immediately.', 'Stop taking it whenever you feel slightly tired.'], ans: 0, note: 'anticoagulant = blood thinner；务必交代异常出血警示。' },
+    { id: 'rb11', dir: 'c2p', dept: '检验科 Lab', prompt: 'Chart note: “Mild leukocytosis; rule out bacterial pneumonia.”', zh: '如何向患者解释化验单？', opts: ['Your white blood cells are slightly high, so we want to check for a lung infection.', 'Your red blood cells are very low and you need a transfusion today.', 'Your heart enzyme is dangerously high.'], ans: 0, note: 'leukocytosis = white blood cells slightly high（通俗解释降低焦虑）。' },
+    { id: 'rb12', dir: 'c2p', dept: '儿科 Pediatrics', prompt: 'Chart note: “Assess for signs of dehydration and poor PO intake.”', zh: '如何询问家长？', opts: ['How many wet diapers has your baby had, and is she drinking fluids well?', 'Has your child had a high-sensitivity troponin test?', 'Does your child have bilateral pitting edema?'], ans: 0, note: '评估婴幼儿脱水，用 wet diapers（尿湿尿布数）最直观。' },
+    { id: 'rb13', dir: 'c2p', dept: '妇产科 OB/GYN', prompt: 'Chart note: “Return immediately for rupture of membranes or decreased fetal movement.”', zh: '如何向孕妇交代即刻就诊指征？', opts: ['Come right back if your water breaks or if you notice the baby moving less.', 'Come back only if you develop a mild headache next month.', 'Wait at home for 48 hours after bleeding starts.'], ans: 0, note: 'ROM = water breaks（破水）；decreased fetal movement = baby moving less。' },
+    { id: 'rb14', dir: 'c2p', dept: '手术室 OR', prompt: 'Chart note: “NPO after midnight prior to general anesthesia.”', zh: '如何术前向患者交代禁食禁饮？', opts: ['Please do not eat or drink anything after midnight so your stomach is empty for anesthesia.', 'Only avoid spicy foods before surgery.', 'Drink plenty of milk right before coming in.'], ans: 0, note: 'NPO = do not eat or drink anything（务必确保患者真听懂）。' },
+    { id: 'rb15', dir: 'p2c', dept: '皮肤/过敏', prompt: '“Raised, itchy red welts popped up all over my arms right after taking the pill.”', zh: '患者原话：“吃药后胳膊上马上起了一片发痒的红包。”', opts: ['Acute urticaria following medication exposure.', 'Chronic atopic dermatitis.', 'Stage II pressure ulcer.'], ans: 0, note: '风团/荨麻疹 = hives（口语）↔ urticaria（病历）。' }
+  ];
+  const regBridgePicked = {};
+
+  function renderRegisterBridge() {
+    const isZh = state.uiLang === 'zh';
+    const solved = REGISTER_BRIDGE_ITEMS.filter((x) => regBridgePicked[x.id] === x.ans).length;
+    return `
+      <div class="card" style="margin-bottom:14px">
+        <div class="mv-kicker">${isZh ? '语域转换训练 · REGISTER BRIDGE' : 'REGISTER BRIDGE'}</div>
+        <h2 style="color:var(--navy);margin:4px 0">${isZh ? '听懂患者大白话 ↔ 写出规范病历词' : 'Plain Language ↔ Clinical Charting'}</h2>
+        <p class="sm muted">${isZh ? `共 ${REGISTER_BRIDGE_ITEMS.length} 组高频急诊/内科/药房/儿科/妇产对照 · 当前本次已答对 ${solved}/${REGISTER_BRIDGE_ITEMS.length} 题` : `${REGISTER_BRIDGE_ITEMS.length} bidirectional pairs · ${solved} solved this session`}</p>
+      </div>
+      <div class="grid-2">
+        ${REGISTER_BRIDGE_ITEMS.map((item) => {
+          const pick = regBridgePicked[item.id];
+          const isP2C = item.dir === 'p2c';
+          return `<div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+              <span class="badge ${isP2C ? 'teal' : 'amber'}">${isP2C ? (isZh ? '患者口述 → 病历专业' : 'Patient → Chart') : (isZh ? '病历医嘱 → 通俗解释' : 'Chart → Patient')}</span>
+              <span class="sm muted">${esc(item.dept)}</span>
+            </div>
+            <p style="font-size:13.5px;font-weight:600;color:var(--navy);line-height:1.5">${esc(item.prompt)}</p>
+            <p class="sm muted" style="margin:4px 0 8px">${esc(item.zh)} <button class="mv-btn-ghost sm" style="padding:1px 6px" data-rb-say="${esc(item.prompt.replace(/^[“"]|[”"]$/g,''))}">🔊</button></p>
+            ${item.opts.map((opt, idx) => {
+              const cls = pick === undefined ? '' : (idx === item.ans ? 'correct' : (idx === pick ? 'wrong' : ''));
+              return `<button class="enc-opt ${cls}" data-rb-id="${item.id}" data-rb-idx="${idx}">${esc(opt)}</button>`;
+            }).join('')}
+            ${pick !== undefined ? `<p class="sm" style="margin-top:8px;color:${pick === item.ans ? 'var(--success)' : '#9a3412'}">${pick === item.ans ? '✅ ' : '💡 '}${esc(item.note)}</p>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function bindRegisterBridgeEvents(el) {
+    el.querySelectorAll('[data-rb-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.rbSay, 1.0)));
+    el.querySelectorAll('[data-rb-id]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.rbId;
+      const idx = parseInt(b.dataset.rbIdx, 10);
+      const item = REGISTER_BRIDGE_ITEMS.find((x) => x.id === id);
+      if (!item) return;
+      regBridgePicked[id] = idx;
+      if (idx === item.ans) awardOnce(`register:${id}`, 5, `Register Bridge: ${item.dept}`);
+      renderPractice();
+    }));
   }
 
   function renderCommScenarios() {
