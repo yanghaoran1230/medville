@@ -1348,6 +1348,13 @@
       }
       shelf.position.set(-W / 2 + 0.35, 0, -2.5);
       activeGroup.add(shelf);
+      // Photoreal Pharmacy Consultation Island (Blender 5.3.1 GLB)
+      const phIsl = new THREE.Group();
+      phIsl.position.set(1.65, 0, -2.15);
+      phIsl.userData.visualGroup = new THREE.Group();
+      phIsl.add(phIsl.userData.visualGroup);
+      activeGroup.add(phIsl);
+      loadModelById('mdl-pharmacy-island-r2', phIsl, { scale: 1.05 });
     }
 
     const buildProp = (item) => {
@@ -1374,10 +1381,10 @@
           pl.userData.keepOnGlbReplace = true;
         }
         if (id === 'er-patient') {
-          const blanket = addBox(g, 2.04, 0.28, 1.85, 0, 0.96, 0.55, 0x5c8fa1);
+          const blanket = addBox(g, 2.04, 0.28, 1.85, 0, 1.22, 0.55, 0x5c8fa1);
           blanket.userData.keepOnGlbReplace = true;
           const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), mat(0xf0c7a5));
-          head.position.set(0, 1.16, -0.92); head.castShadow = true; head.userData.keepOnGlbReplace = true; g.add(head);
+          head.position.set(0, 1.42, -0.92); head.castShadow = true; head.userData.keepOnGlbReplace = true; g.add(head);
           animatedItems.push({ obj: head, type: 'breathe', offset: 0 });
         }
         g.position.set(id === 'er-patient' ? 0 : -3.4, 0, id === 'er-patient' ? -0.4 : -0.6);
@@ -1501,7 +1508,7 @@
         addBox(tblVis, 1.32, 0.72, 2.85, 0, 0.36, 0, 0x3b6e8a);
         addBox(tblVis, 1.28, 0.22, 2.78, 0, 0.82, 0, 0x5da2bd);
         g.position.set(-2.6, 0, 0.2);
-        loadModelById('mdl-operating-table', g, { scale: 1.0 });
+        loadModelById('mdl-or-table-r1', g, { scale: 1.45 });
         return { mesh: g, yOffset: 1.85 };
       }
 
@@ -1682,6 +1689,13 @@
         addBox(g, 0.26, 0.08, 0.44, 0, 0.18, 0, 0xd9534f, false);
         addBox(g, 0.08, 0.24, 0.44, 0, 0.18, 0, 0xd9534f, false);
         g.position.set(2.2, 0, 1.6);
+        // Photoreal Student Apartment Sofa (Blender 5.3.1 GLB)
+        const aptSofa = new THREE.Group();
+        aptSofa.position.set(0.0, 0, 2.5);
+        aptSofa.userData.visualGroup = new THREE.Group();
+        aptSofa.add(aptSofa.userData.visualGroup);
+        activeGroup.add(aptSofa);
+        loadModelById('mdl-apt-sofa-r1', aptSofa, { scale: 1.15 });
         return { mesh: g, yOffset: 1.15 };
       }
 
