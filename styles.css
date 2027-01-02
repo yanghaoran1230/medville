@@ -51,6 +51,31 @@
   color: #E6F2F4;
   border-color: #2F5061;
 }
+[data-theme="night"] .mv-xp-pill {
+  background: #1B4A59;
+  color: #E6F2F4;
+  border: 1px solid #357082;
+}
+[data-theme="night"] .vm-btn.active {
+  background: #1B4A59;
+  color: #E6F2F4;
+  border-color: #49B9C2;
+}
+[data-theme="night"] .mv-toast {
+  background: #1B4A59;
+  color: #E6F2F4;
+  border: 1px solid #3D9DA5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+[data-theme="night"] .dict-fab {
+  background: #1B4A59;
+  color: #E6F2F4;
+  border: 1px solid #49B9C2;
+}
+[data-theme="night"] .dict-fab:hover {
+  background: #3D9DA5;
+  color: #0E1C24;
+}
 [data-theme="library"] {
   --navy: #3B2E22;
   --navy-dark: #261C14;

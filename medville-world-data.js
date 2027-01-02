@@ -897,6 +897,15 @@ window.MEDVILLE_WORLD = {
         { sp: 'Nurse Sarah', text: 'Mr. Chen needed extra pillows last night to breathe comfortably.' },
         { sp: 'Resident', text: 'Let us check his daily weight and review his water pill dose on rounds.' }
       ]
+    },
+    {
+      id: 'amb_apt_1',
+      loc: 'Student Apartment · 室友对话',
+      speakers: ['Roommate Mia', 'Medical Student'],
+      lines: [
+        { sp: 'Roommate Mia', text: 'Are you on the early shift tomorrow morning? Should I set the alarm for six?' },
+        { sp: 'Medical Student', text: 'Yes, thanks. I also need to call the clinic to confirm a follow-up appointment.' }
+      ]
     }
   ],
 

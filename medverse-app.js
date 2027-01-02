@@ -1196,6 +1196,17 @@
     if (!layer) return;
     const hideForBlind = (worldMode === 'findit' && findItState.active && findItState.byEar && !findItState.revealed);
     layer.classList.toggle('labels-hidden', hideForBlind || state.labelMode === 'hide');
+    const lblBtn = document.getElementById('vhBtnLabels');
+    if (lblBtn) {
+      if (hideForBlind) {
+        lblBtn.textContent = state.uiLang === 'zh' ? '标签: 盲测隐藏' : 'Labels: Blind';
+      } else {
+        const lblText = state.uiLang === 'zh'
+          ? { show: '常显', hover: '悬停', hide: '隐藏' }[state.labelMode]
+          : { show: 'On', hover: 'Hover', hide: 'Off' }[state.labelMode];
+        lblBtn.textContent = `${t('labels')}: ${lblText || (state.uiLang === 'zh' ? '常显' : 'On')}`;
+      }
+    }
   }
 
   function setWorldMode(mode) {
@@ -2220,7 +2231,7 @@
         <div class="card">
           <div class="mv-page-head" style="margin-bottom:10px">
             <div>
-              <button class="mv-btn-ghost sm" id="uBack">← ${state.uiLang === 'zh' ? '返回 12 单元' : 'All Units'}</button>
+              <button class="mv-btn-ghost sm" id="uBack">← ${state.uiLang === 'zh' ? `返回 ${DATA.courses.length} 单元` : 'All Units'}</button>
               <h2 style="color:var(--navy);margin-top:8px">${selected.code}: ${esc(selected.title)}</h2>
               <p class="muted sm">${state.langMode !== 'immersion' ? esc(selected.zh) + ' · ' : ''}${selected.level} · ${selected.minutes} min</p>
             </div>
@@ -3265,7 +3276,8 @@
   function openAmbientDialogue() {
     const body = document.getElementById('vhRightBody');
     if (!body) return;
-    const amb = WORLD.ambientDialogues[state.vhRoom === 'ward' ? 1 : 0] || WORLD.ambientDialogues[0];
+    const ambIdx = state.vhRoom === 'ward' ? 1 : (state.vhRoom === 'apartment' ? 2 : 0);
+    const amb = WORLD.ambientDialogues[ambIdx] || WORLD.ambientDialogues[0];
     if (state.rightCollapsed) { state.rightCollapsed = false; updateRailCollapseUI(); }
     body.innerHTML = `
       <div class="vc-head">
