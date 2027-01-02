@@ -1326,6 +1326,14 @@
       });
     }
 
+    // 急诊专属：Round 02 Blender 窄型 5 屉移动治疗车
+    if (roomId === 'er') {
+      const cartR2 = new THREE.Group();
+      cartR2.position.set(-2.35, 0, -3.95);
+      activeGroup.add(cartR2);
+      loadModelById('mdl-er-cart-r2', cartR2, { scale: 1.45 });
+    }
+
     // 药房专属：满墙 18 个彩色药瓶木架！
     if (roomId === 'pharmacy') {
       const shelf = new THREE.Group();
@@ -1373,7 +1381,11 @@
           animatedItems.push({ obj: head, type: 'breathe', offset: 0 });
         }
         g.position.set(id === 'er-patient' ? 0 : -3.4, 0, id === 'er-patient' ? -0.4 : -0.6);
-        loadModelById('mdl-hospital-bed', g, { scale: 1.0 });
+        if (id === 'er-patient') {
+          loadModelById('mdl-er-stretcher-r2', g, { scale: 1.55 });
+        } else {
+          loadModelById('mdl-hospital-bed', g, { scale: 1.0 });
+        }
         return { mesh: g, yOffset: 2.45 };
       }
 
