@@ -1,0 +1,11 @@
+{
+  "job_id": "ERB3_R08_PROD",
+  "blend_file": "F:\\MedVille-3D\\blender\\ER_Bay_03\\ER_Bay_03_R08_53.blend",
+  "scene_name": "ER_Bay_03",
+  "preset": "PRODUCTION",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["ERB3_CAM_00_MASTER", "ERB3_CAM_01_BED_3Q"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Production\\ER_Bay_03\\Round_08"
+}
