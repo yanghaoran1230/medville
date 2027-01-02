@@ -15,6 +15,7 @@ load('medverse-data.js');
 load('medical-taxonomy.js');
 load('vocabulary-data.js');
 for (let i = 1; i <= 11; i++) load(`vocabulary-batch-${String(i).padStart(2, '0')}.js`);
+load('vocabulary-sources.js');
 load('medville-world-data.js');
 load('assets/models/model-manifest.js');
 load('medville-world-content.js');
@@ -78,7 +79,10 @@ const lines = [
 top.forEach((item, idx) => {
   const e = item.entry;
   const objs = item.objects.length ? item.objects.join(', ') : '—';
-  lines.push(`| ${idx + 1} | \`${e.id}\` | ${e.word} | ${e.difficulty || '—'} | ${objs} | \`${e.reviewStatus || 'draft'}\` | _待人工核验填入_ |`);
+  const refCell = Array.isArray(e.source) && e.source.length
+    ? `[${e.source[0].institution}](${e.source[0].url}) (${e.source[0].verifiedDate})`
+    : '_待人工核验填入_';
+  lines.push(`| ${idx + 1} | \`${e.id}\` | ${e.word} | ${e.difficulty || '—'} | ${objs} | \`${e.reviewStatus || 'draft'}\` | ${refCell} |`);
 });
 
 lines.push('');

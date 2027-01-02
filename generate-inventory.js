@@ -19,6 +19,7 @@ load('vocabulary-data.js');
 for (let i = 1; i <= 11; i++) {
   load(`vocabulary-batch-${String(i).padStart(2, '0')}.js`);
 }
+load('vocabulary-sources.js');
 load('basic-lexicon.js');
 load('medical-roots-data.js');
 load('medical-reading-data.js');

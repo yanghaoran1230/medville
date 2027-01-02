@@ -1,6 +1,6 @@
 # MedVille Phase 6 — 医学内容循证审核队列 (`PHASE_6_REVIEW_QUEUE.md`)
 
-**生成时间**：2027-01-02T03:22:05.434Z
+**生成时间**：2027-01-02T03:28:25.849Z
 **当前状态统计（全库 1074 词）**：`draft: 1074` · `language_reviewed: 0` · `medical_reviewed: 0` · `approved: 0`
 
 > **诚实声明**：本队列仅用于排定人工审核优先级，**不包含任何伪造引用 URL 或虚假审核结论**。
@@ -15,24 +15,24 @@
 
 | # | ID | 英文词条 | 难度 | 关联 3D 对象 | 当前状态 | 待填来源 URL / 审核人 |
 |---:|---|---|---|---|---|---|
-| 1 | `med-anesthesia` | Anesthesia | intermediate | an-machine | `draft` | _待人工核验填入_ |
-| 2 | `med-chest-pain` | Chest Pain | elementary | er-patient | `draft` | _待人工核验填入_ |
-| 3 | `med-fever` | Fever | beginner | pd-poster | `draft` | _待人工核验填入_ |
+| 1 | `med-anesthesia` | Anesthesia | intermediate | an-machine | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/anesthesia.html) (2027-01-02) |
+| 2 | `med-chest-pain` | Chest Pain | elementary | er-patient | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/chestpain.html) (2027-01-02) |
+| 3 | `med-fever` | Fever | beginner | pd-poster | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/fever.html) (2027-01-02) |
 | 4 | `med-pediatrics` | Pediatrics | elementary | pd-drmaya | `draft` | _待人工核验填入_ |
 | 5 | `med-airway` | Airway | beginner | an-poster, an-airway | `draft` | _待人工核验填入_ |
 | 6 | `med-alert` | Alert | beginner | ph-poster | `draft` | _待人工核验填入_ |
-| 7 | `med-allergy` | Allergy | beginner | er-allergy | `draft` | _待人工核验填入_ |
-| 8 | `med-ambulance` | Ambulance | beginner | town-ambulance | `draft` | _待人工核验填入_ |
+| 7 | `med-allergy` | Allergy | beginner | er-allergy | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/allergy.html) (2027-01-02) |
+| 8 | `med-ambulance` | Ambulance | beginner | town-ambulance | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/emergencymedicalservices.html) (2027-01-02) |
 | 9 | `med-anesthesiologist` | Anesthesiologist | intermediate | or-drpark, an-drliu | `draft` | _待人工核验填入_ |
-| 10 | `med-anticoagulant` | Anticoagulant | intermediate | ph-thin | `draft` | _待人工核验填入_ |
-| 11 | `med-blood-pressure` | Blood Pressure | beginner | ph-cuff | `draft` | _待人工核验填入_ |
+| 10 | `med-anticoagulant` | Anticoagulant | intermediate | ph-thin | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/bloodthinners.html) (2027-01-02) |
+| 11 | `med-blood-pressure` | Blood Pressure | beginner | ph-cuff | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/highbloodpressure.html) (2027-01-02) |
 | 12 | `med-cardiac-monitor` | Cardiac Monitor | elementary | er-monitor | `draft` | _待人工核验填入_ |
 | 13 | `med-consolidation` | Consolidation | advanced | lab-xray | `draft` | _待人工核验填入_ |
 | 14 | `med-critical-value` | Critical Value | intermediate | lab-drwu | `draft` | _待人工核验填入_ |
-| 15 | `med-ct-chest` | CT Scan | beginner | lab-ct | `draft` | _待人工核验填入_ |
-| 16 | `med-diuretic` | Diuretic | intermediate | ph-diuretic | `draft` | _待人工核验填入_ |
-| 17 | `med-edema` | Edema | intermediate | wd-ankles | `draft` | _待人工核验填入_ |
-| 18 | `med-ejection-fraction` | Ejection Fraction | advanced | wd-echo | `draft` | _待人工核验填入_ |
+| 15 | `med-ct-chest` | CT Scan | beginner | lab-ct | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/ctscans.html) (2027-01-02) |
+| 16 | `med-diuretic` | Diuretic | intermediate | ph-diuretic | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/ency/article/007484.htm) (2027-01-02) |
+| 17 | `med-edema` | Edema | intermediate | wd-ankles | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/edema.html) (2027-01-02) |
+| 18 | `med-ejection-fraction` | Ejection Fraction | advanced | wd-echo | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/heartfailure.html) (2027-01-02) |
 | 19 | `med-fetal-heart-rate` | Fetal Heart Rate | intermediate | ob-ctg | `draft` | _待人工核验填入_ |
 | 20 | `med-handover` | Handover | intermediate | wd-sbar | `draft` | _待人工核验填入_ |
 | 21 | `med-hazard-ratio` | Hazard Ratio | upper-intermediate | ac-poster | `draft` | _待人工核验填入_ |
@@ -42,7 +42,7 @@
 | 25 | `med-onset` | Onset | intermediate | er-clock | `draft` | _待人工核验填入_ |
 | 26 | `med-orthopnea` | Orthopnea | advanced | wd-pillows | `draft` | _待人工核验填入_ |
 | 27 | `med-otoscope` | Otoscope | intermediate | pd-oto | `draft` | _待人工核验填入_ |
-| 28 | `med-oxygen-mask` | Oxygen Mask | elementary | er-oxygen | `draft` | _待人工核验填入_ |
+| 28 | `med-oxygen-mask` | Oxygen Mask | elementary | er-oxygen | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/oxygentherapy.html) (2027-01-02) |
 | 29 | `med-pain-scale` | Pain Scale | beginner | er-painchart | `draft` | _待人工核验填入_ |
 | 30 | `med-peer-review` | Peer Review | intermediate | ac-reviewer | `draft` | _待人工核验填入_ |
 | 31 | `med-red-flag` | Red Flag | intermediate | pd-poster | `draft` | _待人工核验填入_ |

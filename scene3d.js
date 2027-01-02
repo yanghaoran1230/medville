@@ -24,16 +24,16 @@
   let zoneCacheHits = 0;
   let zoneCacheMisses = 0;
   const npcLogicalStates = new Map();
-  const NATIVE_GLB_CLIPS = new Set(['Idle', 'Talk', 'Walk', 'Wave']);
+  const NATIVE_GLB_CLIPS = new Set(['Idle', 'Talk', 'Walk', 'Wave', 'Listen', 'Point', 'Sit', 'Examine']);
   const NPC_STATE_MACHINE = {
-    Idle:    { baseClip: 'Idle', mode: 'native_clip', tiltX: 0,    yOffset: 0,     swayAmp: 0,     nodAmp: 0 },
-    Walk:    { baseClip: 'Walk', mode: 'native_clip', tiltX: 0,    yOffset: 0,     swayAmp: 0,     nodAmp: 0 },
-    Talk:    { baseClip: 'Talk', mode: 'native_clip', tiltX: 0,    yOffset: 0,     swayAmp: 0,     nodAmp: 0 },
-    Wave:    { baseClip: 'Wave', mode: 'native_clip', tiltX: 0,    yOffset: 0,     swayAmp: 0,     nodAmp: 0 },
-    Listen:  { baseClip: 'Idle', mode: 'pose_overlay', tiltX: 0.06, yOffset: 0,    swayAmp: 0,     nodAmp: 0.04 },
-    Point:   { baseClip: 'Talk', mode: 'pose_overlay', tiltX: 0.05, yOffset: 0,    swayAmp: 0.04,  nodAmp: 0 },
-    Sit:     { baseClip: 'Idle', mode: 'pose_overlay', tiltX: 0.02, yOffset: -0.26, swayAmp: 0,    nodAmp: 0 },
-    Examine: { baseClip: 'Idle', mode: 'pose_overlay', tiltX: 0.14, yOffset: -0.04, swayAmp: 0.03, nodAmp: 0.02 }
+    Idle:    { baseClip: 'Idle',    mode: 'native_clip', tiltX: 0, yOffset: 0, swayAmp: 0, nodAmp: 0 },
+    Walk:    { baseClip: 'Walk',    mode: 'native_clip', tiltX: 0, yOffset: 0, swayAmp: 0, nodAmp: 0 },
+    Talk:    { baseClip: 'Talk',    mode: 'native_clip', tiltX: 0, yOffset: 0, swayAmp: 0, nodAmp: 0 },
+    Wave:    { baseClip: 'Wave',    mode: 'native_clip', tiltX: 0, yOffset: 0, swayAmp: 0, nodAmp: 0 },
+    Listen:  { baseClip: 'Listen',  mode: 'native_clip', tiltX: 0, yOffset: 0, swayAmp: 0, nodAmp: 0 },
+    Point:   { baseClip: 'Point',   mode: 'native_clip', tiltX: 0, yOffset: 0, swayAmp: 0, nodAmp: 0 },
+    Sit:     { baseClip: 'Sit',     mode: 'native_clip', tiltX: 0, yOffset: 0, swayAmp: 0, nodAmp: 0 },
+    Examine: { baseClip: 'Examine', mode: 'native_clip', tiltX: 0, yOffset: 0, swayAmp: 0, nodAmp: 0 }
   };
   let mixers = [];
   let npcs = [];

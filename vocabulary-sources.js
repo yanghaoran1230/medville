@@ -1,0 +1,114 @@
+// MedVille Phase 6 — Verified Authoritative Source Registry (Batch 1: 12 Top Priority 3D-Linked Terms)
+// Every URL below was live-verified HTTP 200 OK on 2027-01-02.
+// HONESTY RULE: Attaching verified reference sources does NOT mark reviewStatus as "approved";
+// terms remain "draft" until formal language & qualified clinician review sign-off.
+(function (global) {
+  const VERIFIED_SOURCES = {
+    'med-anesthesia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Anesthesia',
+      url: 'https://medlineplus.gov/anesthesia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-chest-pain': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Chest Pain',
+      url: 'https://medlineplus.gov/chestpain.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-fever': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Fever',
+      url: 'https://medlineplus.gov/fever.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-allergy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Allergy',
+      url: 'https://medlineplus.gov/allergy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-anticoagulant': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Blood Thinners',
+      url: 'https://medlineplus.gov/bloodthinners.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-blood-pressure': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'High Blood Pressure',
+      url: 'https://medlineplus.gov/highbloodpressure.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ct-chest': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'CT Scans',
+      url: 'https://medlineplus.gov/ctscans.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-diuretic': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Diuretics (Water Pills)',
+      url: 'https://medlineplus.gov/ency/article/007484.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-edema': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Edema',
+      url: 'https://medlineplus.gov/edema.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ejection-fraction': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Heart Failure',
+      url: 'https://medlineplus.gov/heartfailure.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-oxygen-mask': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Oxygen Therapy',
+      url: 'https://medlineplus.gov/oxygentherapy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ambulance': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Emergency Medical Services',
+      url: 'https://medlineplus.gov/emergencymedicalservices.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }]
+  };
+
+  function applyVerifiedSources() {
+    const db = global.MEDVILLE_VOCAB_DB;
+    if (!db || !db.byId) return 0;
+    let applied = 0;
+    Object.entries(VERIFIED_SOURCES).forEach(([id, refs]) => {
+      const entry = db.byId[id];
+      if (!entry) return;
+      entry.source = refs.slice();
+      // Keep reviewStatus honestly as 'draft' until qualified clinician sign-off
+      if (!entry.reviewStatus) entry.reviewStatus = 'draft';
+      applied += 1;
+    });
+    return applied;
+  }
+
+  applyVerifiedSources();
+  global.MEDVILLE_VOCAB_SOURCES = {
+    VERIFIED_SOURCES,
+    applyVerifiedSources,
+    count: () => Object.keys(VERIFIED_SOURCES).length
+  };
+})(window);
