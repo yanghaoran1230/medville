@@ -433,6 +433,161 @@
       url: 'https://medlineplus.gov/anxiety.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 5 (22 live-verified HTTP 200 OK sources on 2027-01-02)
+    'med-dementia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Dementia',
+      url: 'https://medlineplus.gov/dementia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-osteoporosis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Osteoporosis',
+      url: 'https://medlineplus.gov/osteoporosis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-psoriasis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Psoriasis',
+      url: 'https://medlineplus.gov/psoriasis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-eczema': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Eczema',
+      url: 'https://medlineplus.gov/eczema.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cataract': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cataract',
+      url: 'https://medlineplus.gov/cataract.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-glaucoma': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Glaucoma',
+      url: 'https://medlineplus.gov/glaucoma.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hepatitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hepatitis',
+      url: 'https://medlineplus.gov/hepatitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cirrhosis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cirrhosis',
+      url: 'https://medlineplus.gov/cirrhosis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pancreatitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pancreatitis',
+      url: 'https://medlineplus.gov/pancreatitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ulcer': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Peptic Ulcer',
+      url: 'https://medlineplus.gov/pepticulcer.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hernia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hernia',
+      url: 'https://medlineplus.gov/hernia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-meningitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Meningitis',
+      url: 'https://medlineplus.gov/meningitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-tuberculosis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Tuberculosis',
+      url: 'https://medlineplus.gov/tuberculosis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-influenza': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Flu (Influenza)',
+      url: 'https://medlineplus.gov/flu.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-dvt': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Deep Vein Thrombosis',
+      url: 'https://medlineplus.gov/deepveinthrombosis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-syncope': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Fainting (Syncope)',
+      url: 'https://medlineplus.gov/fainting.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cough': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cough',
+      url: 'https://medlineplus.gov/cough.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-rash': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Rashes',
+      url: 'https://medlineplus.gov/rashes.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-bruising': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Bruises',
+      url: 'https://medlineplus.gov/bruises.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cellulitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cellulitis',
+      url: 'https://medlineplus.gov/cellulitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-tonsillitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Tonsillitis',
+      url: 'https://medlineplus.gov/tonsillitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-bronchitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Acute Bronchitis',
+      url: 'https://medlineplus.gov/acutebronchitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
