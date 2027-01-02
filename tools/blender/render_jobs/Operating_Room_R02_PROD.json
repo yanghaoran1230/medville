@@ -1,0 +1,11 @@
+{
+  "job_id": "OR_SUITE_R02_PROD",
+  "blend_file": "F:\\MedVille-3D\\blender\\Operating_Room\\or_suite_r2_53.blend",
+  "scene_name": "OPERATING_ROOM",
+  "preset": "PRODUCTION",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["OR_CAM_01_Hero_Wide", "OR_CAM_02_Table_Detail"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Production\\Operating_Room\\Round_02"
+}
