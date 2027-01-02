@@ -1,6 +1,6 @@
 # MedVille Phase 6 — 医学内容循证审核队列 (`PHASE_6_REVIEW_QUEUE.md`)
 
-**生成时间**：2027-01-02T03:37:44.441Z
+**生成时间**：2027-01-02T03:39:32.512Z
 **当前状态统计（全库 1074 词）**：`draft: 1074` · `language_reviewed: 0` · `medical_reviewed: 0` · `approved: 0`
 
 > **诚实声明**：本队列仅用于排定人工审核优先级，**不包含任何伪造引用 URL 或虚假审核结论**。
@@ -58,7 +58,7 @@
 | 41 | `med-confidence-interval` | Confidence Interval | intermediate | — | `draft` | _待人工核验填入_ |
 | 42 | `med-confounder` | Confounder | upper-intermediate | — | `draft` | _待人工核验填入_ |
 | 43 | `med-dehydration` | Dehydration | intermediate | — | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/dehydration.html) (2027-01-02) |
-| 44 | `med-diaphoresis` | Diaphoresis | advanced | — | `draft` | _待人工核验填入_ |
+| 44 | `med-diaphoresis` | Diaphoresis | advanced | — | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/ency/article/003218.htm) (2027-01-02) |
 | 45 | `med-dosage` | Dosage | elementary | — | `draft` | _待人工核验填入_ |
 | 46 | `med-dyspnea` | Dyspnea | intermediate | — | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/breathingproblems.html) (2027-01-02) |
 | 47 | `med-ecg` | Electrocardiogram | intermediate | — | `draft` | [MedlinePlus (NIH)](https://medlineplus.gov/lab-tests/electrocardiogram/) (2027-01-02) |

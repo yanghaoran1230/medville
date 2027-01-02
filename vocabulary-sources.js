@@ -1201,6 +1201,217 @@
       url: 'https://medlineplus.gov/gallstones.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 10: Core Clinical & Cardiovascular Terms (30 live-verified HTTP 200 OK sources on 2027-01-02 — 200 total!)
+    'med-myocardial-infarction': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Heart Attack',
+      url: 'https://medlineplus.gov/heartattack.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-urticaria': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hives (Urticaria)',
+      url: 'https://medlineplus.gov/hives.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-otitis-media': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Ear Infections',
+      url: 'https://medlineplus.gov/earinfections.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hypotension': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Low Blood Pressure',
+      url: 'https://medlineplus.gov/lowbloodpressure.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hematuria': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Blood in Urine (Hematuria)',
+      url: 'https://medlineplus.gov/ency/article/003138.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pruritus': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Itching (Pruritus)',
+      url: 'https://medlineplus.gov/itching.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-coronary-artery': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Coronary Artery Disease',
+      url: 'https://medlineplus.gov/coronaryarterydisease.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-palpitations': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Heart Palpitations',
+      url: 'https://medlineplus.gov/ency/article/003081.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-vomiting': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Nausea and Vomiting',
+      url: 'https://medlineplus.gov/nauseaandvomiting.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-dizziness': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Dizziness and Vertigo',
+      url: 'https://medlineplus.gov/dizzinessandvertigo.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-wheezing': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Wheezing',
+      url: 'https://medlineplus.gov/ency/article/003070.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-abdominal-pain': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Abdominal Pain',
+      url: 'https://medlineplus.gov/abdominalpain.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-fatigue': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Fatigue',
+      url: 'https://medlineplus.gov/fatigue.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cardiopulmonary-resuscitation': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'CPR',
+      url: 'https://medlineplus.gov/cpr.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-atherosclerosis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Atherosclerosis',
+      url: 'https://medlineplus.gov/atherosclerosis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-aneurysm': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Aneurysms',
+      url: 'https://medlineplus.gov/aneurysms.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-valve': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Heart Valve Diseases',
+      url: 'https://medlineplus.gov/heartvalvediseases.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cardiac-arrest': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cardiac Arrest',
+      url: 'https://medlineplus.gov/cardiacarrest.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-statin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Statins',
+      url: 'https://medlineplus.gov/statins.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-nitrate': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Nitroglycerin',
+      url: 'https://medlineplus.gov/druginfo/meds/a601086.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-paracetamol': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Acetaminophen',
+      url: 'https://medlineplus.gov/druginfo/meds/a681004.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-lidocaine': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Lidocaine',
+      url: 'https://medlineplus.gov/druginfo/meds/a603026.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-artery': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Vascular Diseases',
+      url: 'https://medlineplus.gov/vasculardiseases.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-heart-murmur': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Heart Murmur',
+      url: 'https://medlineplus.gov/ency/article/003266.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-tachycardia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Arrhythmia (Tachycardia)',
+      url: 'https://medlineplus.gov/arrhythmia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-bradycardia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Arrhythmia (Bradycardia)',
+      url: 'https://medlineplus.gov/arrhythmia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cyanosis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Blue Discoloration (Cyanosis)',
+      url: 'https://medlineplus.gov/ency/article/003215.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-diaphoresis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Sweating (Diaphoresis)',
+      url: 'https://medlineplus.gov/ency/article/003218.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-aorta': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Aorta / Aortic Aneurysm',
+      url: 'https://medlineplus.gov/aorticaneurysm.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-analgesic': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pain Relievers',
+      url: 'https://medlineplus.gov/painrelievers.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
