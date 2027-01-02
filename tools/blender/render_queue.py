@@ -1,11 +1,11 @@
 """
-MedVille Production Render Queue Orchestrator (`render_queue.py`)
+MedVille Production Render Queue Orchestrator (`render_queue.py` v2.0)
 Manages multi-scene / multi-camera JSON jobs with:
 - Single-worker GPU concurrency control
 - Status tracking: PENDING / RUNNING / SUCCESS / FAILED / SKIPPED / RETRYING
-- Resume-skip verifying output file existence, non-empty size, AND config signature
+- SHA-256 content-aware cache signatures (blend file bytes + full preset + color mgmt + pass + script version)
 - Automatic CPU fallback retry if CUDA render fails
-- Summary report + optional ContactSheet generation
+- Crash-safe per-camera checkpoint persistence
 """
 import argparse
 import hashlib
@@ -19,19 +19,29 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CFG = os.path.join(SCRIPT_DIR, "config", "blender_config.json")
 DEFAULT_PRESETS = os.path.join(SCRIPT_DIR, "config", "render_presets.json")
 BATCH_SCRIPT = os.path.join(SCRIPT_DIR, "render_batch.py")
+QUEUE_SCRIPT_VERSION = "2.0"
 
 
-def compute_sig(job, pcfg, cam_name, blender_ver="5.3.1"):
+def file_sha256_short(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+
+def compute_sig(job, pcfg, cam_name, blend_hash, blender_ver="5.3.1"):
     payload = json.dumps({
-        "blend": os.path.basename(job["blend_file"]),
+        "queue_ver": QUEUE_SCRIPT_VERSION,
+        "blend": os.path.abspath(job["blend_file"]),
+        "blend_sha256": blend_hash,
         "camera": cam_name,
-        "preset": job["preset"],
-        "samples": pcfg["samples"],
-        "res": [pcfg["res_x"], pcfg["res_y"]],
-        "pass": job.get("pass", "BEAUTY"),
+        "preset": job["preset"].upper(),
+        "preset_cfg": pcfg,
+        "pass": job.get("pass", "BEAUTY").upper(),
         "blender": blender_ver,
     }, sort_keys=True)
-    return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
 def main():
@@ -56,6 +66,7 @@ def main():
     if not os.path.isfile(blend_file):
         raise FileNotFoundError(f"Blend file not found: {blend_file}")
 
+    blend_hash = file_sha256_short(blend_file)
     pcfg = presets[job["preset"].upper()]
     out_dir = job["output_directory"]
     logs_dir = os.path.join(out_dir, "logs")
@@ -75,12 +86,12 @@ def main():
     total_sec = 0.0
 
     for cam in job["cameras"]:
-        sig = compute_sig(job, pcfg, cam)
+        sig = compute_sig(job, pcfg, cam, blend_hash)
         out_png = os.path.join(out_dir, f"{cam}_beauty.png")
         prev = prev_state.get(cam, {})
         if (
             not args.force
-            and prev.get("status") == "SUCCESS"
+            and prev.get("status") in ("SUCCESS", "SKIPPED")
             and prev.get("signature") == sig
             and os.path.isfile(out_png)
             and os.path.getsize(out_png) > 10240
@@ -88,7 +99,7 @@ def main():
             prev["status"] = "SKIPPED"
             tasks[cam] = prev
             summary["SKIPPED"] += 1
-            print(f"[queue] SKIPPED {cam} (valid output + matching signature {sig})")
+            print(f"[queue] SKIPPED {cam} (valid output + matching sha256 signature {sig})")
             continue
 
         # Attempt CUDA first, then CPU fallback retry if needed
@@ -121,6 +132,8 @@ def main():
                 if recs and recs[0].get("status") == "SUCCESS":
                     final_rec = recs[0]
                     final_rec["wall_sec"] = wall
+                    final_rec["signature"] = sig
+                    final_rec["blend_sha256"] = blend_hash
                     break
             print(f"[queue] Attempt {idx + 1} failed for {cam} (rc={res.returncode})")
             final_rec = {
@@ -129,6 +142,7 @@ def main():
                 "wall_sec": wall,
                 "stderr_tail": (res.stderr or "")[-400:],
                 "signature": sig,
+                "blend_sha256": blend_hash,
             }
 
         tasks[cam] = final_rec
@@ -139,6 +153,8 @@ def main():
         with open(state_path, "w", encoding="utf-8") as f:
             json.dump({
                 "job_id": job["job_id"],
+                "queue_version": QUEUE_SCRIPT_VERSION,
+                "blend_sha256": blend_hash,
                 "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                 "summary": summary,
                 "total_elapsed_sec": round(total_sec, 2),

@@ -1,0 +1,213 @@
+{
+  "generated_at": "2027-01-03T00:55:49",
+  "dry_run": true,
+  "jobs": [
+    {
+      "job_file": "Inpatient_Ward_R01_PROD.json",
+      "job_id": "INPATIENT_WARD_R01_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "WD_CAM_01_Room_Hero"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Inpatient_Ward\\inpatient_ward_r1_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Inpatient_Ward_R02_PROD.json",
+      "job_id": "INPATIENT_WARD_R02_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "WD_CAM_01_Room_Hero",
+        "WD_CAM_02_Headwall_Bed"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Inpatient_Ward\\inpatient_ward_r2_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Operating_Room_R01_PROD.json",
+      "job_id": "OR_SUITE_R01_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "OR_CAM_01_Hero_Wide"
+      ],
+      "blend_file": "F:\\MedVille-Art\\blender\\scenes\\operating_theatre\\or_suite_r1_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Operating_Room_R02_PROD.json",
+      "job_id": "OR_SUITE_R02_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "OR_CAM_01_Hero_Wide",
+        "OR_CAM_02_Table_Detail"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Operating_Room\\or_suite_r2_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "ER_Bay_03_R07_PROD.json",
+      "job_id": "ERB3_R07_PRODUCTION_4CAM",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "ERB3_CAM_00_MASTER",
+        "ERB3_CAM_02_MONITOR",
+        "ERB3_CAM_04_CART",
+        "ERB3_CAM_07_INTERACTION"
+      ],
+      "blend_file": "F:\\MedVille-Art\\blender\\scenes\\emergency_department\\ER_Bay_03_R07_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "ER_Bay_03_R08_PROD.json",
+      "job_id": "ERB3_R08_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "ERB3_CAM_00_MASTER",
+        "ERB3_CAM_01_BED_3Q"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\ER_Bay_03\\ER_Bay_03_R08_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Nurse_Station_R02_PROD.json",
+      "job_id": "NS_CORRIDOR_R02_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "HC_CAM_01_Hall_Hero",
+        "HC_CAM_02_Nurse_Station"
+      ],
+      "blend_file": "F:\\MedVille-Art\\blender\\scenes\\hospital_corridor\\hospital_corridor_r2.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Nurse_Station_R03_PROD.json",
+      "job_id": "NS_CORRIDOR_R03_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "HC_CAM_01_Hall_Hero",
+        "HC_CAM_02_Nurse_Station"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Nurse_Station\\hospital_corridor_r3_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Pharmacy_R02_PROD.json",
+      "job_id": "PHARMACY_R02_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "PH_CAM_01_Hero_Wide"
+      ],
+      "blend_file": "F:\\MedVille-Art\\blender\\scenes\\pharmacy\\pharmacy_r2_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Pharmacy_R03_PROD.json",
+      "job_id": "PHARMACY_R03_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "PH_CAM_01_Hero_Wide",
+        "PH_CAM_02_Dispensing_Counter"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Pharmacy\\pharmacy_r3_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Hospital_Campus_R02_PROD.json",
+      "job_id": "CAMPUS_PLAZA_R02_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "CP_CAM_01_Aerial_Hero"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Hospital_Campus\\campus_plaza_r2_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Anesthesia_R01_PROD.json",
+      "job_id": "ANESTHESIA_R01_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "AN_CAM_01_Suite_Hero"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Anesthesia\\anesthesia_suite_r1_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "OB_GYN_R01_PROD.json",
+      "job_id": "OBGYN_R01_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "OB_CAM_01_Hero"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\OB_GYN\\obgyn_r1_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Pediatrics_R01_PROD.json",
+      "job_id": "PEDIATRICS_R01_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "PD_CAM_01_Hero"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Pediatrics\\pediatrics_r1_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Radiology_Lab_R00_PROD.json",
+      "job_id": "RADIOLOGY_LAB_R00_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "RL_CAM_01_CT_Hero"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Radiology_Lab\\radiology_lab_r0_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Medical_Cafe_R01_PROD.json",
+      "job_id": "MEDICAL_CAFE_R01_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "CF_CAM_01_Hero"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Medical_Cafe\\medical_cafe_r1_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Academic_Hall_R01_PROD.json",
+      "job_id": "ACADEMIC_HALL_R01_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "AH_CAM_01_Hero"
+      ],
+      "blend_file": "F:\\MedVille-3D\\blender\\Academic_Hall\\academic_hall_r1_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    },
+    {
+      "job_file": "Apartment_R01_PROD.json",
+      "job_id": "APARTMENT_R01_PROD",
+      "preset": "PRODUCTION",
+      "cameras": [
+        "SA_CAM_01_Living_Hero"
+      ],
+      "blend_file": "F:\\MedVille-Art\\blender\\scenes\\student_apartment\\apartment_r1_53.blend",
+      "blend_exists": true,
+      "status": "PENDING"
+    }
+  ]
+}

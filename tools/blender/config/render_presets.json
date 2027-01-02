@@ -1,38 +1,54 @@
 {
+  "schema_version": "2.0",
   "PREVIEW": {
     "engine": "CYCLES",
     "res_x": 1280,
     "res_y": 720,
+    "resolution_percentage": 100,
     "samples": 24,
     "adaptive_sampling": true,
     "noise_threshold": 0.025,
     "denoising": true,
     "denoiser": "OPENIMAGEDENOISE",
     "max_bounces": 6,
-    "exposure": -0.22
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": -0.22,
+    "file_format": "PNG",
+    "color_depth": "8"
   },
   "REVIEW": {
     "engine": "CYCLES",
     "res_x": 1920,
     "res_y": 1080,
+    "resolution_percentage": 100,
     "samples": 64,
     "adaptive_sampling": true,
     "noise_threshold": 0.01,
     "denoising": true,
     "denoiser": "OPENIMAGEDENOISE",
     "max_bounces": 6,
-    "exposure": -0.22
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": -0.22,
+    "file_format": "PNG",
+    "color_depth": "8"
   },
   "PRODUCTION": {
     "engine": "CYCLES",
     "res_x": 1920,
     "res_y": 1080,
+    "resolution_percentage": 100,
     "samples": 160,
     "adaptive_sampling": true,
     "noise_threshold": 0.005,
     "denoising": true,
     "denoiser": "OPENIMAGEDENOISE",
     "max_bounces": 8,
-    "exposure": -0.22
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": -0.22,
+    "file_format": "PNG",
+    "color_depth": "16"
   }
 }

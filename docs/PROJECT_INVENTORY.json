@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-02T06:58:36.913Z",
+  "generatedAt": "2027-01-02T16:54:56.375Z",
   "models": {
-    "glbFilesOnDisk": 42,
-    "manifestEntries": 42,
-    "totalMb": 4.74
+    "glbFilesOnDisk": 70,
+    "manifestEntries": 70,
+    "totalMb": 23.77
   },
   "audio": {
     "mp3FilesOnDisk": 1313,
