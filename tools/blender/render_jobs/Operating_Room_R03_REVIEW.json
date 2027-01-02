@@ -1,0 +1,11 @@
+{
+  "job_id": "OR_SUITE_R03_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\Operating_Room\\or_suite_r3_53.blend",
+  "scene_name": "OPERATING_ROOM",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["OR_CAM_01_Hero_Wide", "OR_CAM_02_Table_Detail", "OR_CAM_04_Layout"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Operating_Room\\Round_03"
+}
