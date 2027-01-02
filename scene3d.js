@@ -1575,8 +1575,7 @@
         addBox(ctgVis, 1.28, 0.92, 0.32, 0, 1.7, 0, 0xfff5f6);
         const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.66), new THREE.MeshBasicMaterial({ map: createEcgTexture() }));
         scr.position.set(0, 1.75, 0.20);
-        scr.userData.keepOnGlbReplace = true;
-        g.add(scr);
+        ctgVis.add(scr);
         g.position.set(3.1, 0, -0.4);
         loadModelById('mdl-ctg-monitor-r1', g, { scale: 1.0 });
         return { mesh: g, yOffset: 2.68 };
