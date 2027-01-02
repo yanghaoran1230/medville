@@ -1653,7 +1653,7 @@
         g.add(anVis);
         addBox(anVis, 1.2, 1.7, 0.85, 0, 0.85, 0, 0xe8edf0);
         g.position.set(-3.2, 0, -0.4);
-        loadModelById('mdl-anesthesia-machine', g, { scale: 1.0 });
+        loadModelById('mdl-anesthesia-machine-r1', g, { scale: 1.32 });
         return { mesh: g, yOffset: 2.5 };
       }
 
@@ -1705,7 +1705,7 @@
         g.add(awVis);
         addBox(awVis, 1.0, 1.15, 0.8, 0, 0.58, 0, 0x3b6e8a);
         g.position.set(3.2, 0, -0.4);
-        loadModelById('mdl-airway-cart', g, { scale: 1.0 });
+        loadModelById('mdl-airway-cart-r1', g, { scale: 1.32 });
         return { mesh: g, yOffset: 1.95 };
       }
 
