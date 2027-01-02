@@ -1,0 +1,11 @@
+{
+  "job_id": "INPATIENT_WARD_R02_PROD",
+  "blend_file": "F:\\MedVille-3D\\blender\\Inpatient_Ward\\inpatient_ward_r2_53.blend",
+  "scene_name": "Inpatient_Ward",
+  "preset": "PRODUCTION",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["WD_CAM_01_Room_Hero", "WD_CAM_02_Headwall_Bed"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Production\\Inpatient_Ward\\Round_02"
+}
