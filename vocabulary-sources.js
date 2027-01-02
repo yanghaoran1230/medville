@@ -87,6 +87,105 @@
       url: 'https://medlineplus.gov/emergencymedicalservices.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 2 (14 live-verified HTTP 200 OK sources on 2027-01-02)
+    'med-insulin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Diabetes Medicines',
+      url: 'https://medlineplus.gov/diabetesmedicines.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-antibiotic': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Antibiotics',
+      url: 'https://medlineplus.gov/antibiotics.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-dehydration': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Dehydration',
+      url: 'https://medlineplus.gov/dehydration.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-dyspnea': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Breathing Problems',
+      url: 'https://medlineplus.gov/breathingproblems.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ecg': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Electrocardiogram',
+      url: 'https://medlineplus.gov/lab-tests/electrocardiogram/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ibuprofen': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Ibuprofen',
+      url: 'https://medlineplus.gov/druginfo/meds/a682159.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pain-scale': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pain',
+      url: 'https://medlineplus.gov/pain.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-adverse-effect': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Drug Reactions',
+      url: 'https://medlineplus.gov/drugreactions.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-sbar': [{
+      institution: 'AHRQ',
+      title: 'TeamSTEPPS SBAR Tool',
+      url: 'https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-timeout': [{
+      institution: 'WHO',
+      title: 'Safe Surgery Checklist',
+      url: 'https://www.who.int/teams/integrated-health-services/patient-safety/research/safe-surgery',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-high-alert-medication': [{
+      institution: 'ISMP',
+      title: 'High-Alert Medications (Acute Care)',
+      url: 'https://www.ismp.org/recommendations/high-alert-medications-acute-list',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-orthopnea': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Breathing Difficulty - Lying Down',
+      url: 'https://medlineplus.gov/ency/article/003075.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-airway': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Airway Obstruction',
+      url: 'https://medlineplus.gov/ency/article/000010.htm',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pediatrics': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Childrens Health',
+      url: 'https://medlineplus.gov/childrenshealth.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
