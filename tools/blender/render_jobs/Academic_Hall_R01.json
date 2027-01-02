@@ -1,0 +1,11 @@
+{
+  "job_id": "ACADEMIC_HALL_R01_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\Academic_Hall\\academic_hall_r1_53.blend",
+  "scene_name": "Academic_Hall",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["AH_CAM_01_Hero", "AH_CAM_02_Stage_Podium"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Academic_Hall\\Round_01"
+}
