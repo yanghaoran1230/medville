@@ -209,11 +209,11 @@
     timeOfDay = mode || (timeOfDay === 'day' ? 'sunset' : timeOfDay === 'sunset' ? 'night' : 'day');
     if (!hemiLight || !sunLight || !fillLight) return timeOfDay;
     if (timeOfDay === 'day') {
-      hemiLight.color.setHex(0xfffaf0); hemiLight.groundColor.setHex(0xc8b493); hemiLight.intensity = 0.88;
-      sunLight.color.setHex(0xfff0cc); sunLight.intensity = 0.98;
-      fillLight.intensity = 0.34;
+      hemiLight.color.setHex(0xfffaf0); hemiLight.groundColor.setHex(0xa89274); hemiLight.intensity = 0.56;
+      sunLight.color.setHex(0xffefc8); sunLight.intensity = 1.28;
+      fillLight.intensity = 0.24;
       if (scene.fog) scene.fog.color.setHex(currentMode === 'town' ? 0xdbeaf0 : 0xefe9dd);
-      if (renderer) renderer.toneMappingExposure = 0.96;
+      if (renderer) renderer.toneMappingExposure = 0.92;
     } else if (timeOfDay === 'sunset') {
       hemiLight.color.setHex(0xffd7b5); hemiLight.groundColor.setHex(0x8c644d); hemiLight.intensity = 0.72;
       sunLight.color.setHex(0xffa96b); sunLight.intensity = 1.15;
@@ -1153,7 +1153,7 @@
     sunBeam.position.set(-3.2, 0.04, 0.9);
     shellVis.add(sunBeam);
 
-    // Full-room Blender 5.3.1 cutaway architectural shells (replaces plain JS addBox walls & floors!)
+    // Full-room Blender 5.3.1 cutaway architectural shells (11/11 ALL indoor rooms!)
     const ROOM_SHELL_MODELS = {
       anesthesia: 'mdl-anesthesia-shell-r1',
       er: 'mdl-er-shell-r1',
@@ -1161,7 +1161,11 @@
       peds: 'mdl-pediatrics-shell-r1',
       ward: 'mdl-ward-shell-r1',
       cafe: 'mdl-cafe-shell-r1',
-      academic: 'mdl-academic-shell-r1'
+      academic: 'mdl-academic-shell-r1',
+      pharmacy: 'mdl-pharmacy-shell-r1',
+      or: 'mdl-or-shell-r1',
+      lab: 'mdl-lab-shell-r1',
+      apartment: 'mdl-apartment-shell-r1'
     };
     if (ROOM_SHELL_MODELS[roomId]) {
       const shellHost = new THREE.Group();
@@ -1179,8 +1183,9 @@
     // 生活感装饰细节（垃圾桶、盆栽、圆凳、地毯包边、吊灯）
     activeGroup.add(makePlantPot(W / 2 - 0.85, -D / 2 + 0.85));
     activeGroup.add(makePlantPot(-W / 2 + 0.85, D / 2 - 0.85));
-    addBox(activeGroup, 5.2, 0.04, 4.0, 0, 0.02, 0.5, roomId === 'cafe' ? 0xd9c2a3 : 0xdde5e4, false);
-    addBox(activeGroup, 4.8, 0.05, 3.6, 0, 0.025, 0.5, roomId === 'cafe' ? 0xe8d5bc : 0xeaf0ef, false);
+    // Move legacy center floor rug pad into shellVis so real Blender vinyl/parquet/carpet floors stay 100% clean!
+    addBox(shellVis, 5.2, 0.04, 4.0, 0, 0.02, 0.5, roomId === 'cafe' ? 0xd9c2a3 : 0xdde5e4, false);
+    addBox(shellVis, 4.8, 0.05, 3.6, 0, 0.025, 0.5, roomId === 'cafe' ? 0xe8d5bc : 0xeaf0ef, false);
     const trash = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.52, 12), mat(0xd8dcdc, 0.4, 0.4));
     trash.position.set(5.4, 0.26, -3.6); activeGroup.add(trash);
     // 医生滚轮圆凳
