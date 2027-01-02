@@ -1,0 +1,11 @@
+{
+  "job_id": "OBGYN_R01_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\OB_GYN\\obgyn_r1_53.blend",
+  "scene_name": "OB_GYN",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["OB_CAM_01_Hero", "OB_CAM_02_Ultrasound_CTG"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\OB_GYN\\Round_01"
+}
