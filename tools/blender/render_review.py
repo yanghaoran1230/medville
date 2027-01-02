@@ -76,6 +76,7 @@ def configure_cycles(scene, preset, exposure_override=None, is_data_pass=False, 
     scene.render.resolution_percentage = int(preset.get("resolution_percentage", 100))
 
     if is_data_pass:
+        # Blender 5.3 native 32-bit linear OpenEXR (with ViewLayer pass enabled)
         scene.render.image_settings.file_format = "OPEN_EXR"
         scene.render.image_settings.color_depth = "32"
         scene.view_settings.view_transform = "Raw"
@@ -104,22 +105,15 @@ def make_clay_material():
 
 
 def setup_data_pass_compositor(scene, view_layer, pass_name):
-    scene.use_nodes = True
-    nt = scene.node_tree
-    nt.nodes.clear()
-    rl = nt.nodes.new("CompositorNodeRLayers")
-    comp = nt.nodes.new("CompositorNodeComposite")
+    # Enable exact ViewLayer data pass directly (saved natively in OPEN_EXR_MULTILAYER for Blender 5.3.1)
     if pass_name == "normal":
         view_layer.use_pass_normal = True
-        nt.links.new(rl.outputs["Normal"], comp.inputs["Image"])
     elif pass_name == "depth":
         view_layer.use_pass_z = True
-        nt.links.new(rl.outputs["Depth"], comp.inputs["Image"])
     elif pass_name == "object_id":
         view_layer.use_pass_object_index = True
         for idx, obj in enumerate(sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: o.name), start=1):
             obj.pass_index = idx
-        nt.links.new(rl.outputs["IndexOB"], comp.inputs["Image"])
 
 
 def main():
