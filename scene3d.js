@@ -791,29 +791,47 @@
       activeGroup.add(hill);
     });
 
-    // 草坪大地
+    // Invisible raycast ground plane keeps click-to-walk active over the Blender campus plaza
+    const walkPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(88, 88),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    walkPlane.rotation.x = -Math.PI / 2; walkPlane.position.y = 0.02;
+    activeGroup.add(walkPlane);
+    groundMesh = walkPlane;
+
+    // Load real Blender 5.3.1 Hospital Campus Plaza (matches the map thumbnail!)
+    const townShellVis = new THREE.Group();
+    townShellVis.name = 'ProceduralTownShell';
+    activeGroup.add(townShellVis);
+    const townShellHost = new THREE.Group();
+    townShellHost.name = 'BlenderCampusPlazaHost';
+    townShellHost.userData.visualGroup = townShellVis;
+    activeGroup.add(townShellHost);
+    loadModelById('mdl-campus-plaza-r2', townShellHost, { scale: 1.0 });
+
+    // 草坪大地 (fallback hidden when campus_plaza_r2.glb loads)
     const lawn = new THREE.Mesh(
       new THREE.CylinderGeometry(42, 42, 0.6, 56),
       new THREE.MeshStandardMaterial({ map: makeGrassTexture(), roughness: 0.94 })
     );
     lawn.position.y = -0.32; lawn.receiveShadow = true;
-    activeGroup.add(lawn);
-    groundMesh = lawn;
+    townShellVis.add(lawn);
 
-    // 石板中央广场 + 马路牙子边框
+    // 石板中央广场 + 马路牙子边框 (fallback hidden when campus_plaza_r2.glb loads)
     const cobble = new THREE.Mesh(
       new THREE.BoxGeometry(28, 0.16, 20),
       new THREE.MeshStandardMaterial({ map: makeCobbleTexture(), roughness: 0.88 })
     );
     cobble.position.set(0, 0.01, 0); cobble.receiveShadow = true;
-    activeGroup.add(cobble);
+    townShellVis.add(cobble);
 
     // 十字步道 + 白色斑马线
-    addBox(activeGroup, 4.4, 0.17, 30, 0, 0.02, 0, 0xe8dfd0, false);
-    addBox(activeGroup, 32, 0.17, 4.2, 0, 0.02, 0, 0xe8dfd0, false);
+    addBox(townShellVis, 4.4, 0.17, 30, 0, 0.02, 0, 0xe8dfd0, false);
+    addBox(townShellVis, 32, 0.17, 4.2, 0, 0.02, 0, 0xe8dfd0, false);
     for (let z = -1.4; z <= 1.4; z += 0.7) {
-      addBox(activeGroup, 1.1, 0.19, 0.34, -4.6, 0.025, z, 0xfaf7f0, false);
-      addBox(activeGroup, 1.1, 0.19, 0.34, 4.6, 0.025, z, 0xfaf7f0, false);
+      addBox(townShellVis, 1.1, 0.19, 0.34, -4.6, 0.025, z, 0xfaf7f0, false);
+      addBox(townShellVis, 1.1, 0.19, 0.34, 4.6, 0.025, z, 0xfaf7f0, false);
     }
 
     // 多层石雕喷泉
@@ -947,6 +965,19 @@
         });
       }
 
+      // Attach procedural fallback boxes into townShellVis so campus_plaza_r2.glb replaces cartoon boxes cleanly,
+      // while bg remains active with transparent click hit-box + floating bilingual label!
+      const hitPad = new THREE.Mesh(
+        new THREE.BoxGeometry(b.w, b.h, b.d),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
+      );
+      hitPad.position.y = b.h / 2;
+      bg.add(hitPad);
+      const visClone = bg.clone();
+      // Keep only hitPad in bg; visual meshes move into townShellVis via a dedicated group
+      while (bg.children.length > 0) bg.remove(bg.children[0]);
+      bg.add(hitPad);
+      townShellVis.add(visClone);
       activeGroup.add(bg);
       const roomItems = MEDVILLE_DATA.rooms[b.id].items;
       const done = roomItems.filter((it) => (foundIds || []).includes(it.id)).length;
