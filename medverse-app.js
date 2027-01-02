@@ -3419,6 +3419,10 @@
     // Start directly inside the 3D World!
     enterWorld(state.vhRoom || 'town');
     const landing = document.getElementById('mvLanding');
+    const mlAudioCount = document.getElementById('mlAudioCount');
+    if (mlAudioCount && typeof MEDVILLE_AUDIO === 'object' && MEDVILLE_AUDIO) {
+      mlAudioCount.textContent = `🎧 ${Object.keys(MEDVILLE_AUDIO).length.toLocaleString()} 条微软神经语音`;
+    }
     if (landing && !state.landingDismissed) {
       landing.classList.remove('hidden');
       document.getElementById('mlEnterTown')?.addEventListener('click', () => {

@@ -1,64 +1,36 @@
-# MedVille 已知问题清单 (`KNOWN_ISSUES.md`)
+# MedVille 已知问题与待办清单 (`KNOWN_ISSUES.md`)
 
-**按严重度排序**：`P0`（影响正确性/崩溃/数据）· `P1`（体验/一致性/遗漏）· `P2`（后续演进）
-
----
-
-## P0 — 第二阶段必须优先修复
-
-### 1. `ph-pharm` NPC ID 不匹配（已通过 Node 脚本证实）
-- **位置**：`medville-world-data.js` (`npcProfiles['ph-pharm']`) vs `data.js` (`rooms.pharmacy.items` 中实际 ID 为 `ph-pharmacist`)
-- **影响**：在 3D 药房点击药师 Hannah 时，无法命中她的完整 NPC 档案（姓名/年龄/口音/性格/背景）。
-- **建议修复**：将 `medville-world-data.js` 的键名统一为 `ph-pharmacist`。
-
-### 2. 成就函数引用已废弃字段 `simReports`（已通过源码阅读证实）
-- **位置**：`medverse-data.js` 第 990 行：
-  `{ id: 'first_sim', ..., req: (s) => s.simReports.length >= 1 }`
-- **影响**：`medverse-app.js` 使用 `state.practiceHistory`，一旦直接调用 `achievements[*].req(state)` 会抛出 `TypeError: Cannot read properties of undefined (reading 'length')`。当前 `Progress` 页尚未渲染成就列表，因此未在运行时报错。
-- **建议修复**：改为 `(s) => (s.practiceHistory || s.simReports || []).length >= 1`，并在 `Progress` 页安全渲染成就区。
-
-### 3. SRS 复习队列未按到期时间过滤 + `Again` 间隔不一致
-- **位置**：`medverse-app.js` `renderProgress()`
-- **问题 A**：卡片切换使用 `state.savedVocab[srsIdx % state.savedVocab.length]`，会循环所有已收藏词，而非优先/仅展示 `nextDue <= Date.now()` 的到期卡片。
-- **问题 B**：点击 `Again` 时 `rec.intervalDays = 1` 但 `rec.nextDue = now + 10 * 60 * 1000`（10 分钟后），展示的 `Interval: 1d` 与真实到期时间不一致。
-- **建议修复**：建立明确的 `dueWords` 队列（`intervalDays: 0` 表示 10 分钟后重学），无到期词时显示完成状态及可选“提前复习”按钮。
-
-### 4. `localStorage` 缺少版本字段与迁移/恢复机制
-- **位置**：`medverse-app.js`（`STORAGE_KEY = 'medville_world_v2'`）
-- **影响**：缺少 `schemaVersion`；旧键 `medverse_state_v1` 用户无法无损迁移；`Progress` 页仅有 **Export JSON**，缺少 **Import / Restore JSON**。
-- **建议修复**：添加 `schemaVersion: 2`、启动时安全合并旧键数据，并补齐 JSON 导入校验与恢复按钮。
+**更新日期**：2027-01-02（基线 `00370a4` + Phase 0）  
+**状态说明**：原 Phase 1–2 的 `ph-pharm` ID 不匹配、`simReports` 废弃字段、SRS 到期队列、`localStorage` 迁移/导入、`anatomyQuiz` 未挂载、3D ECG 被遮挡、`Pulmonary Edema` 重复词条、`夜班护站` 暗色顶栏/胶囊对比度、首页 `1,312` 硬编码计数等均**已修复**。以下仅保留**当前真实仍存在**的问题。
 
 ---
 
-## P1 — 体验与一致性问题
+## P1 — 下一阶段优先处理（Phase 1）
 
-### 5. `anatomyQuiz` 数据未挂载到 UI
-- **位置**：`medverse-data.js:anatomyQuiz`（4 题）
-- **影响**：`Learn → 3D 解剖实验室` 目前无测验按钮，也缺少跳转关联课程/3D 场景的快捷按钮（`linkedCourse` / `linkedScene`）。
+### 1. `world-nav.js` 仅覆盖 4 / 12 个区域
+- **已覆盖**：`town`, `er`, `ward`, `apartment`
+- **待补齐**：`lab`, `pharmacy`, `or`, `anesthesia`, `peds`, `obgyn`, `cafe`, `academic`
+- **影响**：上述 8 个科室目前仅靠矩形边界限制移动，缺少家具/设备 AABB 碰撞体。
 
-### 6. 解剖系统数量注释与实际不一致
-- **位置**：`medverse-data.js` 注释写 `12 Anatomy Systems`，实际 `anatomySystems` 为 **7 个**（`body`, `skeletal`, `cardiovascular`, `respiratory`, `nervous`, `digestive`, `urinary`）。
-- **影响**：需在 UI 与文档中如实标注为“7 个概念分层系统”。
+### 2. `world-zones.js` 缺少 `town → apartment` 入口传送门
+- **现状**：已有 `apartment → town` 出口传送门，但广场侧尚无步行进入学生公寓的触发门（目前通过地图/列表切换进入）。
 
-### 7. `scene3d.js` 2D/3D 无障碍模式与标签交互细节
-- **现象**：部分窄视口下边缘 `.label-3d` 标签可能被画布边界裁剪；`canvas` 上的 HTML 标签默认 `pointer-events: none`（必须点击下方 3D 网格才能选中）。
-- **建议**：保持标签轻量不遮挡，并评估是否为 `.label-3d` 开启可点击性（需注意避免干扰拖拽旋转）。
+### 3. 剩余少量 UI 与 QA 收尾项
+- **ER `2D 列表`**：急诊 `Snellen 视力表` 尚未列入无障碍列表。
+- **病房标签语序**：住院病房部分标签仍为英文在前（如 `orthopnea · 三个枕头`），与急诊/公寓（中文在前）不统一。
+- **`1280×800` 顶部导航**：在部分状态下需复核主导航 5 项是否在默认 `A` 字号下始终不折入 `☰`。
+- **初学者中文 UI**：`3D 解剖实验室` 控件、引导式病例练习子标签、`词库` 7 个英文 Tab 及部分随身物品说明仍有待进一步汉化。
 
-### 8. 音频异常与 `UK` 口音依赖系统语音包
-- **位置**：`medverse-app.js:speak()`
-- **影响**：`audioManifest.js` 中的 137 个 MP3 为美式神经语音；切至 `UK` 时完全依赖用户设备的 `en-GB` 系统 TTS，无播放中/失败视觉状态提示。
-
-### 9. 历史遗留文件 `app.js`
-- **位置**：`f:\小程序2\medville\app.js`（49 KB）
-- **说明**：`index.html` 已不再加载该文件，建议暂不删除，但在文档中明确标记为“历史归档未加载”。
-
-### 10. 移动端细节
-- **说明**：`800px` 以下 `vh-layout` 改为纵向堆叠，可正常浏览，但缺乏专门的底部卡片抽屉与虚拟摇杆，后续阶段可专项打磨。
+### 4. `medville-world-content.js` 仍含模糊子串匹配回退
+- **位置**：`medville-world-content.js:findVocabIds()`
+- **说明**：部分未显式映射的物体通过 `q.includes(w)` 回退查找词汇；Phase 5 应改为显式 `objectId → vocabId` 精确映射表。
 
 ---
 
-## P2 — 长期演进项
+## P2 — 中长期结构演进（Phase 1–7）
 
-- 真实 `.glb` 医疗设备与人物骨骼模型替换（目前 `assets/models/` 为 0 个 GLB）。
-- 服务端 LLM 多轮自由对话标准化患者与专业发音评估（避免在前端暴露 API Key）。
-- 用户账户、云端同步（Supabase/PostgreSQL）与医学内容审核后台（CMS）。
+- **持续无缝单场景 `ZoneManager`**：将 `buildTown()` / `buildRoom()` 切换改为真正的持久 `THREE.Scene` 区域加载/卸载，打通 `广场 → 入口 → 大厅 → ER → 走廊 → 病房 → 检验 → 药房`。
+- **正式医学内容审核（Phase 6）**：1,074 个医学词条当前全部诚实标记为 `reviewStatus: 'draft'`（`source: []`），需由医学/语言审核人员核验来源 URL 后逐步升级。
+- **音频与模型**：目前 1,313 条本地 MP3 为美音神经语音；`UK` 口音仍回退至浏览器系统语音包。
+- **历史遗留文件 `app.js`**：49 KB，未在 `index.html` 加载，暂保留作归档。
+- **平台能力（Phase 7，暂缓）**：云同步、后端代理 LLM 标准化患者、多人实时在线。

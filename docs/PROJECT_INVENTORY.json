@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2027-01-02T03:16:57.471Z",
+  "models": {
+    "glbFilesOnDisk": 35,
+    "manifestEntries": 35,
+    "totalMb": 3.23
+  },
+  "audio": {
+    "mp3FilesOnDisk": 1313,
+    "manifestEntries": 1313,
+    "totalMb": 15.1,
+    "vocabMissingDirectMp3": 0
+  },
+  "vocabulary": {
+    "medicalTerms": 1074,
+    "basicLexiconTerms": 420,
+    "combinedTotal": 1494,
+    "reviewStatus": {
+      "draft": 1074,
+      "language_reviewed": 0,
+      "medical_reviewed": 0,
+      "approved": 0
+    }
+  },
+  "world": {
+    "campusLocations": 0,
+    "rooms": 11,
+    "roomObjectCounts": {
+      "er": 9,
+      "lab": 5,
+      "pharmacy": 6,
+      "ward": 6,
+      "or": 5,
+      "anesthesia": 5,
+      "peds": 4,
+      "obgyn": 3,
+      "cafe": 4,
+      "academic": 4,
+      "apartment": 4
+    },
+    "totalRoomObjects": 55,
+    "npcProfiles": 10,
+    "encounters": 10,
+    "encounterStages": 41,
+    "colliderCoveredRooms": [
+      "town",
+      "er",
+      "ward",
+      "apartment"
+    ],
+    "colliderMissingRooms": [
+      "lab",
+      "pharmacy",
+      "or",
+      "anesthesia",
+      "peds",
+      "obgyn",
+      "cafe",
+      "academic"
+    ],
+    "portals": 9,
+    "worldContentLinks": {
+      "totalObjects": 61,
+      "withModel": 30,
+      "withVocabLink": 33,
+      "npcObjects": 10,
+      "portals": 3,
+      "locations": 12
+    }
+  },
+  "curriculum": {
+    "courseUnits": 18,
+    "gradedReadings": 12,
+    "classicReadings": 3,
+    "commScenarios": 8,
+    "clinicalRotations": 6,
+    "wordRoots": 10,
+    "rootExercises": 6,
+    "simCases": 3,
+    "anatomySystems": 7,
+    "anatomyQuizQuestions": 4
+  },
+  "note": "Auto-generated from live repository state. Structural counts do not imply formal clinical review or approval."
+}
