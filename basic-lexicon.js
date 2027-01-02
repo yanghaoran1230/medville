@@ -72,7 +72,48 @@
     zero: '0（零）', one: '1（一）', two: '2（二）', three: '3（三）', four: '4（四）', five: '5（五）',
     six: '6（六）', seven: '7（七）', eight: '8（八）', nine: '9（九）', ten: '10（十）',
     twenty: '20', thirty: '30', forty: '40', fifty: '50', hundred: '百',
-    first: '第一', second_ord: '第二', third: '第三'
+    first: '第一', second_ord: '第二', third: '第三',
+    // High-frequency everyday, clinical, abbreviation & name words (from full-repo audit)
+    dr: '医生（Dr. 缩写）', mr: '先生（Mr. 缩写）', mrs: '女士', ms: '女士', prof: '教授（Prof. 缩写）',
+    chen: '陈（姓氏）', lin: '林（姓氏）', wu: '吴（姓氏）', leo: '里奥（人名）', sarah: '莎拉（人名）',
+    park: '朴/帕克（姓氏）', robert: '罗伯特（人名）', liu: '刘（姓氏）', elena: '埃琳娜（人名）',
+    adams: '亚当斯（姓氏）', david: '大卫（人名）', hannah: '汉娜（人名）', maya: '玛雅（人名）',
+    medville: '默医镇', british: '英式的', english: '英语',
+    let: '让/让我们', daily: '每日的', name: '姓名', next: '下一个', like: '像/喜欢', as: '作为/当',
+    going: '将要/去', plan: '计划', draft: '草稿', pending: '待处理', choose: '选择', pick: '挑选',
+    select: '选择', click: '点击', skip: '跳过', pause: '暂停', backup: '备份', item: '物品',
+    list: '列表', kind: '类型/友善的', sure: '确定', bit: '一点', far: '远/到目前', own: '自己的',
+    rather: '宁愿/相当', together: '一起', instead: '替代/而不是', ago: '……以前', long: '长的/很久',
+    everything: '一切', step: '步骤', words: '单词', using: '使用', run: '运行/检查', says: '说',
+    goes: '去/进行', great: '太棒了', gentle: '轻柔的', gently: '轻柔地', polite: '礼貌的',
+    politely: '礼貌地', natural: '自然的', thoughtful: '体贴的', reassuring: '令人安心的',
+    concise: '简明的', focused: '专注的', clearest: '最清晰的', safest: '最安全的',
+    essential: '必要的', specific: '具体的', immediate: '立即的', accurate: '准确的',
+    everyday: '日常的', comfortable: '舒适的', comfortably: '舒适地', home: '家', coffee: '咖啡',
+    break: '休息', trouble: '困难/麻烦', notice: '注意', acknowledge: '致谢/确认',
+    avoid: '避免', ignore: '忽略', reduce: '减少', reduces: '减少', clarify: '澄清',
+    details: '细节', concerns: '顾虑', action: '行动', instructions: '说明/医嘱',
+    identity: '身份', greeting: '问候', phrasing: '措辞', findings: '检查发现',
+    schedule: '排班/时间表', table: '表格/手术台', machine: '机器', tablet: '药片',
+    badge: '胸牌', wristband: '腕带', key: '关键', past: '过去的', stages: '阶段',
+    adult: '成人', male: '男性', female: '女性', birth: '出生', muscle: '肌肉',
+    beats: '心跳/次', liter: '升', nanograms: '纳克', units: '单位', tenfold: '十倍',
+    misread: '误读', callback: '回电', situation: '情况（SBAR 中的 S）',
+    // Clinical specialties, departments & terms
+    er: '急诊科（ER）', hr: '心率/风险比（HR）', id: '身份标识（ID）', qd: '每日一次（高危缩写，勿用）',
+    iu: '国际单位（高危缩写，勿用）', ng: '纳克（ng）', spo: '血氧饱和度（SpO₂）',
+    ismp: '安全用药实践研究所', opqrst: '疼痛问诊六步法', imrad: '医学论文四段式',
+    lab: '检验/影像科', bay: '抢救床位/隔间', emergency: '急诊/紧急', surgery: '手术',
+    operating: '手术的', perioperative: '围手术期的', procedure: '操作/手术', timeout: '术前核查暂停',
+    checklist: '核查表', suite: '科室/套间', pharmacy: '药房', cardiology: '心内科',
+    pediatric: '儿科的', clinician: '临床医护人员', clinicians: '临床医护人员',
+    academic: '学术的', workplace: '职场', educational: '教学用的',
+    allergic: '过敏的', radiation: '放射痛/辐射', bilateral: '双侧的', pitting: '凹陷性的',
+    capnography: '呼气末二氧化碳监测', confounding: '混杂因素', multicenter: '多中心的',
+    prior: '之前的', 'follow-up': '随访', 'red-flag': '红旗征/警示征象', 'closed-loop': '闭环沟通',
+    'high-sensitivity': '高敏的', 'high-alert': '高危警示的', 'teach-back': '回授法确认',
+    'weight-based': '按体重计算的', 'plain-language': '通俗易懂语言', abbreviations: '缩写',
+    'en-us': '美式英语'
   };
 
   const ROOT_HINTS = [
@@ -99,9 +140,19 @@
   ];
 
   function lemmatize(raw) {
-    const w = String(raw || '').toLowerCase().replace(/[^a-z-]/g, '');
+    const cleanRaw = String(raw || '').toLowerCase().replace(/[’]/g, "'");
+    const CONTRACTIONS = {
+      "i'm": 'i', "i've": 'have', "i'll": 'will', "i'd": 'would',
+      "don't": 'do', "doesn't": 'does', "didn't": 'did', "can't": 'can',
+      "won't": 'will', "it's": 'it', "that's": 'that', "there's": 'there',
+      "we're": 'we', "you're": 'you', "they're": 'they', "isn't": 'is',
+      "aren't": 'are', "wasn't": 'was', "weren't": 'were', "haven't": 'have',
+      "hasn't": 'has', "hadn't": 'had', "let's": 'let'
+    };
+    const w = cleanRaw.replace(/[^a-z-]/g, '');
     if (!w) return [];
     const cands = [w];
+    if (CONTRACTIONS[cleanRaw]) cands.unshift(CONTRACTIONS[cleanRaw]);
     if (w.endsWith('ies') && w.length > 4) cands.push(w.slice(0, -3) + 'y');
     if (w.endsWith('ied') && w.length > 4) cands.push(w.slice(0, -3) + 'y');
     if (w.endsWith('ing') && w.length > 5) {

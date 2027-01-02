@@ -822,9 +822,9 @@
     const rootHint = (!vocab && !lex && !basicHit && window.MEDVILLE_BASIC_LEXICON) ? window.MEDVILLE_BASIC_LEXICON.guessRoot(key) : null;
     const isMatched = !!(lex || vocab || basicHit);
     const word = vocab ? vocab.word : rawTok;
-    const zh = vocab ? vocab.zh : (lex ? lex.zh : (basicHit ? basicHit.zh : (rootHint ? `词根提示：${rootHint}` : '暂未收录词典 · 可先听发音记住语境')));
+    const zh = vocab ? vocab.zh : (lex ? lex.zh : (basicHit ? basicHit.zh : (rootHint ? `词根提示：${rootHint}` : '正在在线查询中文释义…')));
     const pos = vocab ? vocab.pos : (lex ? lex.pos : (basicHit ? '基础高频词' : (rootHint ? '词根推测' : '扩展词汇')));
-    const def = vocab ? vocab.definition : (lex ? lex.def : (basicHit ? `高频日常/问诊基础词（原形：${basicHit.base}）` : (rootHint ? `${rootHint}。点击朗读记住发音！` : `暂未收录词典，点击「朗读」听取 “${rawTok}” 的标准英文发音。`)));
+    const def = vocab ? vocab.definition : (lex ? lex.def : (basicHit ? `高频日常/问诊基础词（原形：${basicHit.base}）` : (rootHint ? `${rootHint}。点击朗读记住发音！` : `自动联网查询 “${rawTok}” 的中文释义，也可点击「朗读」跟读或点「在线查」查看完整词典。`)));
     const rel = vocab ? vocab.related : (lex ? lex.rel : []);
     const reg = (lex && lex.register) ? lex.register : (vocab ? 'clinical' : '');
     const saved = state.savedVocab.includes(word);
@@ -880,7 +880,7 @@
         </div>
         <button class="mv-btn-ghost sm" id="wpClose">✕</button>
       </div>
-      <p style="margin-top:8px;font-size:13.5px"><strong>${esc(zh)}</strong></p>
+      <p style="margin-top:8px;font-size:13.5px"><strong id="wpZhLive">${esc(zh)}</strong></p>
       <p class="sm muted" style="margin-top:4px">${esc(def)}</p>
       ${(() => {
         const pairs = {
@@ -928,6 +928,20 @@
     document.getElementById('wpListen').addEventListener('click', () => speak(word, 1));
     document.getElementById('wpSlow').addEventListener('click', () => speak(word, 0.75));
     document.getElementById('wpSave').addEventListener('click', () => { toggleSaveVocab(word); openWordPopup(rawTok); });
+    // Auto-resolve any genuinely rare word online inside #wordPop so users never hit a dead end
+    if (!isMatched && !rootHint) {
+      const zhEl = document.getElementById('wpZhLive');
+      fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-CN`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const tr = d && d.responseData && d.responseData.translatedText;
+          if (zhEl && tr) zhEl.textContent = tr;
+          else if (zhEl) zhEl.textContent = `${word}（可点击下方「在线查」查看详细词典）`;
+        })
+        .catch(() => {
+          if (zhEl) zhEl.textContent = `${word}（离线状态 · 可听发音或点击「在线查」）`;
+        });
+    }
   }
 
   document.addEventListener('click', (e) => {

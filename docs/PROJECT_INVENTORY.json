@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:28:25.977Z",
+  "generatedAt": "2027-01-02T03:44:13.160Z",
   "models": {
     "glbFilesOnDisk": 35,
     "manifestEntries": 35,
@@ -13,8 +13,8 @@
   },
   "vocabulary": {
     "medicalTerms": 1074,
-    "basicLexiconTerms": 420,
-    "combinedTotal": 1494,
+    "basicLexiconTerms": 582,
+    "combinedTotal": 1656,
     "reviewStatus": {
       "draft": 1074,
       "language_reviewed": 0,
