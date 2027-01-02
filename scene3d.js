@@ -2506,11 +2506,105 @@
     return qualityMode;
   }
 
+  const remotePlayerMeshes = new Map();
+  let remotePlayerRoot = null;
+
+  function makeRemoteNameSprite(name, emoteText) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 72;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (emoteText) {
+      ctx.fillStyle = 'rgba(15, 118, 110, 0.94)';
+      ctx.beginPath(); ctx.roundRect(18, 2, 220, 30, 12); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(emoteText, 128, 22);
+    }
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    ctx.beginPath(); ctx.roundRect(42, 36, 172, 28, 10); ctx.fill();
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(name, 128, 55);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(3.2, 0.9, 1);
+    sp.position.set(0, 2.55, 0);
+    return sp;
+  }
+
+  function buildRemoteAvatarMesh(p) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.36, 1.15, 12),
+      new THREE.MeshStandardMaterial({ color: p.color || 0x0f766e, roughness: 0.65 })
+    );
+    body.position.y = 0.85; body.castShadow = true;
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.7 })
+    );
+    head.position.y = 1.68; head.castShadow = true;
+    const tag = makeRemoteNameSprite(p.name, p.emote ? `${p.emote.icon} ${p.emote.zh}` : '');
+    tag.userData.labelKey = `${p.name}|${p.emote ? p.emote.en : ''}`;
+    g.add(body, head, tag);
+    g.userData.tag = tag;
+    return g;
+  }
+
+  function syncRemotePlayers(list) {
+    if (!scene) return;
+    if (!remotePlayerRoot) {
+      remotePlayerRoot = new THREE.Group();
+      remotePlayerRoot.name = 'MedVilleRemotePlayers';
+      scene.add(remotePlayerRoot);
+    }
+    const seen = new Set();
+    for (const p of (list || [])) {
+      seen.add(p.id);
+      let mesh = remotePlayerMeshes.get(p.id);
+      if (!mesh) {
+        mesh = buildRemoteAvatarMesh(p);
+        remotePlayerMeshes.set(p.id, mesh);
+        remotePlayerRoot.add(mesh);
+      }
+      mesh.position.set(p.x, 0, p.z);
+      mesh.rotation.y = p.yaw || 0;
+      const desiredKey = `${p.name}|${p.emote ? p.emote.en : ''}`;
+      if (mesh.userData.tag && mesh.userData.tag.userData.labelKey !== desiredKey) {
+        mesh.remove(mesh.userData.tag);
+        if (mesh.userData.tag.material && mesh.userData.tag.material.map) {
+          mesh.userData.tag.material.map.dispose();
+        }
+        const nextTag = makeRemoteNameSprite(p.name, p.emote ? `${p.emote.icon} ${p.emote.zh}` : '');
+        nextTag.userData.labelKey = desiredKey;
+        mesh.userData.tag = nextTag;
+        mesh.add(nextTag);
+      }
+    }
+    for (const [id, mesh] of remotePlayerMeshes.entries()) {
+      if (!seen.has(id)) {
+        remotePlayerRoot.remove(mesh);
+        remotePlayerMeshes.delete(id);
+      }
+    }
+  }
+
+  function getPlayerTransform() {
+    if (!playerPos) return null;
+    return {
+      x: playerPos.x,
+      z: playerPos.z,
+      yaw: playerGroup ? playerGroup.rotation.y : 0,
+      mode: currentMode
+    };
+  }
+
   global.MedVille3D = {
     init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray,
     setTimeOfDay, setVitals, setQuality, tryLoadGlb, loadModelById, loadModelForObject,
     playCharacterAnimation, setNpcState, getNpcStateReport,
     getZoneCacheReport, clearZoneCache,
+    getPlayerTransform, syncRemotePlayers,
     getModelStatus: () => Object.assign({}, glbStatus),
     getAssetReport,
     getPerfReport,
