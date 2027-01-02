@@ -1058,14 +1058,23 @@
     activeGroup.add(makeBird(0, 12, 0));
     activeGroup.add(makeBird(5, 14, 4));
 
-    const n1 = makeCharacter({ coat: 0xffffff, scrubs: 0x3b8566, hasSteth: true });
+    const n1 = new THREE.Group();
+    const n1Vis = new THREE.Group(); n1Vis.add(makeCharacter({ coat: 0xffffff, scrubs: 0x3b8566, hasSteth: true }));
+    n1.userData.visualGroup = n1Vis; n1.add(n1Vis);
     n1.position.set(-5, 0, -1.8); activeGroup.add(n1);
+    loadModelById('mdl-doctor-avatar', n1, { scale: 1.08 });
     npcs.push({ mesh: n1, axis: 'x', min: -6.5, max: 6.5, speed: 1.4, dir: 1, phase: 0 });
-    const n2 = makeCharacter({ coat: 0x5c8fa1, scrubs: 0x2c4866 });
+    const n2 = new THREE.Group();
+    const n2Vis = new THREE.Group(); n2Vis.add(makeCharacter({ coat: 0x5c8fa1, scrubs: 0x2c4866 }));
+    n2.userData.visualGroup = n2Vis; n2.add(n2Vis);
     n2.position.set(2.8, 0, -3); activeGroup.add(n2);
+    loadModelById('mdl-nurse-avatar', n2, { scale: 1.08 });
     npcs.push({ mesh: n2, axis: 'z', min: -4.2, max: 4.2, speed: 1.15, dir: 1, phase: 1.4 });
-    const n3 = makeCharacter({ coat: 0xffffff, scrubs: 0xc46b5e });
+    const n3 = new THREE.Group();
+    const n3Vis = new THREE.Group(); n3Vis.add(makeCharacter({ coat: 0xffffff, scrubs: 0xc46b5e }));
+    n3.userData.visualGroup = n3Vis; n3.add(n3Vis);
     n3.position.set(5, 0, 2.2); activeGroup.add(n3);
+    loadModelById('mdl-doctor-avatar', n3, { scale: 1.08 });
     npcs.push({ mesh: n3, axis: 'x', min: -6, max: 6, speed: 1.25, dir: -1, phase: 2.8 });
 
     playerGroup = makeCharacter({ isPlayer: true, ...avatarStyle, hasSteth: true });
@@ -1820,7 +1829,8 @@
         g.add(npcVis);
         if (id === 'wd-nurse' || id === 'ob-elena') {
           loadModelById('mdl-nurse-avatar', g, { scale: 1.08 });
-        } else if (id === 'lab-drwu' || id === 'ph-pharmacist' || id === 'or-drpark' || id === 'an-drliu' || id === 'pd-drmaya') {
+        } else {
+          // 100% of remaining NPCs (including Barista Leo & Prof. Adams) now use the 8-action rigged GLB avatar!
           loadModelById('mdl-doctor-avatar', g, { scale: 1.08 });
         }
         if (id === 'ph-pharmacist' || id === 'cf-barista') {
@@ -2164,8 +2174,10 @@
       if (n.mesh.position[n.axis] < n.min) n.dir = 1;
       n.mesh.rotation.y = n.axis === 'x' ? (n.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (n.dir > 0 ? 0 : Math.PI);
       const sw = Math.sin(n.phase) * 0.4;
-      n.mesh.userData.legL.rotation.x = sw;
-      n.mesh.userData.legR.rotation.x = -sw;
+      if (n.mesh.userData && n.mesh.userData.legL && n.mesh.userData.legR) {
+        n.mesh.userData.legL.rotation.x = sw;
+        n.mesh.userData.legR.rotation.x = -sw;
+      }
     });
 
     if (mixers.length) {
