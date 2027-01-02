@@ -1,0 +1,11 @@
+{
+  "job_id": "ANESTHESIA_R01_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\Anesthesia\\anesthesia_suite_r1_53.blend",
+  "scene_name": "Anesthesia",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["AN_CAM_01_Suite_Hero", "AN_CAM_02_Workstation"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Anesthesia\\Round_01"
+}

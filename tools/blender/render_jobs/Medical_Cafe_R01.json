@@ -1,0 +1,11 @@
+{
+  "job_id": "MEDICAL_CAFE_R01_REVIEW",
+  "blend_file": "F:\\MedVille-3D\\blender\\Medical_Cafe\\medical_cafe_r1_53.blend",
+  "scene_name": "Medical_Cafe",
+  "preset": "REVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["CF_CAM_01_Hero", "CF_CAM_02_Bar_Close"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\Medical_Cafe\\Round_01"
+}
