@@ -1,0 +1,11 @@
+{
+  "job_id": "OBGYN_R01_PROD",
+  "blend_file": "F:\\MedVille-3D\\blender\\OB_GYN\\obgyn_r1_53.blend",
+  "scene_name": "OB_GYN",
+  "preset": "PRODUCTION",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["OB_CAM_01_Hero"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Production\\OB_GYN\\Round_01"
+}

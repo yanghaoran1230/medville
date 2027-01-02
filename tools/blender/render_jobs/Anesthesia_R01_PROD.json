@@ -1,0 +1,11 @@
+{
+  "job_id": "ANESTHESIA_R01_PROD",
+  "blend_file": "F:\\MedVille-3D\\blender\\Anesthesia\\anesthesia_suite_r1_53.blend",
+  "scene_name": "Anesthesia",
+  "preset": "PRODUCTION",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["AN_CAM_01_Suite_Hero"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Production\\Anesthesia\\Round_01"
+}

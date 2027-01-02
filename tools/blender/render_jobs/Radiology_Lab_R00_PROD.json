@@ -1,0 +1,11 @@
+{
+  "job_id": "RADIOLOGY_LAB_R00_PROD",
+  "blend_file": "F:\\MedVille-3D\\blender\\Radiology_Lab\\radiology_lab_r0_53.blend",
+  "scene_name": "Radiology_Lab",
+  "preset": "PRODUCTION",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": ["RL_CAM_01_CT_Hero"],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Production\\Radiology_Lab\\Round_00"
+}
