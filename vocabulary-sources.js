@@ -1666,6 +1666,168 @@
       url: 'https://psnet.ahrq.gov/primer/handoffs-and-signouts',
       verifiedDate: '2027-01-03',
       httpStatus: 200
+    }],
+    // Batch 13 (2027-01-03): 23 Cardiology, Vascular & Pulmonology terms (all live HTTP 200 verified; med-systole skipped after 404)
+    'med-cardiomegaly': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Enlarged heart',
+      url: 'https://medlineplus.gov/ency/article/003275.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-diastole': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Diastole',
+      url: 'https://medlineplus.gov/ency/article/002346.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-stroke-volume': [{
+      institution: 'NCBI StatPearls',
+      title: 'Physiology, Cardiac Output',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK470455/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-preload': [{
+      institution: 'NCBI StatPearls',
+      title: 'Physiology, Cardiac Preload',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK554442/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-afterload': [{
+      institution: 'NCBI StatPearls',
+      title: 'Physiology, Afterload',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK493174/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-echocardiogram': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Echocardiogram',
+      url: 'https://medlineplus.gov/ency/article/003869.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-ace-inhibitor': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'ACE inhibitors',
+      url: 'https://medlineplus.gov/ency/patientinstructions/000087.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-antiplatelet': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Antiplatelet medicines',
+      url: 'https://medlineplus.gov/ency/patientinstructions/000090.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-vasopressor': [{
+      institution: 'NCBI StatPearls',
+      title: 'Vasopressors',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK499848/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-edema-pulmonary': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pulmonary edema',
+      url: 'https://medlineplus.gov/ency/article/000140.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-syncope-vasovagal': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Fainting',
+      url: 'https://medlineplus.gov/fainting.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-jugular-vein': [{
+      institution: 'NCBI StatPearls',
+      title: 'Jugular Venous Distension',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK442014/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-platelet': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Platelet Disorders',
+      url: 'https://medlineplus.gov/plateletdisorders.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-coagulation': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Bleeding Disorders',
+      url: 'https://medlineplus.gov/bleedingdisorders.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-ischemic-stroke': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Ischemic Stroke',
+      url: 'https://medlineplus.gov/ischemicstroke.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-perfusion-cap': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Capillary nail refill test',
+      url: 'https://medlineplus.gov/ency/article/003394.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-arterial-line': [{
+      institution: 'NCBI StatPearls',
+      title: 'Arterial Line Placement',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK499889/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-sputum': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Sputum culture',
+      url: 'https://medlineplus.gov/ency/article/003723.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-hemoptysis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Coughing up blood',
+      url: 'https://medlineplus.gov/ency/article/003073.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-crackles': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Breath sounds',
+      url: 'https://medlineplus.gov/ency/article/007535.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-stridor': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Stridor',
+      url: 'https://medlineplus.gov/ency/article/003074.htm',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-apnea': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Sleep Apnea',
+      url: 'https://medlineplus.gov/sleepapnea.html',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
+    }],
+    'med-auscultation': [{
+      institution: 'NCBI Clinical Methods',
+      title: 'The Precordial Examination',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK325/',
+      verifiedDate: '2027-01-03',
+      httpStatus: 200
     }]
   };
 
