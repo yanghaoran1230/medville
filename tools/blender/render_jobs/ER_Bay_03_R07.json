@@ -1,0 +1,20 @@
+{
+  "job_id": "ERB3_R07_PREVIEW_8CAM",
+  "blend_file": "F:\\MedVille-Art\\blender\\scenes\\emergency_department\\ER_Bay_03_R07_53.blend",
+  "scene_name": "ER_BAY_03",
+  "preset": "PREVIEW",
+  "pass": "BEAUTY",
+  "engine": "CYCLES",
+  "preferred_backends": ["CUDA", "CPU"],
+  "cameras": [
+    "ERB3_CAM_00_MASTER",
+    "ERB3_CAM_01_BED_3Q",
+    "ERB3_CAM_02_MONITOR",
+    "ERB3_CAM_03_WALL_SYSTEM",
+    "ERB3_CAM_04_CART",
+    "ERB3_CAM_05_CEILING",
+    "ERB3_CAM_06_TOP",
+    "ERB3_CAM_07_INTERACTION"
+  ],
+  "output_directory": "F:\\MedVille-3D\\render_outputs\\Review\\ER_Bay_03\\Round_07"
+}

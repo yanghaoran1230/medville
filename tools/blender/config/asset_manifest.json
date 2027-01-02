@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "source_of_truth": "assets/models/model-manifest.js",
+  "glb_count_verified": 42,
+  "total_mb_verified": 4.74,
+  "categories": [
+    "Architecture",
+    "Medical Equipment",
+    "Furniture",
+    "Characters",
+    "Clinical Details",
+    "Materials",
+    "Environment"
+  ],
+  "r1_r2_photoreal_assets": [
+    { "id": "mdl-er-stretcher-r2", "file": "er_stretcher_r2.glb", "kb": 123.8, "scene": "er" },
+    { "id": "mdl-er-monitor-r2", "file": "er_monitor_r2.glb", "kb": 60.8, "scene": "er" },
+    { "id": "mdl-er-cart-r2", "file": "er_cart_r2.glb", "kb": 30.8, "scene": "er" },
+    { "id": "mdl-nurse-station-r2", "file": "nurse_station_r2.glb", "kb": 588.9, "scene": "corridor" },
+    { "id": "mdl-pharmacy-island-r2", "file": "pharmacy_island_r2.glb", "kb": 304.1, "scene": "pharmacy" },
+    { "id": "mdl-or-table-r1", "file": "or_table_r1.glb", "kb": 70.8, "scene": "or" },
+    { "id": "mdl-apt-sofa-r1", "file": "apt_sofa_r1.glb", "kb": 311.3, "scene": "apartment" }
+  ]
+}

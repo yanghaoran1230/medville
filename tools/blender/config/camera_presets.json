@@ -1,0 +1,25 @@
+{
+  "scenes": {
+    "ER_BAY_03": {
+      "config_file": "tools/blender/er_bay_03_cameras.json",
+      "camera_count": 8,
+      "master_blend": "F:\\MedVille-Art\\blender\\scenes\\emergency_department\\ER_Bay_03_R07_53.blend"
+    },
+    "NURSE_STATION": {
+      "camera_count": 3,
+      "master_blend": "F:\\MedVille-Art\\blender\\scenes\\hospital_corridor\\hospital_corridor_r2.blend"
+    },
+    "PHARMACY": {
+      "camera_count": 3,
+      "master_blend": "F:\\MedVille-Art\\blender\\scenes\\pharmacy\\pharmacy_r2_53.blend"
+    },
+    "OPERATING_ROOM": {
+      "camera_count": 2,
+      "master_blend": "F:\\MedVille-Art\\blender\\scenes\\operating_theatre\\or_suite_r1_53.blend"
+    },
+    "APARTMENT": {
+      "camera_count": 1,
+      "master_blend": "F:\\MedVille-Art\\blender\\scenes\\student_apartment\\apartment_r1_53.blend"
+    }
+  }
+}

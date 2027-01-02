@@ -1,0 +1,12 @@
+{
+  "blender_executable": "E:\\blender-5.3.1-windows-x64\\blender.exe",
+  "expected_version_prefix": "5.3",
+  "fallback_blender_executable": "F:\\tools\\blender-4.2.9-windows-x64\\blender.exe",
+  "art_workspace": "F:\\MedVille-3D",
+  "legacy_scene_workspace": "F:\\MedVille-Art",
+  "preferred_compute_backends": ["CUDA", "CPU"],
+  "max_parallel_workers": 1,
+  "max_retries": 2,
+  "view_transform": "AgX",
+  "look": "AgX - Medium High Contrast"
+}
