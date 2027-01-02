@@ -2548,6 +2548,7 @@
     const isVoice = state.practiceSubTab === 'voice';
     const isComm = state.practiceSubTab === 'comm';
     const isReg = state.practiceSubTab === 'register';
+    const isSbar = state.practiceSubTab === 'sbar';
 
     el.innerHTML = `
       <div class="mv-page">
@@ -2557,14 +2558,15 @@
             <h1>${state.uiLang === 'zh' ? '病例对话与口语练习' : 'Clinical & Speech Practice'}</h1>
             <p class="sm muted">${t('practiceNote')}</p>
           </div>
-          <div class="tabs" style="border:none;margin:0;padding:0">
-            <button class="tab-btn ${!isVoice && !isComm && !isReg ? 'active' : ''}" data-psub="guided">${t('practiceGuided')}</button>
+          <div class="tabs" style="border:none;margin:0;padding:0;flex-wrap:wrap">
+            <button class="tab-btn ${!isVoice && !isComm && !isReg && !isSbar ? 'active' : ''}" data-psub="guided">${t('practiceGuided')}</button>
             <button class="tab-btn ${isVoice ? 'active' : ''}" data-psub="voice">${t('practiceVoice')}</button>
             <button class="tab-btn ${isComm ? 'active' : ''}" data-psub="comm">${state.uiLang === 'zh' ? '临床沟通 (8)' : 'Communication (8)'}</button>
             <button class="tab-btn ${isReg ? 'active' : ''}" data-psub="register">${state.uiLang === 'zh' ? '⇄ 口述↔病历 (15)' : 'Register Bridge (15)'}</button>
+            <button class="tab-btn ${isSbar ? 'active' : ''}" data-psub="sbar">${state.uiLang === 'zh' ? '📝 SBAR 交班写作' : 'SBAR Writer'}</button>
           </div>
         </div>
-        ${isComm ? renderCommScenarios() : isReg ? renderRegisterBridge() : `
+        ${isComm ? renderCommScenarios() : isReg ? renderRegisterBridge() : isSbar ? renderSbarWriter() : `
         <div class="sim-layout">
           <div class="card">
             <div class="mv-kicker" style="margin-bottom:8px">${state.uiLang === 'zh' ? '固定教学病例' : 'FIXED CASES'}</div>
@@ -2628,6 +2630,7 @@
     el.querySelectorAll('[data-psub]').forEach((b) => b.addEventListener('click', () => { state.practiceSubTab = b.dataset.psub; renderPractice(); }));
     if (isComm) { bindCommEvents(el); return; }
     if (isReg) { bindRegisterBridgeEvents(el); return; }
+    if (isSbar) { bindSbarWriterEvents(el); return; }
     el.querySelectorAll('[data-scase]').forEach((b) => b.addEventListener('click', () => { selectSimCase(b.dataset.scase); renderPractice(); }));
     document.getElementById('pRestart').addEventListener('click', () => { selectSimCase(c.id); renderPractice(); });
     el.querySelectorAll('[data-psay]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.psay)));
@@ -2715,6 +2718,110 @@
       if (idx === item.ans) awardOnce(`register:${id}`, 5, `Register Bridge: ${item.dept}`);
       renderPractice();
     }));
+  }
+
+  let sbarChecked = false;
+  function renderSbarWriter() {
+    const isZh = state.uiLang === 'zh';
+    if (!state.sbarDraft || typeof state.sbarDraft !== 'object') {
+      state.sbarDraft = { s: '', b: '', a: '', r: '' };
+    }
+    const d = state.sbarDraft;
+    const slots = [
+      { k: 's', label: 'S · Situation（当前情况）', ph: 'Who & main problem: e.g., This is Dr. Lin calling about Mr. Chen in ER Bay 3, who presents with acute chest pain.', chips: ['This is calling about', 'presents with', 'acute chest pain', 'ER Bay 3'] },
+      { k: 'b', label: 'B · Background（病史与过敏）', ph: 'History & allergies: e.g., 62-year-old male with hypertension, known penicillin allergy, onset 45 minutes ago.', chips: ['hypertension', 'allergy to penicillin', 'no known drug allergies', 'onset 45 minutes ago'] },
+      { k: 'a', label: 'A · Assessment（生命体征与评估）', ph: 'Vitals & impression: e.g., HR 98, BP 148/92, SpO2 94% on room air. Concerned for possible ACS.', chips: ['HR 98, BP 148/92', 'SpO2 94%', 'alert and oriented', 'rule out ACS'] },
+      { k: 'r', label: 'R · Recommendation（明确建议与复述）', ph: 'Action request: e.g., I recommend an urgent ECG, troponin lab, and bedside review within 10 minutes. Can you read back?', chips: ['recommend an urgent ECG', 'draw troponin', 'bedside review', 'please read back'] }
+    ];
+    const checks = [
+      { ok: /mr\.?\s*chen|patient|bay|year-old|calling|presents with|chest pain|short/i.test(d.s), text: isZh ? 'S：说明患者身份/位置与主诉' : 'S: Patient identity/location & chief complaint' },
+      { ok: /allerg|penicillin|nkda|hypertens|history|onset|ago|takes|meds/i.test(d.b), text: isZh ? 'B：交代过敏史、既往史或发病时间' : 'B: Allergy, history or onset time' },
+      { ok: /hr|bp|spo2|temp|vitals|alert|acs|concern|rule out|\d{2,3}\/\d{2,3}/i.test(d.a), text: isZh ? 'A：包含生命体征或初步临床判断' : 'A: Vital signs or clinical impression' },
+      { ok: /recommend|ecg|troponin|review|come|order|oxygen|read back|repeat/i.test(d.r), text: isZh ? 'R：给出可执行建议或闭环复述请求' : 'R: Actionable request or read-back' }
+    ];
+    const passCount = checks.filter((c) => c.ok).length;
+    const fullText = [d.s, d.b, d.a, d.r].filter(Boolean).join(' ');
+    return `
+      <div class="card" style="margin-bottom:14px">
+        <div class="mv-kicker">${isZh ? '结构化临床写作 · SBAR CHECKLIST' : 'STRUCTURED HANDOVER WRITER'}</div>
+        <h2 style="color:var(--navy);margin:4px 0">${isZh ? 'SBAR 交班写作槽位与要素自检器' : 'SBAR Handover Slots & Checklist'}</h2>
+        <p class="sm muted">${isZh ? '不再面对空白文本框：点击推荐临床搭配词块一键插入。自检器基于关键词核对四要素（非 AI 评分），草稿自动保存本机。' : 'Tap clinical phrase chips to build your SBAR note. Keyword checklist only (no fake AI score). Drafts auto-save locally.'}</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          ${slots.map((sl) => `
+            <div style="margin-bottom:12px">
+              <label style="display:block;font-weight:700;font-size:12.5px;color:var(--navy);margin-bottom:4px">${esc(sl.label)}</label>
+              <div class="chip-wrap" style="margin-bottom:5px">${sl.chips.map((ch) => `<button type="button" class="chip" data-sbar-chip="${sl.k}" data-sbar-txt="${esc(ch)}">＋ ${esc(ch)}</button>`).join('')}</div>
+              <textarea id="sbar_${sl.k}" rows="2" placeholder="${esc(sl.ph)}" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;background:var(--surface);color:var(--text)">${esc(d[sl.k] || '')}</textarea>
+            </div>
+          `).join('')}
+          <div class="vc-actions" style="flex-wrap:wrap">
+            <button class="mv-btn-primary sm" id="sbarCheckBtn">✅ ${isZh ? '检查四要素' : 'Check 4 Elements'}</button>
+            <button class="mv-btn-secondary sm" id="sbarReadBtn">🔊 ${isZh ? '朗读全文' : 'Read Note'}</button>
+            <button class="mv-btn-ghost sm" id="sbarFillModel">${isZh ? '填入范文参考' : 'Load Model'}</button>
+            <button class="mv-btn-ghost sm" id="sbarClearBtn">${isZh ? '清空' : 'Clear'}</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="mv-kicker" style="margin-bottom:8px">${isZh ? '结构完整性自检' : 'CHECKLIST RESULT'} (${passCount}/4)</div>
+          ${checks.map((c) => `<div class="an-struct-item" style="border-left:3px solid ${c.ok ? 'var(--success)' : 'var(--border)'}"><strong>${c.ok ? '✅' : '⬜'} ${esc(c.text)}</strong></div>`).join('')}
+          ${sbarChecked ? `<p class="sm" style="margin-top:10px;color:${passCount === 4 ? 'var(--success)' : '#9a3412'}">${passCount === 4 ? (isZh ? '🎉 四要素齐全！一份清晰安全的 SBAR 交班已完成。' : '🎉 All 4 SBAR elements present!') : (isZh ? '💡 还有缺项，试试点左侧推荐词块补全后再检查。' : '💡 Missing element(s) — tap chips to complete.')}</p>` : ''}
+          ${fullText ? `<div class="skill-box" style="margin-top:12px"><h4>${isZh ? '实时预览' : 'Preview'}</h4><p class="sm" style="line-height:1.55">${esc(fullText)}</p></div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindSbarWriterEvents(el) {
+    ['s', 'b', 'a', 'r'].forEach((k) => {
+      document.getElementById(`sbar_${k}`)?.addEventListener('input', (e) => {
+        if (!state.sbarDraft) state.sbarDraft = { s: '', b: '', a: '', r: '' };
+        state.sbarDraft[k] = e.target.value;
+        saveState();
+      });
+    });
+    el.querySelectorAll('[data-sbar-chip]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.sbarChip;
+      const txt = b.dataset.sbarTxt;
+      if (!state.sbarDraft) state.sbarDraft = { s: '', b: '', a: '', r: '' };
+      state.sbarDraft[k] = (state.sbarDraft[k] ? state.sbarDraft[k].trim() + ' ' : '') + txt;
+      saveState();
+      renderPractice();
+    }));
+    document.getElementById('sbarCheckBtn')?.addEventListener('click', () => {
+      sbarChecked = true;
+      const d = state.sbarDraft || { s: '', b: '', a: '', r: '' };
+      const allOk =
+        /mr\.?\s*chen|patient|bay|year-old|calling|presents with|chest pain|short/i.test(d.s) &&
+        /allerg|penicillin|nkda|hypertens|history|onset|ago|takes|meds/i.test(d.b) &&
+        /hr|bp|spo2|temp|vitals|alert|acs|concern|rule out|\d{2,3}\/\d{2,3}/i.test(d.a) &&
+        /recommend|ecg|troponin|review|come|order|oxygen|read back|repeat/i.test(d.r);
+      if (allOk) awardOnce('sbar:checklist_pass', 10, 'Completed SBAR Handover Checklist');
+      renderPractice();
+    });
+    document.getElementById('sbarReadBtn')?.addEventListener('click', () => {
+      const d = state.sbarDraft || { s: '', b: '', a: '', r: '' };
+      const full = [d.s, d.b, d.a, d.r].filter(Boolean).join('. ');
+      if (full) speak(full, 1.0);
+    });
+    document.getElementById('sbarFillModel')?.addEventListener('click', () => {
+      state.sbarDraft = {
+        s: 'This is Dr. Lin calling about Mr. Chen in ER Bay 3, who presents with acute chest pain.',
+        b: 'He is a 62-year-old male with hypertension and a known allergy to penicillin; onset 45 minutes ago.',
+        a: 'Vitals are HR 98, BP 148/92, SpO2 94%. He is alert and oriented, and I am concerned to rule out ACS.',
+        r: 'I recommend an urgent ECG, draw troponin, and bedside review within 10 minutes. Could you please read back?'
+      };
+      sbarChecked = true;
+      saveState();
+      renderPractice();
+    });
+    document.getElementById('sbarClearBtn')?.addEventListener('click', () => {
+      state.sbarDraft = { s: '', b: '', a: '', r: '' };
+      sbarChecked = false;
+      saveState();
+      renderPractice();
+    });
   }
 
   function renderCommScenarios() {
