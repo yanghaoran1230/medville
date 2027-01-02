@@ -588,6 +588,182 @@
       url: 'https://medlineplus.gov/acutebronchitis.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 6 (25 live-verified HTTP 200 OK sources on 2027-01-02 — crosses 100+ verified milestone!)
+    'med-hemorrhage': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Bleeding',
+      url: 'https://medlineplus.gov/bleeding.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-shock': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Shock',
+      url: 'https://medlineplus.gov/shock.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hypothermia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Hypothermia',
+      url: 'https://medlineplus.gov/hypothermia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-burn': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Burns',
+      url: 'https://medlineplus.gov/burns.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-sprain': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Sprains and Strains',
+      url: 'https://medlineplus.gov/sprainsandstrains.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-dislocation': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Dislocations',
+      url: 'https://medlineplus.gov/dislocations.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-epilepsy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Epilepsy',
+      url: 'https://medlineplus.gov/epilepsy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-seizure': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Seizures',
+      url: 'https://medlineplus.gov/seizures.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-neuropathy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Peripheral Nerve Disorders',
+      url: 'https://medlineplus.gov/peripheralnervedisorders.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-sciatica': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Sciatica',
+      url: 'https://medlineplus.gov/sciatica.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-delirium': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Delirium',
+      url: 'https://medlineplus.gov/delirium.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-anorexia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Eating Disorders',
+      url: 'https://medlineplus.gov/eatingdisorders.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-preeclampsia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'High Blood Pressure in Pregnancy',
+      url: 'https://medlineplus.gov/highbloodpressureinpregnancy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ectopic': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Ectopic Pregnancy',
+      url: 'https://medlineplus.gov/ectopicpregnancy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-incontinence': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Urinary Incontinence',
+      url: 'https://medlineplus.gov/urinaryincontinence.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-renal-failure': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Kidney Failure',
+      url: 'https://medlineplus.gov/kidneyfailure.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ckd': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Chronic Kidney Disease',
+      url: 'https://medlineplus.gov/chronickidneydisease.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-dialysis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Dialysis',
+      url: 'https://medlineplus.gov/dialysis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-biopsy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Biopsy',
+      url: 'https://medlineplus.gov/biopsy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-endoscopy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Endoscopy',
+      url: 'https://medlineplus.gov/endoscopy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-colonoscopy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Colonoscopy',
+      url: 'https://medlineplus.gov/colonoscopy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-chemotherapy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cancer Chemotherapy',
+      url: 'https://medlineplus.gov/cancerchemotherapy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-immunotherapy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cancer Immunotherapy',
+      url: 'https://medlineplus.gov/cancerimmunotherapy.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-vaccine': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Vaccines',
+      url: 'https://medlineplus.gov/vaccines.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-conjunctivitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pink Eye (Conjunctivitis)',
+      url: 'https://medlineplus.gov/pinkeye.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
