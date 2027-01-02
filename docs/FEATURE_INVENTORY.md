@@ -19,7 +19,9 @@
 | 碰撞导航（`world-nav.js`） | ✅ | 已实现 **12/12** 全区域覆盖（广场 + 10 科室 + 公寓） |
 | 传送门（`world-zones.js`） | ✅ | 共 **10** 个传送门（含 `town ↔ apartment`、`er → ward` 等） |
 | 2D 无障碍列表（`#vhFallback`） | ✅ | 已绑定当前房间、隐藏底栏，并补齐急诊/儿科 `Snellen 视力表` |
-| 持续无缝单场景 `ZoneManager` | ❌ | 目前仍按房间切换重构场景（Phase 1 规划） |
+| 持续无缝单场景 `ZoneManager` | ✅ | `scene3d.js` 已实现持久 `zoneCache`（切换房间保留 `THREE.Group`/标签/状态，`O(1)` 复用，暴露 `getZoneCacheReport()`） |
+| 3D NPC 动作状态机 | ✅ | 原生 GLB 动作 `Idle/Walk/Talk/Wave` + 姿态层扩展 `Listen/Point/Sit/Examine`（暴露 `setNpcState()` / `getNpcStateReport()`） |
+| Phase 6 循证审核队列 | ✅ | `generate-review-queue.js` 生成 `docs/PHASE_6_REVIEW_QUEUE.md`（Top 50 优先词；全库诚实保持 `draft`） |
 
 ## 2. Learn / Academy（课程与解剖实验室）
 

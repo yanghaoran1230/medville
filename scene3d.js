@@ -19,6 +19,22 @@
 
   let interactables = [];
   let animatedItems = [];
+  const zoneCache = new Map();
+  let activeZoneKey = null;
+  let zoneCacheHits = 0;
+  let zoneCacheMisses = 0;
+  const npcLogicalStates = new Map();
+  const NATIVE_GLB_CLIPS = new Set(['Idle', 'Talk', 'Walk', 'Wave']);
+  const NPC_STATE_MACHINE = {
+    Idle:    { baseClip: 'Idle', mode: 'native_clip', tiltX: 0,    yOffset: 0,     swayAmp: 0,     nodAmp: 0 },
+    Walk:    { baseClip: 'Walk', mode: 'native_clip', tiltX: 0,    yOffset: 0,     swayAmp: 0,     nodAmp: 0 },
+    Talk:    { baseClip: 'Talk', mode: 'native_clip', tiltX: 0,    yOffset: 0,     swayAmp: 0,     nodAmp: 0 },
+    Wave:    { baseClip: 'Wave', mode: 'native_clip', tiltX: 0,    yOffset: 0,     swayAmp: 0,     nodAmp: 0 },
+    Listen:  { baseClip: 'Idle', mode: 'pose_overlay', tiltX: 0.06, yOffset: 0,    swayAmp: 0,     nodAmp: 0.04 },
+    Point:   { baseClip: 'Talk', mode: 'pose_overlay', tiltX: 0.05, yOffset: 0,    swayAmp: 0.04,  nodAmp: 0 },
+    Sit:     { baseClip: 'Idle', mode: 'pose_overlay', tiltX: 0.02, yOffset: -0.26, swayAmp: 0,    nodAmp: 0 },
+    Examine: { baseClip: 'Idle', mode: 'pose_overlay', tiltX: 0.14, yOffset: -0.04, swayAmp: 0.03, nodAmp: 0.02 }
+  };
   let mixers = [];
   let npcs = [];
   let ecgCanvasCtx = null;
@@ -687,14 +703,68 @@
     interactables.push(entry);
   }
 
+  function saveActiveZoneState() {
+    if (!activeZoneKey || !activeGroup) return;
+    interactables.forEach((entry) => {
+      if (entry.labelEl) entry.labelEl.style.display = 'none';
+    });
+    activeGroup.visible = false;
+    zoneCache.set(activeZoneKey, {
+      group: activeGroup,
+      interactables,
+      animatedItems,
+      npcs,
+      mixers,
+      groundMesh,
+      fog: scene ? scene.fog : null,
+      pharmacyTrayGroup,
+      camYaw,
+      camPitch,
+      camDist,
+      targetX: camTarget ? camTarget.x : 0,
+      targetZ: camTarget ? camTarget.z : 0,
+      playerPos: playerGroup ? playerGroup.position.clone() : null
+    });
+  }
+
+  function restoreZoneState(zoneKey) {
+    const cached = zoneCache.get(zoneKey);
+    if (!cached) return false;
+    activeGroup = cached.group;
+    interactables = cached.interactables;
+    animatedItems = cached.animatedItems;
+    npcs = cached.npcs;
+    mixers = cached.mixers;
+    groundMesh = cached.groundMesh;
+    pharmacyTrayGroup = cached.pharmacyTrayGroup;
+    if (scene) scene.fog = cached.fog;
+    activeGroup.visible = true;
+    interactables.forEach((entry) => {
+      if (entry.labelEl) entry.labelEl.style.display = '';
+    });
+    camYaw = cached.camYaw;
+    camPitch = cached.camPitch;
+    camDist = cached.camDist;
+    if (camTarget) camTarget.set(cached.targetX || 0, 0, cached.targetZ || 0);
+    if (playerGroup && cached.playerPos) playerGroup.position.copy(cached.playerPos);
+    moveTarget = null;
+    activeZoneKey = zoneKey;
+    return true;
+  }
+
   function clearWorld() {
-    if (activeGroup) { scene.remove(activeGroup); activeGroup = null; }
+    // Only hide & detach working pointers for the outgoing zone; keep cached zones alive in scene!
+    if (activeZoneKey && activeGroup) {
+      saveActiveZoneState();
+    } else if (activeGroup) {
+      activeGroup.visible = false;
+      if (labelLayerEl) labelLayerEl.innerHTML = '';
+    }
+    activeGroup = null;
     interactables = []; animatedItems = []; npcs = [];
-    mixers.forEach((m) => { try { m.stopAllAction(); } catch {} });
     mixers = [];
     groundMesh = null; moveTarget = null;
     pharmacyTrayGroup = null;
-    if (labelLayerEl) labelLayerEl.innerHTML = '';
   }
 
   /* ==================== 1. v4 建筑级 3D 医院大世界广场 ==================== */
@@ -1776,10 +1846,75 @@
     updateQuestArrowPosition();
   }
 
-  function setView(mode, foundIds, questInfo) {
+  function setView(mode, foundIds, questInfo, opts = {}) {
     currentMode = mode;
+    if (activeZoneKey === mode && activeGroup && !opts.forceRebuild) {
+      refreshState(foundIds, questInfo);
+      return;
+    }
+    if (activeZoneKey && activeGroup && activeZoneKey !== mode) {
+      saveActiveZoneState();
+    }
+    if (!opts.forceRebuild && zoneCache.has(mode)) {
+      zoneCacheHits += 1;
+      restoreZoneState(mode);
+      refreshState(foundIds, questInfo);
+      return;
+    }
+    zoneCacheMisses += 1;
+    if (opts.forceRebuild && zoneCache.has(mode)) {
+      const old = zoneCache.get(mode);
+      if (old && old.group && scene) scene.remove(old.group);
+      (old && old.interactables || []).forEach((e) => { if (e.labelEl && e.labelEl.parentNode) e.labelEl.parentNode.removeChild(e.labelEl); });
+      (old && old.mixers || []).forEach((m) => { try { m.stopAllAction(); } catch {} });
+      zoneCache.delete(mode);
+      if (activeZoneKey === mode) { activeZoneKey = null; activeGroup = null; }
+    }
     if (mode === 'town') buildTown(foundIds, questInfo);
     else buildRoom(mode, foundIds, questInfo);
+    activeZoneKey = mode;
+    // Immediately snapshot initial zone handle into persistent cache
+    if (activeGroup) {
+      zoneCache.set(mode, {
+        group: activeGroup,
+        interactables,
+        animatedItems,
+        npcs,
+        mixers,
+        groundMesh,
+        fog: scene ? scene.fog : null,
+        pharmacyTrayGroup,
+        camYaw,
+        camPitch,
+        camDist,
+        targetX: camTarget ? camTarget.x : 0,
+        targetZ: camTarget ? camTarget.z : 0,
+        playerPos: playerGroup ? playerGroup.position.clone() : null
+      });
+    }
+  }
+
+  function getZoneCacheReport() {
+    return {
+      activeZone: activeZoneKey,
+      cachedZones: Array.from(zoneCache.keys()),
+      count: zoneCache.size,
+      cacheHits: zoneCacheHits,
+      cacheMisses: zoneCacheMisses
+    };
+  }
+
+  function clearZoneCache(zoneId) {
+    if (zoneId && zoneCache.has(zoneId)) {
+      const old = zoneCache.get(zoneId);
+      if (old && old.group && scene) scene.remove(old.group);
+      (old && old.interactables || []).forEach((e) => { if (e.labelEl && e.labelEl.parentNode) e.labelEl.parentNode.removeChild(e.labelEl); });
+      (old && old.mixers || []).forEach((m) => { try { m.stopAllAction(); } catch {} });
+      zoneCache.delete(zoneId);
+      if (activeZoneKey === zoneId) { activeZoneKey = null; activeGroup = null; }
+      return true;
+    }
+    return false;
   }
 
   function toggleCameraMode() {
@@ -2193,21 +2328,49 @@
   }
 
   function playCharacterAnimation(objectIdOrGroup, clipName = 'Idle') {
+    const spec = NPC_STATE_MACHINE[clipName] || NPC_STATE_MACHINE.Idle;
     let target = objectIdOrGroup;
+    let npcKey = null;
     if (typeof objectIdOrGroup === 'string') {
+      npcKey = objectIdOrGroup;
       const entry = interactables.find((e) => e.id === objectIdOrGroup);
       target = entry ? entry.mesh : null;
     }
-    if (!target || !target.userData || !target.userData.animState) return false;
+    if (!target) return false;
+    if (npcKey) {
+      npcLogicalStates.set(npcKey, { state: NPC_STATE_MACHINE[clipName] ? clipName : 'Idle', baseClip: spec.baseClip, mode: spec.mode, updatedAt: Date.now() });
+    }
+    // Apply lightweight procedural pose overlay for Listen / Point / Sit / Examine states
+    if (typeof target.userData.basePosY !== 'number') {
+      target.userData.basePosY = target.position ? target.position.y : 0;
+    }
+    target.userData.npcPose = { state: clipName, tiltX: spec.tiltX, yOffset: spec.yOffset, swayAmp: spec.swayAmp, nodAmp: spec.nodAmp };
+    if (target.position) target.position.y = target.userData.basePosY + spec.yOffset;
+    if (target.rotation) target.rotation.x = spec.tiltX;
+    if (!target.userData || !target.userData.animState) return true;
     const st = target.userData.animState;
-    const nextAction = st.actions[clipName] || st.actions.Idle;
+    const targetClip = spec.baseClip;
+    const nextAction = st.actions[targetClip] || st.actions.Idle;
     if (!nextAction) return false;
     if (st.activeName && st.actions[st.activeName] && st.actions[st.activeName] !== nextAction) {
       st.actions[st.activeName].fadeOut(0.18);
     }
     nextAction.reset().fadeIn(0.18).play();
-    st.activeName = nextAction.getClip ? nextAction.getClip().name : clipName;
+    st.activeName = nextAction.getClip ? nextAction.getClip().name : targetClip;
     return true;
+  }
+
+  function setNpcState(objectId, stateName = 'Idle') {
+    return playCharacterAnimation(objectId, stateName);
+  }
+
+  function getNpcStateReport() {
+    return {
+      supportedStates: Object.keys(NPC_STATE_MACHINE),
+      nativeGlbClips: Array.from(NATIVE_GLB_CLIPS),
+      poseOverlayStates: Object.entries(NPC_STATE_MACHINE).filter(([, v]) => v.mode === 'pose_overlay').map(([k]) => k),
+      activeNpcStates: Object.fromEntries(npcLogicalStates.entries())
+    };
   }
 
   function tryLoadGlb(filename, targetGroup, opts = {}) {
@@ -2312,7 +2475,8 @@
   global.MedVille3D = {
     init, setView, refreshState, toggleCameraMode, updateAvatar, updatePharmacyTray,
     setTimeOfDay, setVitals, setQuality, tryLoadGlb, loadModelById, loadModelForObject,
-    playCharacterAnimation,
+    playCharacterAnimation, setNpcState, getNpcStateReport,
+    getZoneCacheReport, clearZoneCache,
     getModelStatus: () => Object.assign({}, glbStatus),
     getAssetReport,
     getPerfReport,
