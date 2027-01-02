@@ -285,6 +285,154 @@
       url: 'https://medlineplus.gov/heartburn.html',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 4 (21 live-verified HTTP 200 OK sources on 2027-01-02)
+    'med-sepsis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Sepsis',
+      url: 'https://medlineplus.gov/sepsis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-asthma': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Asthma',
+      url: 'https://medlineplus.gov/asthma.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-copd': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'COPD',
+      url: 'https://medlineplus.gov/copd.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-diabetes': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Diabetes',
+      url: 'https://medlineplus.gov/diabetes.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-arrhythmia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Arrhythmia',
+      url: 'https://medlineplus.gov/arrhythmia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-anemia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Anemia',
+      url: 'https://medlineplus.gov/anemia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-arthritis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Arthritis',
+      url: 'https://medlineplus.gov/arthritis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-fracture': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Fractures',
+      url: 'https://medlineplus.gov/fractures.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-migraine': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Migraine',
+      url: 'https://medlineplus.gov/migraine.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-concussion': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Concussion',
+      url: 'https://medlineplus.gov/concussion.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-appendicitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Appendicitis',
+      url: 'https://medlineplus.gov/appendicitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-jaundice': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Jaundice',
+      url: 'https://medlineplus.gov/jaundice.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-vertigo': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Dizziness and Vertigo',
+      url: 'https://medlineplus.gov/dizzinessandvertigo.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-sinusitis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Sinusitis',
+      url: 'https://medlineplus.gov/sinusitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-uti': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Urinary Tract Infections',
+      url: 'https://medlineplus.gov/urinarytractinfections.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-nausea': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Nausea and Vomiting',
+      url: 'https://medlineplus.gov/nauseaandvomiting.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-diarrhea': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Diarrhea',
+      url: 'https://medlineplus.gov/diarrhea.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-constipation': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Constipation',
+      url: 'https://medlineplus.gov/constipation.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-insomnia': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Insomnia',
+      url: 'https://medlineplus.gov/insomnia.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-depression': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Depression',
+      url: 'https://medlineplus.gov/depression.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-anxiety': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Anxiety',
+      url: 'https://medlineplus.gov/anxiety.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
