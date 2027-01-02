@@ -5,14 +5,10 @@
 
 ---
 
-## P1 — 下一阶段优先处理（Phase 1 后续 / Phase 5）
+## P1 — 下一阶段优先处理
 
 ### 1. 剩余少量初学者 UI 汉化
 - **说明**：`3D 解剖实验室` 控件、引导式病例练习子标签、`词库` 7 个英文 Tab 及部分随身物品说明仍有待进一步汉化。
-
-### 2. `medville-world-content.js` 仍含模糊子串匹配回退
-- **位置**：`medville-world-content.js:findVocabIds()`
-- **说明**：部分未显式映射的物体通过 `q.includes(w)` 回退查找词汇；Phase 5 应改为显式 `objectId → vocabId` 精确映射表。
 
 ---
 

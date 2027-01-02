@@ -27,6 +27,7 @@ eval(fs.readFileSync(path.join(root, 'medical-reading-data.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'clinical-communication-data.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'clinical-rotations-data.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'medville-world-data.js'), 'utf8'));
+eval(fs.readFileSync(path.join(root, 'medville-world-content.js'), 'utf8'));
 
 const tax = global.MEDVILLE_TAXONOMY;
 const db = global.MEDVILLE_VOCAB_DB;
@@ -226,6 +227,16 @@ rotations.forEach((rot, i) => {
   (rot.scenes || []).forEach((sid) => { if (!validRooms.has(sid)) errors.push(`${tag} invalid scene "${sid}"`); });
   (rot.encounterNpcIds || []).forEach((nid) => { if (!seenEncNpcs.has(nid)) errors.push(`${tag} invalid encounterNpcId "${nid}"`); });
 });
+
+// 11. World Content Explicit Object -> Vocab Validation (Phase 5)
+const worldContent = global.MEDVILLE_WORLD_CONTENT;
+if (worldContent && worldContent.EXPLICIT_OBJECT_VOCAB_MAP) {
+  Object.entries(worldContent.EXPLICIT_OBJECT_VOCAB_MAP).forEach(([objId, vids]) => {
+    (vids || []).forEach((vid) => {
+      if (!db.byId[vid]) errors.push(`[WORLD_CONTENT ${objId}] invalid vocabId "${vid}"`);
+    });
+  });
+}
 
 console.log('=== MedVille Multi-Domain Content Validator (Phase 4.6) ===');
 console.log(`Vocab: ${db.entries.length} (missing MP3: ${vocabMissingAudio}) | Roots: ${rootsData.roots.length} (${rootsData.exercises.length} ex) | Readings: ${readings.length} graded + ${global.MEDVERSE_DATA.readings.length} classic`);
