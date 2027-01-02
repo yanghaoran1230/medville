@@ -770,7 +770,7 @@
   /* ==================== 1. v4 建筑级 3D 医院大世界广场 ==================== */
   function buildTown(foundIds, questInfo) {
     clearWorld();
-    scene.fog = new THREE.Fog(0xdbeaf0, 48, 110);
+    scene.fog = new THREE.Fog(0xdbeaf0, 75, 160);
     activeGroup = new THREE.Group();
 
     // 天空渐变穹顶
@@ -886,17 +886,22 @@
 
     const winMat = new THREE.MeshBasicMaterial({ map: makeWindowTexture() });
 
+    // Mapped DIRECTLY onto the REAL architectural wings & entrances of Blender campus_plaza_r2.glb:
+    // - West Tower (X=-18.6..-5.8, Z=-28.3..-11.9, Y=0..20.8) + parked ambulance at (-7.8, -10.3)
+    // - Main Central Tower (X=-7.1..7.0, Z=-34.2..-23.4, Y=0..25.8)
+    // - Glass Atrium & Canopy (X=-4.9..16.5, Z=-23.2..-7.5, Y=0..7.1)
+    // - East Outpatient Wing (X=9.9..20.3, Z=-24.6..-11.8, Y=0..9.3)
     const buildings = [
-      { id: 'er', name: '急诊抢救室', sign: 'EMERGENCY', x: -10.5, z: -8.8, w: 5.5, h: 4.2, d: 4.3, wall: 0xf7efe4, roof: 0xb44437, pitched: false },
-      { id: 'lab', name: '检验与影像室', sign: 'LAB & CT', x: 0, z: -9.2, w: 5.5, h: 4.0, d: 4.3, wall: 0xeef3f6, roof: 0x3b6e8a, pitched: false },
-      { id: 'pharmacy', name: '分诊与药房', sign: 'PHARMACY', x: 10.5, z: -8.8, w: 5.3, h: 3.9, d: 4.3, wall: 0xebf3ef, roof: 0x2c6e53, pitched: true },
-      { id: 'or', name: '手术室', sign: 'SURGERY OR', x: -14.4, z: -3.0, w: 4.8, h: 4.4, d: 4.3, wall: 0xe8eff2, roof: 0x2e6478, pitched: false },
-      { id: 'anesthesia', name: '麻醉室', sign: 'ANESTHESIA', x: -14.4, z: 3.2, w: 4.8, h: 4.1, d: 4.1, wall: 0xe8f3f4, roof: 0x1e5b5b, pitched: false },
-      { id: 'peds', name: '儿科诊室', sign: 'PEDIATRICS', x: 14.4, z: -3.0, w: 4.7, h: 3.7, d: 4.1, wall: 0xfbf2e8, roof: 0xd98643, pitched: true },
-      { id: 'obgyn', name: '妇产科', sign: 'OB / GYN', x: 14.4, z: 3.2, w: 4.7, h: 3.8, d: 4.1, wall: 0xfaeff0, roof: 0xb85f6d, pitched: true },
-      { id: 'ward', name: '心内科病房', sign: 'CARDIOLOGY', x: -10.5, z: 8.8, w: 5.6, h: 5.4, d: 4.3, wall: 0xf4ede3, roof: 0x1e5b5b, pitched: false },
-      { id: 'cafe', name: '医生咖啡厅', sign: 'CAFE LOUNGE', x: 0, z: 9.2, w: 5.2, h: 3.5, d: 4.1, wall: 0xf9efe2, roof: 0xb57c3a, pitched: true },
-      { id: 'academic', name: '学术会议厅', sign: 'ACADEMIC', x: 10.5, z: 8.8, w: 5.5, h: 4.6, d: 4.3, wall: 0xedf0f4, roof: 0x455f78, pitched: true }
+      { id: 'er', name: '急诊抢救室', sign: 'EMERGENCY', x: -11.4, z: -13.2, w: 6.0, h: 4.5, d: 4.5, wall: 0xf7efe4, roof: 0xb44437, pitched: false, ly: 4.2 },
+      { id: 'or', name: '手术室', sign: 'SURGERY OR', x: -12.4, z: -15.5, w: 6.0, h: 4.5, d: 4.5, wall: 0xe8eff2, roof: 0x2e6478, pitched: false, ly: 9.8 },
+      { id: 'anesthesia', name: '麻醉室', sign: 'ANESTHESIA', x: -12.4, z: -17.5, w: 6.0, h: 4.5, d: 4.5, wall: 0xe8f3f4, roof: 0x1e5b5b, pitched: false, ly: 14.8 },
+      { id: 'ward', name: '心内科病房', sign: 'CARDIOLOGY', x: 0, z: -24.0, w: 8.5, h: 5.5, d: 5.5, wall: 0xf4ede3, roof: 0x1e5b5b, pitched: false, ly: 14.2 },
+      { id: 'academic', name: '学术会议厅', sign: 'ACADEMIC', x: 0, z: -24.0, w: 8.5, h: 5.0, d: 5.5, wall: 0xedf0f4, roof: 0x455f78, pitched: true, ly: 20.5 },
+      { id: 'lab', name: '检验与影像室', sign: 'LAB & CT', x: -2.6, z: -15.2, w: 5.2, h: 4.2, d: 4.5, wall: 0xeef3f6, roof: 0x3b6e8a, pitched: false, ly: 5.8 },
+      { id: 'pharmacy', name: '分诊与药房', sign: 'PHARMACY', x: 3.4, z: -15.2, w: 5.2, h: 4.0, d: 4.5, wall: 0xebf3ef, roof: 0x2c6e53, pitched: true, ly: 5.8 },
+      { id: 'cafe', name: '医生咖啡厅', sign: 'CAFE LOUNGE', x: 3.8, z: -9.8, w: 4.8, h: 3.6, d: 4.0, wall: 0xf9efe2, roof: 0xb57c3a, pitched: true, ly: 3.0 },
+      { id: 'peds', name: '儿科诊室', sign: 'PEDIATRICS', x: 14.8, z: -13.0, w: 6.2, h: 4.0, d: 4.5, wall: 0xfbf2e8, roof: 0xd98643, pitched: true, ly: 4.2 },
+      { id: 'obgyn', name: '妇产科', sign: 'OB / GYN', x: 14.8, z: -15.0, w: 6.2, h: 4.0, d: 4.5, wall: 0xfaeff0, roof: 0xb85f6d, pitched: true, ly: 8.6 }
     ];
 
     buildings.forEach((b) => {
@@ -988,7 +993,7 @@
         subText: `${done}/${roomItems.length} · 点击进入`,
         found: done === roomItems.length,
         isTarget: questInfo && questInfo.room === b.id,
-        yOffset: b.h + (b.pitched ? 2.7 : 2.2)
+        yOffset: b.ly || (b.h + (b.pitched ? 2.7 : 2.2))
       });
     });
 
@@ -1014,38 +1019,15 @@
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 14), mat(0x282d2b));
       wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.3, wz); av.add(wheel);
     }));
-    activeGroup.add(amb);
-    loadModelById('mdl-ambulance', amb, { scale: 1.0 });
+    // Move legacy duplicate procedural entrance/props into townShellVis so Blender's real canopy, fountain, trees & ambulance shine cleanly
+    townShellVis.add(amb);
     animatedItems.push({ obj: beaconR, type: 'blink', offset: 0 });
     animatedItems.push({ obj: beaconB, type: 'blink', offset: 3.14 });
 
-    // World 5.0 Task 5: Modular Hospital Entrance & Campus Sign (Blender 4.2.9 LTS kit)
-    const mainEntrance = new THREE.Group();
-    mainEntrance.position.set(0, 0, -5.65);
-    mainEntrance.userData.visualGroup = new THREE.Group();
-    mainEntrance.add(mainEntrance.userData.visualGroup);
-    activeGroup.add(mainEntrance);
-    loadModelById('mdl-hospital-entrance', mainEntrance, { scale: 0.72 });
-
-    const mainDoor = new THREE.Group();
-    mainDoor.position.set(0, 0, -6.92);
-    mainDoor.userData.visualGroup = new THREE.Group();
-    mainDoor.add(mainDoor.userData.visualGroup);
-    activeGroup.add(mainDoor);
-    loadModelById('mdl-door-auto', mainDoor, { scale: 0.85 });
-
-    const plazaSign = new THREE.Group();
-    plazaSign.position.set(3.2, 0, -5.6);
-    plazaSign.rotation.y = -0.22;
-    plazaSign.userData.visualGroup = new THREE.Group();
-    plazaSign.add(plazaSign.userData.visualGroup);
-    activeGroup.add(plazaSign);
-    loadModelById('mdl-hospital-sign', plazaSign, { scale: 0.92 });
-
-    [[-4.2, -3.5], [4.2, -3.5], [-4.2, 3.5], [4.2, 3.5]].forEach(([lx, lz]) => activeGroup.add(makeLamp(lx, lz)));
-    activeGroup.add(makeBench(-5.4, 0, Math.PI / 2));
-    activeGroup.add(makeBench(5.4, 0, -Math.PI / 2));
-    [[-16, -13, true], [16, -13, false], [-18, 11, false], [18, 11, true], [-5, -15, false], [5, -15, true], [-5, 15, true], [5, 15, false]].forEach(([tx, tz, p], i) => activeGroup.add(makeTree(tx, tz, 1.0 + (i % 3) * 0.16, p)));
+    [[-4.2, -3.5], [4.2, -3.5], [-4.2, 3.5], [4.2, 3.5]].forEach(([lx, lz]) => townShellVis.add(makeLamp(lx, lz)));
+    townShellVis.add(makeBench(-5.4, 0, Math.PI / 2));
+    townShellVis.add(makeBench(5.4, 0, -Math.PI / 2));
+    [[-16, -13, true], [16, -13, false], [-18, 11, false], [18, 11, true], [-5, -15, false], [5, -15, true], [-5, 15, true], [5, 15, false]].forEach(([tx, tz, p], i) => townShellVis.add(makeTree(tx, tz, 1.0 + (i % 3) * 0.16, p)));
     activeGroup.add(makeCloud(-14, 18, -18));
     activeGroup.add(makeCloud(8, 20, -22));
     activeGroup.add(makeCloud(16, 18, 8));
@@ -1063,7 +1045,7 @@
     npcs.push({ mesh: n3, axis: 'x', min: -6, max: 6, speed: 1.25, dir: -1, phase: 2.8 });
 
     playerGroup = makeCharacter({ isPlayer: true, ...avatarStyle, hasSteth: true });
-    playerPos.set(0, 0, 3.2); playerGroup.position.copy(playerPos);
+    playerPos.set(0, 0, 5.2); playerGroup.position.copy(playerPos);
     // Grounded contact blob shadow (zero GPU shadow cost)
     const bsCanvas = document.createElement('canvas'); bsCanvas.width = 64; bsCanvas.height = 64;
     const bctx = bsCanvas.getContext('2d');
@@ -1094,10 +1076,10 @@
 
     scene.add(activeGroup);
 
-    camTarget.set(0, 2.0, 0);
-    camYaw = 0.54;
-    camPitch = cameraMode === 'top' ? 1.22 : 0.49;
-    camDist = cameraMode === 'top' ? 42 : 39;
+    camTarget.set(0, 6.2, -13.0);
+    camYaw = 0.34;
+    camPitch = cameraMode === 'top' ? 1.15 : 0.42;
+    camDist = cameraMode === 'top' ? 56 : 48;
   }
 
   /* ==================== 2. v4 真实有人味的 9 间剖面室 ==================== */
@@ -1879,7 +1861,7 @@
     });
 
     playerGroup = makeCharacter({ isPlayer: true, ...avatarStyle, hasSteth: true });
-    playerPos.set(0, 0, 3.2); playerGroup.position.copy(playerPos);
+    playerPos.set(0, 0, 5.2); playerGroup.position.copy(playerPos);
     // Grounded contact blob shadow (zero GPU shadow cost)
     const bsCanvas = document.createElement('canvas'); bsCanvas.width = 64; bsCanvas.height = 64;
     const bctx = bsCanvas.getContext('2d');
