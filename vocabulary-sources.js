@@ -1067,6 +1067,140 @@
       url: 'https://medlineplus.gov/lab-tests/potassium-blood-test/',
       verifiedDate: '2027-01-02',
       httpStatus: 200
+    }],
+    // Batch 9: Additional Labs & Procedures (19 live-verified HTTP 200 OK sources on 2027-01-02)
+    'med-glucose': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Blood Glucose Test',
+      url: 'https://medlineplus.gov/lab-tests/blood-glucose-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-calcium': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Calcium Blood Test',
+      url: 'https://medlineplus.gov/lab-tests/calcium-blood-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-bicarbonate': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Carbon Dioxide (CO2) in Blood',
+      url: 'https://medlineplus.gov/lab-tests/carbon-dioxide-co2-in-blood/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-wbc': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'White Blood Count (WBC)',
+      url: 'https://medlineplus.gov/lab-tests/white-blood-count-wbc/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-rbc': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Red Blood Cell (RBC) Count',
+      url: 'https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-alt': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'ALT Blood Test',
+      url: 'https://medlineplus.gov/lab-tests/alt-blood-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-ast': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'AST Test',
+      url: 'https://medlineplus.gov/lab-tests/ast-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-alkaline-phosphatase': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Alkaline Phosphatase',
+      url: 'https://medlineplus.gov/lab-tests/alkaline-phosphatase/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-procalcitonin': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Procalcitonin Test',
+      url: 'https://medlineplus.gov/lab-tests/procalcitonin-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-hiv': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'HIV Screening Test',
+      url: 'https://medlineplus.gov/lab-tests/hiv-screening-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-iron': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Iron Tests',
+      url: 'https://medlineplus.gov/lab-tests/iron-tests/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cortisol': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Cortisol Test',
+      url: 'https://medlineplus.gov/lab-tests/cortisol-test/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pap-smear': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pap Smear',
+      url: 'https://medlineplus.gov/lab-tests/pap-smear/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-emg': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'EMG and Nerve Conduction Studies',
+      url: 'https://medlineplus.gov/lab-tests/electromyography-emg-and-nerve-conduction-studies/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-lumbar-puncture': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'CSF Analysis (Lumbar Puncture)',
+      url: 'https://medlineplus.gov/lab-tests/cerebrospinal-fluid-csf-analysis/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-thoracentesis': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pleural Fluid Analysis',
+      url: 'https://medlineplus.gov/lab-tests/pleural-fluid-analysis/',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-pacemaker': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Pacemakers and ICDs',
+      url: 'https://medlineplus.gov/pacemakersandimplantabledefibrillators.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-appendectomy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Appendicitis / Appendectomy',
+      url: 'https://medlineplus.gov/appendicitis.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
+    }],
+    'med-cholecystectomy': [{
+      institution: 'MedlinePlus (NIH)',
+      title: 'Gallstones / Cholecystectomy',
+      url: 'https://medlineplus.gov/gallstones.html',
+      verifiedDate: '2027-01-02',
+      httpStatus: 200
     }]
   };
 
